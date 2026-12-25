@@ -2994,7 +2994,7 @@
           <button class="btn btn-blue btn-sm" id="btnTestWordThirteen" type="button">🔊 thirteen (thớt tin)</button>
         </div>
         <p style="margin:8px 0 0;font-size:12px;line-height:1.5;">
-          💡 <strong>Gợi ý đọc thuần Tiếng Việt 100% (bé lớp 1–2 tự đánh vần được ngay):</strong> không dùng chữ <code>z/f/j/w</code> hay vần lạ (vd <em>this = thít s</em>, <em>is = i s</em>, <em>your = do</em>, <em>best = bét</em>, <em>I'm = ai am</em>, <em>what's = goát s</em>, <em>ball = bô ồ</em>, <em>bear = be ơ</em>, <em>sixteen = sích tin</em>). Chữ <code>s</code> đứng cuối = xì gió nhẹ!
+          💡 <strong>Gợi ý đọc tiếng Việt dễ hiểu cho bé:</strong> vd <em>this = thít s</em>, <em>is = i s</em>, <em>your = do</em>, <em>which = wích</em>, <em>yesterday = diết s tơ đây</em>, <em>best = bét</em>, <em>I'm = ai am</em>, <em>what's = goát s</em>, <em>ball = bô ồ</em>, <em>bear = be ơ</em>, <em>sixteen = sích tin</em>. Chữ <code>s</code> = xì gió nhẹ!
         </p>
       </div>
 
@@ -3491,31 +3491,31 @@
 
     // 100% pure Vietnamese syllables (Grade 1-2 spellable — ZERO z/f/j/w, ZERO unspellable clusters like io/yo/guo, ONLY trailing "s" for light sibilant)
     const WORD_VIET_READ = {
-      i: 'ai', "i'm": 'ai am', you: 'diu', "you're": 'do ơ', he: 'hi', "he's": 'hi s', she: 'si', "she's": 'si s', we: 'uy', "we're": 'uy ơ', they: 'dây', it: 'ít', "it's": 'ít s',
+      i: 'ai', "i'm": 'ai am', you: 'diu', "you're": 'do ơ', he: 'hi', "he's": 'hi s', she: 'si', "she's": 'si s', we: 'wi', "we're": 'wi ơ', they: 'dây', it: 'ít', "it's": 'ít s',
       me: 'mi', us: 'ơ s', my: 'mai', your: 'do', his: 'hít s', her: 'hơ',
       am: 'am', is: 'i s', are: 'a', do: 'đu', "don't": 'đôn', does: 'đơ s', can: 'ken', "can't": 'can', may: 'mây',
       a: 'ơ', an: 'en', the: 'dơ', this: 'thít s', that: 'thát', "that's": 'thát s', these: 'di s', here: 'hia', there: 'de ơ',
-      some: 'săm', and: 'en', or: 'o', in: 'in', on: 'on', at: 'át', with: 'uýt', to: 'tu',
+      some: 'săm', and: 'en', or: 'o', in: 'in', on: 'on', at: 'át', with: 'wít', to: 'tu',
       for: 'pho', of: 'ợp', from: 'phờ rom', about: 'ơ bao', too: 'tu', very: 've ri', much: 'mắt chờ', more: 'mo',
       hello: 'hơ lâu', hi: 'hai', bye: 'bai', goodbye: 'gút bai', good: 'gút', morning: 'mo ning',
-      night: 'nai tờ', afternoon: 'áp tơ nun', welcome: 'oeo căm', thank: 'thanh cờ', thanks: 'thanh s',
-      sorry: 'so ri', please: 'pờ li s', excuse: 'ích kiu s', yes: 'dét s', no: 'nâu', not: 'nót',
-      okay: 'âu kây', ok: 'âu kây', sure: 'sua', yay: 'dây', wow: 'oao', yum: 'dăm', yummy: 'dăm mi', yo: 'dâu', wheee: 'uy',
-      what: 'goát', "what's": 'goát s', who: 'hu', where: 'oe ơ', "where's": 'oe ơ s', how: 'hao', many: 'me ni', else: 'eo s', which: 'uých',
+      night: 'nai tờ', afternoon: 'áp tơ nun', welcome: 'weo căm', thank: 'thanh cờ', thanks: 'thanh s',
+      sorry: 'so ri', please: 'pờ li s', excuse: 'ích kiu s', yes: 'diết s', no: 'nâu', not: 'nót',
+      okay: 'âu kây', ok: 'âu kây', sure: 'sua', yay: 'dây', wow: 'wao', yum: 'dăm', yummy: 'dăm mi', yo: 'dâu', wheee: 'wi',
+      what: 'goát', "what's": 'goát s', who: 'hu', where: 'we ơ', "where's": 'we ơ s', how: 'hao', many: 'me ni', else: 'eo s', which: 'wích',
       have: 'he vờ', has: 'he s', like: 'lai cờ', love: 'lơ vờ', loves: 'lơ vờ s', want: 'goăn', need: 'nít', see: 'si',
       look: 'lúc', play: 'pờ lây', playing: 'pờ lây ing', eat: 'ít', drink: 'đờ rinh cờ', drinking: 'đờ rinh king',
-      read: 'rít', write: 'rai tờ', draw: 'đờ ro', sing: 'sinh', swim: 'sờ uim', run: 'răn', jump: 'giăm pờ',
-      fly: 'phờ lai', ride: 'rai đờ', walk: 'oóc', go: 'gâu', going: 'gâu ing', come: 'căm',
-      wake: 'uây cờ', up: 'ắp', brush: 'bờ rắt s', wash: 'goát s', clean: 'cờ lin', open: 'âu pừn',
+      read: 'rít', write: 'rai tờ', draw: 'đờ ro', sing: 'sinh', swim: 'sờ wim', run: 'răn', jump: 'giăm pờ',
+      fly: 'phờ lai', ride: 'rai đờ', walk: 'wóc', go: 'gâu', going: 'gâu ing', come: 'căm',
+      wake: 'wây cờ', up: 'ắp', brush: 'bờ rắt s', wash: 'goát s', clean: 'cờ lin', open: 'âu pừn',
       close: 'cờ lâu s', stand: 'sờ ten', sit: 'sít', down: 'đao', listen: 'lít sừn', listening: 'lít sừn ning',
-      touch: 'tắt chờ', clap: 'cờ láp', put: 'pút', wearing: 'oe ring', help: 'heo pờ', meet: 'mít',
+      touch: 'tắt chờ', clap: 'cờ láp', put: 'pút', wearing: 'we ring', help: 'heo pờ', meet: 'mít',
       live: 'li vờ', tell: 'te ồ', know: 'nâu', let: 'lét', "let's": 'lét s', be: 'bi', watch: 'goát chờ', sleep: 'sờ líp',
       sounds: 'sao s', nice: 'nai s', fine: 'phai nờ', great: 'gờ rây tờ', awesome: 'o sằm', happy: 'hép pi',
       sad: 'sét', hungry: 'hăng gờ ri', thirsty: 'thớt ti', sleepy: 'sờ líp pi', tired: 'tai ợt',
-      quiet: 'quai ợt', cute: 'kiu tờ', pretty: 'pờ rít ti', lovely: 'lơ vờ li', sweet: 'sờ uýt', soft: 'sọp',
+      quiet: 'quai ợt', cute: 'kiu tờ', pretty: 'pờ rít ti', lovely: 'lơ vờ li', sweet: 'sờ wít', soft: 'sọp',
       fast: 'phát s', big: 'bích', small: 'sờ mo ồ', little: 'lít tồ', long: 'long', short: 'sót', high: 'hai',
-      new: 'niu', old: 'âu đờ', hot: 'hót', cold: 'câu đờ', cool: 'cu ồ', warm: 'oam', sunny: 'săn ni',
-      rainy: 'rây ni', windy: 'uyn đi', cloudy: 'cờ lao đi', bright: 'bờ rai', fun: 'phăn', super: 'su pơ',
+      new: 'niu', old: 'âu đờ', hot: 'hót', cold: 'câu đờ', cool: 'cu ồ', warm: 'wam', sunny: 'săn ni',
+      rainy: 'rây ni', windy: 'win đi', cloudy: 'cờ lao đi', bright: 'bờ rai', fun: 'phăn', super: 'su pơ',
       favorite: 'phây vơ rít', active: 'ác típ', glad: 'gờ lát', ready: 're đi', full: 'phu ồ',
       color: 'cơ lơ', red: 'rét', blue: 'bờ lu', green: 'gờ rin', yellow: 'de lâu', pink: 'pinh cờ',
       orange: 'o rin chờ', white: 'goai', black: 'bờ lách', brown: 'bờ rao', purple: 'pơ pồ',
@@ -3523,20 +3523,20 @@
       time: 'tai mờ', "o'clock": 'ơ cờ lóc', oclock: 'ơ cờ lóc', half: 'háp phờ', past: 'pát s', quarter: 'quo tơ',
       oh: 'âu', today: 'tơ đây', tomorrow: 'tơ mo râu', day: 'đây', every: 'e vơ ri', now: 'nao',
       after: 'áp tơ', summer: 'săm mơ', sunday: 'săn đây', years: 'dia s', grade: 'gờ rây đờ',
-      together: 'tơ ge dơ', breakfast: 'bờ réc phớt', lunch: 'lăn chờ', dinner: 'đin nơ', bed: 'bét',
-      dreams: 'đờ rim s', right: 'rai tờ', away: 'ơ uây', out: 'ao', outside: 'ao sai đờ', weather: 'oe dơ',
-      name: 'nêm', school: 'sờ cu ồ', classroom: 'cờ lát rum', teacher: 'ti chơ', student: 'sờ tiu đừn',
+      together: 'tơ ge dơ', breakfast: 'bờ réc phớt s', lunch: 'lăn chờ', dinner: 'đin nơ', bed: 'bét',
+      dreams: 'đờ rim s', right: 'rai tờ', away: 'ơ wây', out: 'ao', outside: 'ao sai đờ', weather: 'we dơ',
+      name: 'nêm', school: 'sờ cu ồ', classroom: 'cờ lát s rum', teacher: 'ti chơ', student: 'sờ tiu đừn',
       bag: 'béc', book: 'búc', books: 'búc s', pencil: 'pen sồ', pencils: 'pen sồ s', pen: 'pen',
       ruler: 'ru lơ', clock: 'cờ lóc', house: 'hao s', home: 'hôm', park: 'pác', chair: 'che ơ', table: 'tây bồ',
       family: 'phe mi li', mom: 'măm', mother: 'mơ dơ', dad: 'đát', father: 'pha dơ', brother: 'bờ rơ dơ',
-      sister: 'sít tơ', friend: 'phờ ren', friends: 'phờ ren s', girl: 'gơ ồ', boy: 'boi', hug: 'hắc',
+      sister: 'sít s tơ', friend: 'phờ ren', friends: 'phờ ren s', girl: 'gơ ồ', boy: 'boi', hug: 'hắc',
       animal: 'e ni mồ', animals: 'e ni mồ s', dog: 'đóc', dogs: 'đóc s', cat: 'két', cats: 'két s',
       bird: 'bớt', fish: 'phít s', frog: 'phờ róc', rabbit: 're bít', duck: 'đắc', chick: 'chích', pig: 'pích',
       ant: 'en tờ', bear: 'be ơ', bee: 'bi', elephant: 'e li phần', goat: 'gâu tờ', lion: 'lai ần', monkey: 'măng ki',
       octopus: 'óc tơ pớt s', panda: 'pen đơ', tiger: 'tai gơ', fox: 'phóc s', zebra: 'di bờ rơ',
       butterfly: 'bắt tơ phờ lai', butterflies: 'bắt tơ phờ lai s', zoo: 'du', nest: 'nét s', bone: 'bâu nờ',
       food: 'phút', apple: 'ép pồ', apples: 'ép pồ s', banana: 'bơ na nơ', bananas: 'bơ na nơ s',
-      milk: 'miu cờ', water: 'oa tơ', juice: 'giút s', pizza: 'pít sa', cake: 'kây cờ',
+      milk: 'miu cờ', water: 'woa tơ', juice: 'giút s', pizza: 'pít sa', cake: 'kây cờ',
       birthday: 'bớt đây', bread: 'bờ rét', egg: 'éc', ice: 'ai s', cream: 'cờ rim', jam: 'giem',
       lemon: 'le mừn', strawberry: 'sờ tro be ri', strawberries: 'sờ tro be ri s', cup: 'cắp', bottle: 'bo tồ',
       toy: 'toi', toys: 'toi s', ball: 'bô ồ', balloon: 'bơ lun', balloons: 'bơ lun s', bike: 'bai cờ',
@@ -3548,16 +3548,16 @@
       hobby: 'hóp bi', idea: 'ai đia', energy: 'e nơ gi', game: 'gêm', games: 'gêm s',
       queen: 'quin', king: 'kinh', violin: 'vai ơ lin', igloo: 'íc lu', pika: 'pi ka',
       lita: 'li ta', tue: 'tuệ', nhi: 'nhi', real: 'ria ồ', nickname: 'ních nêm', best: 'bét',
-      hundred: 'hăn đờ rớt', pop: 'póp', letter: 'lét tơ', english: 'ing lít s', word: 'uớt',
+      hundred: 'hăn đờ rớt', pop: 'póp', letter: 'lét tơ', english: 'ing lít s', word: 'wớt',
       colour: 'cơ lơ', favourite: 'phây vơ rít', mum: 'măm', got: 'gót', pet: 'pét',
       giraffe: 'giơ ráp phờ', hippo: 'híp pâu', crocodile: 'cờ ro cơ đai ồ', horse: 'ho s', sheep: 'síp', cow: 'cao', chicken: 'chích kìn',
-      mango: 'méng gâu', pineapple: 'pai nép pồ', watermelon: 'oa tơ me lừn', coconut: 'câu cơ nắt', burger: 'bơ gơ', chips: 'chíp s', sausage: 'so sít chờ',
-      football: 'phút bô ồ', swimming: 'sờ uim ming', tennis: 'te nít s', basketball: 'bát kít bô ồ', badminton: 'bét min từn',
+      mango: 'méng gâu', pineapple: 'pai nép pồ', watermelon: 'woa tơ me lừn', coconut: 'câu cơ nắt', burger: 'bơ gơ', chips: 'chíp s', sausage: 'so sít chờ',
+      football: 'phút bô ồ', swimming: 'sờ wim ming', tennis: 'te nít s', basketball: 'bát s kít bô ồ', badminton: 'bét min từn',
       bedroom: 'bét rum', kitchen: 'kít chừn', sofa: 'sâu phơ', desk: 'đét s', rubber: 'rắp bơ', crayon: 'cờ rây ờn',
       dress: 'đờ rét s', skirt: 'sờ cớt', trousers: 'trao dơ s', socks: 'sóc s', glasses: 'gờ lát sì s',
       train: 'trên', bus: 'bắt s', plane: 'pờ lên', helicopter: 'he li cóp tơ', lorry: 'lo ri', motorbike: 'mâu tơ bai cờ',
-      yesterday: 'dét tơ đây', went: 'uen', bigger: 'bi gơ', taller: 'to lơ', faster: 'phát tơ',
-      usually: 'diu giu ơ li', always: 'o uây s', astronaut: 'át trơ nót', museum: 'miu di ằm', pilot: 'pai lợt', scientist: 'sai ờn tít',
+      yesterday: 'diết s tơ đây', went: 'wen', bigger: 'bi gơ', taller: 'to lơ', faster: 'phát s tơ',
+      usually: 'diu giu ơ li', always: 'o wây s', astronaut: 'át s trơ nót', museum: 'miu di ằm', pilot: 'pai lợt', scientist: 'sai ờn tít s',
       eating: 'i ting', reading: 'ri đing', drawing: 'đờ ro ing', sleeping: 'sờ líp ping', running: 'răn ning', jumping: 'giăm ping'
     };
 
@@ -6007,7 +6007,7 @@ The child just spoke in Vietnamese: "${viText}"
 Task:
 1. Translate her Vietnamese sentence into natural, simple, kid-friendly Cambridge British English (${camLvl} level, using UK spelling like colour/favourite/mum/have got when natural).
 2. Break the English sentence into 2-3 short practice chunks.
-3. Give accurate British English IPA for the sentence and a 100% PURE VIETNAMESE-SPELLABLE reading guide that a Grade 1-2 Vietnamese child can read naturally (e.g. "this" -> "thít s", "is" -> "i s", "your" -> "do", "you" -> "diu", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). STRICTLY NEVER use non-Vietnamese letters (z, f, j, w) or unspellable clusters (io, yo, ye, guo, guen) or stray lone consonants except trailing "s". NEVER write "đít xờ" or "bon".
+3. Give accurate British English IPA for the sentence and a natural easy-to-read Vietnamese pronunciation guide for a 7-year-old child (e.g. "this" -> "thít s", "is" -> "i s", "your" -> "do", "you" -> "diu", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). NEVER use z, f, j or unspellable clusters like io/yo/guo. Use trailing "s" for light sibilants. NEVER write "đít xờ" or "bon".
 4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use nhé/đấy/nào, NEVER Southern nha/nè) pointing out 1-2 key sounds/ending sounds to watch.
 5. Also add a warm short Cambridge-style follow-up reply + question from Pika so the conversation continues naturally.
 Return ONLY valid JSON:
