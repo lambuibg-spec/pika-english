@@ -1052,17 +1052,25 @@
 
     .chat-input-row {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    .chat-input-row .btn {
+      padding: 9px 11px;
+      font-size: 13.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .chat-input-row input {
       flex: 1;
-      min-width: 160px;
+      min-width: 0;
       border: 2px solid #FFE082;
       border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      padding: 9px 11px;
+      font-size: 15px;
       font-weight: 700;
       font-family: inherit;
       outline: none;
@@ -1998,14 +2006,18 @@
 
     @media (max-width: 768px) {
       body { padding-bottom: 0; }
-      .app-shell { padding: 6px 8px calc(78px + env(safe-area-inset-bottom, 0px)); }
-      .header { border-radius: 16px; padding: 6px 10px; top: 4px; }
+      .app-shell { padding: 6px 8px calc(76px + env(safe-area-inset-bottom, 0px)); }
+      .header { border-radius: 15px; padding: 6px 9px; top: 4px; gap: 6px; }
+      .brand { gap: 6px; overflow: hidden; }
       .brand small { display: none; }
-      .brand h1 { font-size: 17px; }
-      .brand-badge { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
+      .brand h1 { font-size: 16px; }
+      .brand-badge { width: 28px; height: 28px; font-size: 15px; border-radius: 9px; }
+      .header #statStreak { display: none; }
+      .header .pill-btn { min-height: 29px; padding: 3px 8px; font-size: 12px; }
+      .header .stat-badge { padding: 3px 8px; font-size: 12px; }
       .pika-stage { margin-top: 6px; padding: 5px 10px; gap: 8px; border-radius: 14px; }
-      .pika-avatar-wrap { width: 44px; height: 44px; }
-      .pika-bubble { font-size: 13px; }
+      .pika-avatar-wrap { width: 42px; height: 42px; }
+      .pika-bubble { font-size: 12.5px; }
       /* NATIVE MOBILE BOTTOM TAB BAR — frees 150px at top so learning takes 80% of screen! */
       .tabs {
         position: fixed;
@@ -2046,7 +2058,7 @@
       .daily-list { grid-template-columns: 1fr; }
       .abc-big-letter { font-size: 54px; min-width: 80px; }
       .target-sentence { font-size: 21px; }
-      .chat-box { height: clamp(250px, 44dvh, 380px); }
+      .chat-box { height: clamp(320px, 50dvh, 470px); }
     }
   </style>
 </head>
@@ -2634,8 +2646,8 @@
       <div class="suggestions" id="chatSuggestions"></div>
 
       <div class="chat-input-row">
-        <button class="btn btn-mic" id="btnChatVoice" type="button">🎤 Nói voice</button>
-        <input type="text" id="chatInput" placeholder="Hoặc gõ tiếng Anh để trả lời Pika..." autocomplete="off" />
+        <button class="btn btn-mic" id="btnChatVoice" type="button">🎤 Nói</button>
+        <input type="text" id="chatInput" placeholder="Gõ tiếng Anh..." autocomplete="off" />
         <button class="btn btn-primary" id="btnChatSend" type="button">Gửi ⚡</button>
       </div>
     </section>
