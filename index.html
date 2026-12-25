@@ -5526,8 +5526,38 @@ Return JSON:
       localStorage.setItem('pika_banner_closed', '1');
     };
 
+    // One-tap secure activation via URL hash (#key=...&name=...) — never sent to GitHub server, immediately cleared from address bar
+    function checkHashActivation() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h) return false;
+      const params = new URLSearchParams(h);
+      const k = (params.get('key') || '').trim();
+      const n = (params.get('name') || '').trim();
+      const eng = (params.get('engine') || '').trim();
+      let changed = false;
+      if (k && k.startsWith('AIza')) {
+        state.apiKey = k;
+        changed = true;
+      }
+      if (n) {
+        state.childName = n;
+        changed = true;
+      }
+      if (eng && ['auto', 'whisper', 'gemini-audio', 'stt'].includes(eng)) {
+        state.voiceEnginePref = eng;
+        changed = true;
+      }
+      if (changed) {
+        savePrefs();
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+        return true;
+      }
+      return false;
+    }
+
     // Load external data/lessons.json (with seamless fallback)
     async function initApp() {
+      const activatedByHash = checkHashActivation();
       try {
         const res = await fetch('./data/lessons.json', { cache: 'no-cache' });
         if (res.ok) {
@@ -5559,7 +5589,9 @@ Return JSON:
       renderDictCard();
       renderReviewPanel();
 
-      if (state.childName) {
+      if (activatedByHash) {
+        setPikaState('celebrating', '⚡ Đã kích hoạt Pika AI!', `Đã tự động cài Gemini AI cho ${childGreetingName()} thành công! Bé bấm Micro học ngay nhé 🎤`);
+      } else if (state.childName) {
         setPikaState('idle', '⚡ Pika sẵn sàng rồi!', `Pika Pika! Chào ${state.childName} 👋 Hôm nay mình cùng học tiếng Anh nhé!`);
       }
     }
