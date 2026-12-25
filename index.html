@@ -3710,6 +3710,9 @@
     document.addEventListener('pointerdown', () => {
       SFX.unlock();
       if (typeof NativeAudioEngine !== 'undefined') NativeAudioEngine.unlock();
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.getVoices(); } catch (_) {}
+      }
     }, { once: true, passive: true });
 
     // =========================================================
@@ -4131,6 +4134,7 @@
     // 4. NATIVE DICTIONARY AUDIO (MP3 US/UK) + CLEAN BILINGUAL TTS
     // =========================================================
     let ttsWatchdog = null;
+    let ttsItemTimer = null;
     let cachedVoices = [];
     let ttsRunId = 0;
 
@@ -4225,6 +4229,8 @@
           a.onerror = null;
           a.onloadedmetadata = null;
           a.onplay = null;
+          a.onplaying = null;
+          a.ontimeupdate = null;
           a.pause();
         } catch (_) {}
       },
@@ -4332,8 +4338,8 @@
 
       _computeRanges(els) {
         const n = els.length;
-        if (!n) return [];
-        if (n === 1) return [[0, 1]];
+        if (!n) return { ranges: [], totalWeight: 1 };
+        if (n === 1) return { ranges: [[0, 1]], totalWeight: 1.8 };
         const weights = els.map((el, idx) => {
           const enEl = el.querySelector('.gw-en');
           const rawText = (enEl ? enEl.textContent : (el.dataset.word || el.textContent || '')).trim();
@@ -4346,13 +4352,14 @@
           }
           return w;
         });
-        const total = weights.reduce((a, b) => a + b, 0) || 1;
+        const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
         let acc = 0;
-        return weights.map((w) => {
-          const start = acc / total;
+        const ranges = weights.map((w) => {
+          const start = acc / totalWeight;
           acc += w;
-          return [start, acc / total];
+          return [start, acc / totalWeight];
         });
+        return { ranges, totalWeight };
       },
 
       _matchSubsequence(domWords, spokenTokens) {
@@ -4485,28 +4492,39 @@
         } catch (_) {}
       },
 
-      startForAudio(audioEl, spokenText, preferredEl = null) {
+      startForAudio(audioEl, spokenText, preferredEl = null, rate = 0.85) {
         this.clear();
         const els = this.findTargets(spokenText, preferredEl);
         if (!els.length) return;
         this.activeEls = els;
-        const ranges = this._computeRanges(els);
+        const { ranges, totalWeight } = this._computeRanges(els);
         const myTok = this.runToken;
-        if (els.length === 1) {
-          this._setIndex(els, 0);
-          return;
-        }
-        let litFirst = false;
+        // Immediately glow the 1st word so Lita sees instant feedback on iPhone Safari too!
+        this._setIndex(els, 0);
+        if (els.length === 1) return;
+
+        // Google TTS streams MP3 without Content-Length -> audioEl.duration is Infinity/NaN on iOS Safari!
+        // Use real finite duration when available, OR accurate syllable-weighted estDurSec synced to audioEl.currentTime!
+        const estDurSec = Math.max(0.55, totalWeight * 0.255 + 0.14);
+        let playingStartedTs = 0;
+
         const tick = () => {
           if (myTok !== this.runToken) return;
-          if (audioEl && !audioEl.paused && isFinite(audioEl.duration) && audioEl.duration > 0.05) {
-            if (audioEl.currentTime > 0.01 || !litFirst) {
-              litFirst = true;
-              const dur = audioEl.duration;
-              const leadIn = Math.min(0.08, dur * 0.06);
-              const tailOut = Math.min(0.14, dur * 0.09);
-              const usable = Math.max(0.05, dur - leadIn - tailOut);
-              const p = Math.max(0, Math.min(0.9999, (audioEl.currentTime - leadIn) / usable));
+          if (audioEl && !audioEl.paused) {
+            const hasFiniteDur = isFinite(audioEl.duration) && audioEl.duration > 0.15;
+            const dur = hasFiniteDur ? audioEl.duration : estDurSec;
+            let t = 0;
+            if (isFinite(audioEl.currentTime) && audioEl.currentTime > 0.01) {
+              t = audioEl.currentTime;
+            } else if (audioEl.readyState >= 2) {
+              if (!playingStartedTs) playingStartedTs = performance.now();
+              t = ((performance.now() - playingStartedTs) / 1000) * Math.max(0.7, rate || 0.85);
+            }
+            if (t > 0) {
+              const leadIn = Math.min(0.06, dur * 0.05);
+              const tailOut = Math.min(0.12, dur * 0.08);
+              const usable = Math.max(0.08, dur - leadIn - tailOut);
+              const p = Math.max(0, Math.min(0.9999, (t - leadIn) / usable));
               let idx = ranges.length - 1;
               for (let i = 0; i < ranges.length; i++) {
                 if (p >= ranges[i][0] && p < ranges[i][1]) { idx = i; break; }
@@ -4524,7 +4542,7 @@
         const els = this.findTargets(spokenText, preferredEl);
         if (!els.length) return;
         this.activeEls = els;
-        const ranges = this._computeRanges(els);
+        const { ranges, totalWeight } = this._computeRanges(els);
         const myTok = this.runToken;
         let gotBoundary = false;
 
@@ -4550,7 +4568,7 @@
         };
 
         const startTs = performance.now();
-        const estMs = Math.max(450, ((cleanSpoken.length * 68) + (els.length * 95)) / Math.max(0.65, rate));
+        const estMs = Math.max(480, ((totalWeight * 255) + 140) / Math.max(0.65, rate));
         this._setIndex(els, 0);
         if (els.length === 1) return;
 
@@ -4574,6 +4592,7 @@
     function stopSpeaking() {
       ttsRunId++;
       clearTimeout(ttsWatchdog);
+      clearTimeout(ttsItemTimer);
       WordHighlighter.clear();
       NativeAudioEngine.stop();
       MusicEngine.setDucked(false);
@@ -4682,6 +4701,7 @@
         if (finished || myRun !== ttsRunId) return;
         finished = true;
         clearTimeout(ttsWatchdog);
+        clearTimeout(ttsItemTimer);
         WordHighlighter.clear();
         MusicEngine.setDucked(false);
         setPikaState('idle', '⚡ Pika & Lita sẵn sàng rồi!');
@@ -4726,6 +4746,7 @@
 
       const fallbackFrom = (itemIdx) => {
         if (myRun !== ttsRunId || finished) return;
+        clearTimeout(ttsItemTimer);
         NativeAudioEngine.stop();
         const startSeg = items[itemIdx] ? items[itemIdx].segIdx : 0;
         speakQueueWebSpeech(list.slice(startSeg), myRun, finishAll);
@@ -4733,13 +4754,14 @@
 
       const playItem = (idx) => {
         if (myRun !== ttsRunId || finished) return;
+        clearTimeout(ttsItemTimer);
         if (idx >= items.length) { finishAll(); return; }
         const it = items[idx];
         const accentLbl = it.lang === 'en-GB' ? '🇬🇧 Phát âm chuẩn Anh–Anh...' : '🇺🇸 Phát âm chuẩn Anh–Mỹ...';
         setPikaState('speaking', it.isVi ? '🇻🇳 Giọng Việt chuẩn đang giảng...' : accentLbl);
         if (it.onStart) it.onStart();
         if (!it.isVi) {
-          WordHighlighter.startForAudio(audioEl, it.text, it.highlightEl);
+          WordHighlighter.startForAudio(audioEl, it.text, it.highlightEl, it.rate);
         } else {
           WordHighlighter.clear();
         }
@@ -4751,19 +4773,43 @@
           } catch (_) {}
         };
 
+        let itemStarted = false;
+        const markStarted = () => {
+          if (myRun !== ttsRunId || itemStarted) return;
+          itemStarted = true;
+          clearTimeout(ttsItemTimer);
+          applySpeed();
+        };
+
+        // Per-item anti-stall guard (2.2s): if Safari or cloud MP3 stalls without error, seamlessly fall back to instant Web Speech!
+        ttsItemTimer = setTimeout(() => {
+          if (myRun === ttsRunId && !finished && !itemStarted) {
+            fallbackFrom(idx);
+          }
+        }, 2200);
+
         audioEl.onloadedmetadata = applySpeed;
         audioEl.onplay = applySpeed;
+        audioEl.onplaying = markStarted;
+        audioEl.ontimeupdate = () => {
+          if (audioEl.currentTime > 0.03) markStarted();
+        };
         audioEl.onended = () => {
           if (myRun !== ttsRunId) return;
+          clearTimeout(ttsItemTimer);
           playItem(idx + 1);
         };
         audioEl.onerror = () => {
           if (myRun !== ttsRunId) return;
+          clearTimeout(ttsItemTimer);
           fallbackFrom(idx);
         };
 
         try {
+          // Always cleanly reload on iOS Safari because streaming Google TTS MP3 (content-length: null) does NOT support range seek to 0!
+          audioEl.pause();
           audioEl.src = it.url;
+          audioEl.load();
           applySpeed();
           const p = audioEl.play();
           if (p && p.catch) {
@@ -4813,12 +4859,14 @@
       }
     }
 
-    function speakSpelling(word) {
-      const letters = cleanText(word).replace(/\s+/g, ' ').split('').filter(c => c !== ' ');
-      if (!letters.length) return;
-      const segs = letters.map(ch => ({ text: letterSpeakText(ch), lang: state.accent, rate: 0.78 }));
-      segs.push({ text: word, lang: state.accent, rate: 0.78 });
-      speakQueue(segs);
+    function speakSpelling(word, onEnd) {
+      const letters = cleanText(word).replace(/\s+/g, ' ').split('').filter(c => /[a-z]/i.test(c));
+      if (!letters.length) { if (onEnd) onEnd(); return; }
+      // Single fast cloud TTS phrase (e.g. "B, A, G. bag") so iOS Safari plays INSTANTLY in 1 request with zero multi-request stall!
+      const spelled = letters
+        .map(ch => (ch.toLowerCase() === 'z' && state.accent === 'en-GB') ? 'Zed' : ch.toUpperCase())
+        .join(', ');
+      speakQueue([{ text: `${spelled}. ${word}`, lang: state.accent, rate: 0.78 }], onEnd);
     }
 
     // =========================================================
@@ -6334,14 +6382,15 @@
 
     $('btnSpeakModel').onclick = () => {
       const item = currentSpeakItem();
+      const targetEl = $('speakTarget');
       if (state.teacherMode) {
         speakQueue([
-          { text: item.en, lang: 'en-US' },
+          { text: item.en, lang: state.accent, highlightEl: targetEl },
           { text: `Nghĩa là: ${item.vi}. Nào, bé đọc chậm lại cùng Pika nhé!`, lang: 'vi-VN' },
-          { text: item.en, lang: 'en-US', rate: 0.78 }
+          { text: item.en, lang: state.accent, rate: 0.78, highlightEl: targetEl }
         ]);
       } else {
-        speakText(item.en);
+        speakText(item.en, null, null, targetEl);
       }
     };
     $('btnSpeakPrev').onclick = () => {
@@ -6689,6 +6738,7 @@ Return ONLY valid JSON:
       if (coach.suggestions && coach.suggestions.length) {
         renderSuggestions(coach.suggestions.map(formatChildPlaceholder));
       }
+      return div;
     }
 
     function renderChatTopics() {
@@ -6716,11 +6766,12 @@ Return ONLY valid JSON:
         ? `Chào ${state.childName}! Mình là Pika. Hôm nay bạn có khỏe không?`
         : t.openerVi;
       const suggs = (t.suggestions || []).map(formatChildPlaceholder);
-      appendBotMessage(opener, openerVi, state.chatViMode ? `Lita có thể bấm "🎤 Nói Việt" nói bất kỳ câu nào bằng Tiếng Việt, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy Lita đọc nhé!` : '', suggs);
+      const openerCard = appendBotMessage(opener, openerVi, state.chatViMode ? `Lita có thể bấm "🎤 Nói Việt" nói bất kỳ câu nào bằng Tiếng Việt, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy Lita đọc nhé!` : '', suggs);
+      const openerLineEl = openerCard ? openerCard.querySelector('.gloss-line') : null;
       if (state.teacherMode) {
         const firstSug = suggs[0] || '';
         speakQueue([
-          { text: opener, lang: state.accent },
+          { text: opener, lang: state.accent, highlightEl: openerLineEl },
           { text: openerVi, lang: 'vi-VN' },
           ...(firstSug && !state.chatViMode ? [
             { text: 'Bé có thể trả lời là:', lang: 'vi-VN' },
@@ -6732,7 +6783,7 @@ Return ONLY valid JSON:
       } else {
         speakText(opener, () => {
           if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
-        });
+        }, null, openerLineEl);
       }
     }
 
@@ -6758,6 +6809,7 @@ Return ONLY valid JSON:
       $('chatBox').scrollTop = $('chatBox').scrollHeight;
 
       if (suggestions && suggestions.length) renderSuggestions(suggestions.map(formatChildPlaceholder));
+      return div;
     }
 
     function appendUserMessage(text, audioUrl, score) {
@@ -6804,12 +6856,13 @@ Return ONLY valid JSON:
         appendUserViMessage(clean, audioUrl);
         setPikaState('listening', '🎓 Pika đang dịch sang Tiếng Anh Cambridge...', `Chờ 1 giây nhé ${childGreetingName()}, Pika đang soạn cách đọc thật dễ cho bé!`);
         const coach = await translateAndCoachViToEn(clean);
-        appendCoachTranslationMessage(clean, coach);
+        const coachCard = appendCoachTranslationMessage(clean, coach);
+        const coachLineEl = coachCard ? coachCard.querySelector('.gloss-line') : null;
         addStars(1, false);
         setPikaState('speaking', '🎓 Pika dạy bé đọc câu vừa dịch!', `Bé nghe rồi bấm nút "🎤 Lita đọc lại câu này" nhé!`);
         speakQueue([
           { text: 'Câu này tiếng Anh nói là:', lang: 'vi-VN' },
-          { text: coach.en, lang: state.accent, rate: 0.82 },
+          { text: coach.en, lang: state.accent, rate: 0.82, highlightEl: coachLineEl },
           ...(coach.tip ? [{ text: coach.tip, lang: 'vi-VN' }] : []),
           { text: `${childGreetingName()} bấm nút micro màu đỏ để đọc lại theo Pika nhé!`, lang: 'vi-VN' }
         ]);
@@ -6825,7 +6878,8 @@ Return ONLY valid JSON:
       setPikaState('listening', '💭 Pika đang nghĩ câu trả lời...');
 
       const reply = await getPikaReply(clean);
-      appendBotMessage(reply.reply, reply.vi, reply.tip, reply.suggestions);
+      const replyCard = appendBotMessage(reply.reply, reply.vi, reply.tip, reply.suggestions);
+      const replyLineEl = replyCard ? replyCard.querySelector('.gloss-line') : null;
       const afterSpeak = () => {
         if (state.handsFree && state.activeTab === 'chat') {
           setTimeout(() => {
@@ -6836,7 +6890,7 @@ Return ONLY valid JSON:
       if (state.teacherMode && reply.vi) {
         const firstSug = reply.suggestions && reply.suggestions[0] ? formatChildPlaceholder(reply.suggestions[0]) : '';
         speakQueue([
-          { text: reply.reply, lang: state.accent },
+          { text: reply.reply, lang: state.accent, highlightEl: replyLineEl },
           { text: reply.vi, lang: 'vi-VN' },
           ...(firstSug ? [
             { text: 'Gợi ý bé trả lời:', lang: 'vi-VN' },
@@ -6844,7 +6898,7 @@ Return ONLY valid JSON:
           ] : [])
         ], afterSpeak);
       } else {
-        speakText(reply.reply, afterSpeak);
+        speakText(reply.reply, afterSpeak, null, replyLineEl);
       }
     }
 
@@ -7059,6 +7113,7 @@ Return JSON:
       $('dictResultBox').classList.remove('show');
       $('dictInput').value = '';
       $('dictPatternWrap').style.display = 'none';
+      if (item.word) NativeAudioEngine.prefetchWords(String(item.word).split(/\s+/));
 
       if (state.dictLevel === 'phonics') {
         $('dictHint').textContent = `Cấp 1 (Phonics): Nghe Pika đọc rồi chạm các mảnh ghép tạo thành từ nhé! (${item.vi})`;
@@ -7117,8 +7172,21 @@ Return JSON:
       });
     }
 
-    $('btnDictListen').onclick = () => speakText(currentDictItem().word);
-    $('btnDictSpell').onclick = () => speakSpelling(currentDictItem().word);
+    $('btnDictListen').onclick = () => {
+      const item = currentDictItem();
+      const btn = $('btnDictListen');
+      const fbLine = $('dictResultBox').classList.contains('show') ? $('dictFeedback').querySelector('.gloss-line') : null;
+      btn.textContent = '🔊 Đang đọc...';
+      speakText(item.word, () => { btn.textContent = '🔊 Nghe Pika đọc'; }, state.rate, fbLine);
+      setTimeout(() => { if (btn.textContent === '🔊 Đang đọc...' && !($('pikaAvatar').className.includes('speaking'))) btn.textContent = '🔊 Nghe Pika đọc'; }, 3500);
+    };
+    $('btnDictSpell').onclick = () => {
+      const item = currentDictItem();
+      const btn = $('btnDictSpell');
+      btn.textContent = '🔤 Đang đánh vần...';
+      speakSpelling(item.word, () => { btn.textContent = '🔤 Đánh vần'; });
+      setTimeout(() => { if (btn.textContent === '🔤 Đang đánh vần...' && !($('pikaAvatar').className.includes('speaking'))) btn.textContent = '🔤 Đánh vần'; }, 5500);
+    };
 
     $('btnDictHint').onclick = () => {
       const target = currentDictItem().word;
@@ -8240,7 +8308,7 @@ Return JSON:
     $('btnNumHear').onclick = () => {
       stopStarterAuto();
       const n = state.numCurrent;
-      speakBilingual(numberToEnglish(n), `Số ${numberToVietnamese(n)}.`);
+      speakBilingual(numberToEnglish(n), `Số ${numberToVietnamese(n)}.`, null, null, $('numWord'));
     };
 
     $('btnNumSpeak').onclick = () => {
@@ -8579,7 +8647,18 @@ Return JSON:
     };
     $('btnClockHear').onclick = () => {
       const info = formatClockEnglish(state.clockHour, state.clockMin);
-      speakBilingual(`What time is it? ${info.main}`, `Mấy giờ rồi? ${info.vi}.`);
+      if (state.teacherMode) {
+        speakQueue([
+          { text: 'What time is it?', lang: state.accent },
+          { text: info.main, lang: state.accent, highlightEl: $('clockEnMain') },
+          { text: `Mấy giờ rồi? ${info.vi}.`, lang: 'vi-VN' }
+        ]);
+      } else {
+        speakQueue([
+          { text: 'What time is it?', lang: state.accent },
+          { text: info.main, lang: state.accent, highlightEl: $('clockEnMain') }
+        ]);
+      }
     };
     $('btnClockSpeak').onclick = () => {
       const h = state.clockHour, m = state.clockMin;
