@@ -1,0 +1,20 @@
+{
+  "name": "Pika - Học Tiếng Anh Lớp 2 Cùng Pika",
+  "short_name": "Pika English",
+  "description": "Ứng dụng học tiếng Anh phản xạ giao tiếp, Phonics và Nghe – Viết (Dictation) cho bé lớp 2 (7–8 tuổi).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFDF2",
+  "theme_color": "#FFD93D",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/pika-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

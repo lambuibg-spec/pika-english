@@ -1,0 +1,211 @@
+{
+  "version": "2.0.0",
+  "curriculum": "Oxford Phonics World (Level 2–3) + Everybody Up (Level 1–2)",
+  "units": [
+    { "id": "u1", "label": "Unit 1: Trường học", "short": "U1 Trường học", "emoji": "🎒", "phonicsFocus": "Short a, e" },
+    { "id": "u2", "label": "Unit 2: Màu & Hình", "short": "U2 Màu sắc", "emoji": "🎨", "phonicsFocus": "Short i, o, u" },
+    { "id": "u3", "label": "Unit 3: Gia đình", "short": "U3 Gia đình", "emoji": "🏡", "phonicsFocus": "Long a_e, i_e" },
+    { "id": "u4", "label": "Unit 4: Động vật", "short": "U4 Động vật", "emoji": "🐾", "phonicsFocus": "Long o_e, u_e" },
+    { "id": "u5", "label": "Unit 5: Đồ ăn", "short": "U5 Đồ ăn", "emoji": "🍎", "phonicsFocus": "sh, ch, th" },
+    { "id": "u6", "label": "Unit 6: Đồ chơi", "short": "U6 Đồ chơi", "emoji": "⚽", "phonicsFocus": "Blends (bl, cl, st, tr)" },
+    { "id": "u7", "label": "Unit 7: Thời tiết", "short": "U7 Thời tiết", "emoji": "🌈", "phonicsFocus": "ai, ay, ee, ea" },
+    { "id": "u8", "label": "Unit 8: Mỗi ngày", "short": "U8 Mỗi ngày", "emoji": "⏰", "phonicsFocus": "oa, oo, ck, ng" }
+  ],
+  "speakItems": [
+    { "id": "s1", "unit": "u1", "topic": "School", "emoji": "👋", "en": "Good morning! How are you?", "vi": "Chào buổi sáng! Bạn có khỏe không?" },
+    { "id": "s2", "unit": "u1", "topic": "School", "emoji": "🎒", "en": "I have a blue bag.", "vi": "Mình có một chiếc cặp màu xanh dương." },
+    { "id": "s3", "unit": "u1", "topic": "School", "emoji": "✏️", "en": "My pencil is yellow.", "vi": "Bút chì của mình màu vàng." },
+    { "id": "s4", "unit": "u1", "topic": "School", "emoji": "📚", "en": "Open your book, please.", "vi": "Làm ơn mở sách của bạn ra nhé." },
+    { "id": "s5", "unit": "u1", "topic": "School", "emoji": "🖊️", "en": "This is my red pen.", "vi": "Đây là cây bút mực màu đỏ của mình." },
+    { "id": "s6", "unit": "u1", "topic": "School", "emoji": "🏫", "en": "I like my classroom.", "vi": "Mình thích lớp học của mình." },
+
+    { "id": "s7", "unit": "u2", "topic": "Colors", "emoji": "🎨", "en": "My favorite color is green.", "vi": "Màu yêu thích của mình là màu xanh lá." },
+    { "id": "s8", "unit": "u2", "topic": "Shapes", "emoji": "⭐", "en": "It is a yellow star.", "vi": "Đó là một ngôi sao màu vàng." },
+    { "id": "s9", "unit": "u2", "topic": "Colors", "emoji": "🌸", "en": "I can see a pink flower.", "vi": "Mình nhìn thấy một bông hoa màu hồng." },
+    { "id": "s10", "unit": "u2", "topic": "Shapes", "emoji": "🟦", "en": "Is it a big square?", "vi": "Nó có phải là một hình vuông to không?" },
+    { "id": "s11", "unit": "u2", "topic": "Colors", "emoji": "🎈", "en": "She has three red balloons.", "vi": "Bạn ấy có ba quả bóng bay màu đỏ." },
+    { "id": "s12", "unit": "u2", "topic": "Shapes", "emoji": "⭕", "en": "The clock is a circle.", "vi": "Chiếc đồng hồ có hình tròn." },
+
+    { "id": "s13", "unit": "u3", "topic": "Family", "emoji": "👨‍👩‍👧‍👦", "en": "I love my family.", "vi": "Mình yêu gia đình của mình." },
+    { "id": "s14", "unit": "u3", "topic": "Family", "emoji": "👩", "en": "This is my mom.", "vi": "Đây là mẹ của mình." },
+    { "id": "s15", "unit": "u3", "topic": "Family", "emoji": "👦", "en": "I have a little brother.", "vi": "Mình có một cậu em trai nhỏ." },
+    { "id": "s16", "unit": "u3", "topic": "Friends", "emoji": "🤝", "en": "Nice to meet you!", "vi": "Rất vui được gặp bạn!" },
+    { "id": "s17", "unit": "u3", "topic": "Family", "emoji": "🎂", "en": "My sister is ten years old.", "vi": "Chị gái của mình mười tuổi." },
+    { "id": "s18", "unit": "u3", "topic": "Family", "emoji": "🏡", "en": "We live in a nice house.", "vi": "Nhà mình sống trong một ngôi nhà đẹp." },
+
+    { "id": "s19", "unit": "u4", "topic": "Animals", "emoji": "🐶", "en": "I like cute dogs.", "vi": "Mình thích những chú chó dễ thương." },
+    { "id": "s20", "unit": "u4", "topic": "Animals", "emoji": "🐱", "en": "The small cat is white.", "vi": "Chú mèo nhỏ có màu trắng." },
+    { "id": "s21", "unit": "u4", "topic": "Animals", "emoji": "🐦", "en": "A blue bird can fly.", "vi": "Một chú chim xanh có thể bay." },
+    { "id": "s22", "unit": "u4", "topic": "Animals", "emoji": "🐟", "en": "Look at the orange fish!", "vi": "Nhìn chú cá màu cam kia!" },
+    { "id": "s23", "unit": "u4", "topic": "Animals", "emoji": "🐸", "en": "The green frog can jump.", "vi": "Chú ếch xanh có thể nhảy." },
+    { "id": "s24", "unit": "u4", "topic": "Animals", "emoji": "🐰", "en": "My rabbit has long ears.", "vi": "Chú thỏ của mình có đôi tai dài." },
+
+    { "id": "s25", "unit": "u5", "topic": "Food", "emoji": "🍎", "en": "This is a red apple.", "vi": "Đây là một quả táo màu đỏ." },
+    { "id": "s26", "unit": "u5", "topic": "Food", "emoji": "🍌", "en": "Do you like sweet bananas?", "vi": "Bạn có thích chuối ngọt không?" },
+    { "id": "s27", "unit": "u5", "topic": "Drinks", "emoji": "🥛", "en": "I drink milk every morning.", "vi": "Mình uống sữa vào mỗi buổi sáng." },
+    { "id": "s28", "unit": "u5", "topic": "Food", "emoji": "🍕", "en": "I want some pizza, please.", "vi": "Cho mình xin một ít bánh pizza nhé." },
+    { "id": "s29", "unit": "u5", "topic": "Food", "emoji": "🍰", "en": "The birthday cake is yummy.", "vi": "Chiếc bánh sinh nhật thật là ngon." },
+    { "id": "s30", "unit": "u5", "topic": "Drinks", "emoji": "🧃", "en": "Can I have some water?", "vi": "Cho mình xin một chút nước được không?" },
+
+    { "id": "s31", "unit": "u6", "topic": "Toys", "emoji": "⚽", "en": "Can I play with the ball?", "vi": "Mình có thể chơi với quả bóng không?" },
+    { "id": "s32", "unit": "u6", "topic": "Toys", "emoji": "🚲", "en": "I can ride my bike.", "vi": "Mình có thể đạp xe đạp của mình." },
+    { "id": "s33", "unit": "u6", "topic": "Toys", "emoji": "🚗", "en": "He has a fast red car.", "vi": "Bạn ấy có một chiếc ô tô đỏ chạy nhanh." },
+    { "id": "s34", "unit": "u6", "topic": "Toys", "emoji": "🪁", "en": "Let us fly a kite!", "vi": "Chúng mình cùng thả diều nào!" },
+    { "id": "s35", "unit": "u6", "topic": "Toys", "emoji": "🧸", "en": "My teddy bear is soft.", "vi": "Chú gấu bông của mình rất mềm." },
+    { "id": "s36", "unit": "u6", "topic": "Toys", "emoji": "🤖", "en": "Where is my toy robot?", "vi": "Con rô-bốt đồ chơi của mình ở đâu rồi?" },
+
+    { "id": "s37", "unit": "u7", "topic": "Weather", "emoji": "🌈", "en": "It is sunny today.", "vi": "Hôm nay trời có nắng." },
+    { "id": "s38", "unit": "u7", "topic": "Weather", "emoji": "🌧️", "en": "It is rainy and cool.", "vi": "Trời đang mưa và mát mẻ." },
+    { "id": "s39", "unit": "u7", "topic": "Clothes", "emoji": "👟", "en": "I have new white shoes.", "vi": "Mình có đôi giày trắng mới." },
+    { "id": "s40", "unit": "u7", "topic": "Clothes", "emoji": "🧢", "en": "Put on your blue hat.", "vi": "Hãy đội chiếc mũ màu xanh của bạn vào nhé." },
+    { "id": "s41", "unit": "u7", "topic": "Clothes", "emoji": "👕", "en": "I am wearing a green shirt.", "vi": "Mình đang mặc một chiếc áo màu xanh lá." },
+    { "id": "s42", "unit": "u7", "topic": "Weather", "emoji": "💨", "en": "It is windy in the park.", "vi": "Ở trong công viên trời có nhiều gió." },
+
+    { "id": "s43", "unit": "u8", "topic": "Daily", "emoji": "🌅", "en": "I wake up at seven.", "vi": "Mình thức dậy lúc bảy giờ." },
+    { "id": "s44", "unit": "u8", "topic": "Daily", "emoji": "🪥", "en": "I brush my teeth every day.", "vi": "Mình đánh răng mỗi ngày." },
+    { "id": "s45", "unit": "u8", "topic": "Daily", "emoji": "📖", "en": "I read books after school.", "vi": "Mình đọc sách sau giờ học." },
+    { "id": "s46", "unit": "u8", "topic": "Daily", "emoji": "🎵", "en": "She can sing a happy song.", "vi": "Bạn ấy có thể hát một bài hát vui." },
+    { "id": "s47", "unit": "u8", "topic": "Daily", "emoji": "🏊", "en": "I like to swim in summer.", "vi": "Mình thích đi bơi vào mùa hè." },
+    { "id": "s48", "unit": "u8", "topic": "Daily", "emoji": "🌙", "en": "Good night! See you tomorrow.", "vi": "Chúc ngủ ngon! Hẹn gặp lại ngày mai nhé." }
+  ],
+  "chatTopics": [
+    {
+      "id": "greetings",
+      "label": "👋 Chào hỏi",
+      "opener": "Hi there! I am Pika. What is your name?",
+      "openerVi": "Chào bạn! Mình là Pika. Bạn tên là gì?",
+      "suggestions": ["My name is {childName}.", "I am fine, thank you!", "Nice to meet you, Pika!"]
+    },
+    {
+      "id": "school",
+      "label": "🏫 Trường học",
+      "opener": "Hello! What color is your school bag?",
+      "openerVi": "Xin chào! Cặp đi học của bạn màu gì thế?",
+      "suggestions": ["It is blue.", "My bag is pink.", "I have a yellow pencil."]
+    },
+    {
+      "id": "animals",
+      "label": "🐾 Động vật",
+      "opener": "Pika loves animals! What animal do you like?",
+      "openerVi": "Pika thích động vật lắm! Bạn thích con vật nào?",
+      "suggestions": ["I like cats.", "I like cute dogs.", "I can see a bird."]
+    },
+    {
+      "id": "food",
+      "label": "🍕 Đồ ăn",
+      "opener": "Yummy! What food do you like to eat?",
+      "openerVi": "Ngon quá! Bạn thích ăn món gì?",
+      "suggestions": ["I like apples.", "I like pizza and milk.", "I want some ice cream."]
+    },
+    {
+      "id": "family",
+      "label": "🏡 Gia đình",
+      "opener": "Tell me about your family! Who is at home with you?",
+      "openerVi": "Kể cho mình nghe về gia đình bạn đi! Ở nhà có ai với bạn?",
+      "suggestions": ["I live with my mom and dad.", "I have a little brother.", "I love my family."]
+    },
+    {
+      "id": "toys",
+      "label": "🧸 Đồ chơi",
+      "opener": "Let us play! What is your favorite toy?",
+      "openerVi": "Cùng chơi nào! Đồ chơi yêu thích của bạn là gì?",
+      "suggestions": ["I like my teddy bear.", "I have a red car.", "I like playing with a ball."]
+    },
+    {
+      "id": "weather",
+      "label": "🌈 Thời tiết",
+      "opener": "Look outside! How is the weather today?",
+      "openerVi": "Nhìn ra ngoài xem! Thời tiết hôm nay thế nào?",
+      "suggestions": ["It is sunny today.", "It is rainy and cool.", "It is hot and bright."]
+    },
+    {
+      "id": "daily",
+      "label": "⏰ Mỗi ngày",
+      "opener": "What do you like to do after school?",
+      "openerVi": "Sau giờ học bạn thích làm gì?",
+      "suggestions": ["I read books.", "I ride my bike.", "I play with my friends."]
+    }
+  ],
+  "dictData": {
+    "phonics": [
+      { "id": "p1", "unit": "u1", "emoji": "🐱", "word": "cat", "displayParts": ["c", "a", "t"], "distractors": ["o", "p"], "vi": "Con mèo (Short a: c + a + t)" },
+      { "id": "p2", "unit": "u1", "emoji": "🎒", "word": "bag", "displayParts": ["b", "a", "g"], "distractors": ["e", "d"], "vi": "Chiếc cặp (Short a: b + a + g)" },
+      { "id": "p3", "unit": "u1", "emoji": "🖊️", "word": "pen", "displayParts": ["p", "e", "n"], "distractors": ["i", "m"], "vi": "Cây bút (Short e: p + e + n)" },
+      { "id": "p4", "unit": "u1", "emoji": "🛏️", "word": "bed", "displayParts": ["b", "e", "d"], "distractors": ["a", "t"], "vi": "Chiếc giường (Short e: b + e + d)" },
+
+      { "id": "p5", "unit": "u2", "emoji": "🐷", "word": "pig", "displayParts": ["p", "i", "g"], "distractors": ["u", "b"], "vi": "Chú lợn (Short i: p + i + g)" },
+      { "id": "p6", "unit": "u2", "emoji": "🐶", "word": "dog", "displayParts": ["d", "o", "g"], "distractors": ["a", "c"], "vi": "Chú chó (Short o: d + o + g)" },
+      { "id": "p7", "unit": "u2", "emoji": "☀️", "word": "sun", "displayParts": ["s", "u", "n"], "distractors": ["o", "m"], "vi": "Mặt trời (Short u: s + u + n)" },
+      { "id": "p8", "unit": "u2", "emoji": "📦", "word": "box", "displayParts": ["b", "o", "x"], "distractors": ["i", "s"], "vi": "Chiếc hộp (Short o: b + o + x)" },
+
+      { "id": "p9", "unit": "u3", "emoji": "🍰", "word": "cake", "displayParts": ["c", "a", "ke"], "distractors": ["i", "m"], "vi": "Bánh kem (Long a: c + a + ke)" },
+      { "id": "p10", "unit": "u3", "emoji": "🪁", "word": "kite", "displayParts": ["k", "i", "te"], "distractors": ["a", "p"], "vi": "Cánh diều (Long i: k + i + te)" },
+      { "id": "p11", "unit": "u3", "emoji": "🚲", "word": "bike", "displayParts": ["b", "i", "ke"], "distractors": ["o", "t"], "vi": "Xe đạp (Long i: b + i + ke)" },
+
+      { "id": "p12", "unit": "u4", "emoji": "🌹", "word": "rose", "displayParts": ["r", "o", "se"], "distractors": ["u", "c"], "vi": "Hoa hồng (Long o: r + o + se)" },
+      { "id": "p13", "unit": "u4", "emoji": "🦴", "word": "bone", "displayParts": ["b", "o", "ne"], "distractors": ["a", "m"], "vi": "Cục xương (Long o: b + o + ne)" },
+      { "id": "p14", "unit": "u4", "emoji": "🧊", "word": "cube", "displayParts": ["c", "u", "be"], "distractors": ["o", "p"], "vi": "Khối lập phương (Long u: c + u + be)" },
+
+      { "id": "p15", "unit": "u5", "emoji": "🚢", "word": "ship", "displayParts": ["sh", "i", "p"], "distractors": ["a", "ch"], "vi": "Con tàu (sh + i + p)" },
+      { "id": "p16", "unit": "u5", "emoji": "🐟", "word": "fish", "displayParts": ["f", "i", "sh"], "distractors": ["e", "th"], "vi": "Con cá (f + i + sh)" },
+      { "id": "p17", "unit": "u5", "emoji": "🐥", "word": "chick", "displayParts": ["ch", "i", "ck"], "distractors": ["sh", "a"], "vi": "Gà con (ch + i + ck)" },
+      { "id": "p18", "unit": "u5", "emoji": "🛁", "word": "bath", "displayParts": ["b", "a", "th"], "distractors": ["sh", "e"], "vi": "Tắm bồn (b + a + th)" },
+
+      { "id": "p19", "unit": "u6", "emoji": "🐸", "word": "frog", "displayParts": ["fr", "o", "g"], "distractors": ["tr", "a"], "vi": "Con ếch (fr + o + g)" },
+      { "id": "p20", "unit": "u6", "emoji": "⭐", "word": "star", "displayParts": ["st", "ar"], "distractors": ["sp", "or"], "vi": "Ngôi sao (st + ar)" },
+      { "id": "p21", "unit": "u7", "emoji": "🌧️", "word": "rain", "displayParts": ["r", "ai", "n"], "distractors": ["ee", "m"], "vi": "Cơn mưa (r + ai + n)" },
+      { "id": "p22", "unit": "u7", "emoji": "🌳", "word": "tree", "displayParts": ["tr", "ee"], "distractors": ["fr", "oo"], "vi": "Cái cây (tr + ee)" },
+
+      { "id": "p23", "unit": "u8", "emoji": "🦆", "word": "duck", "displayParts": ["d", "u", "ck"], "distractors": ["a", "t"], "vi": "Con vịt (d + u + ck)" },
+      { "id": "p24", "unit": "u8", "emoji": "⛵", "word": "boat", "displayParts": ["b", "oa", "t"], "distractors": ["ee", "p"], "vi": "Chiếc thuyền (b + oa + t)" }
+    ],
+    "word": [
+      { "id": "w1", "unit": "u1", "emoji": "🖊️", "word": "pen", "vi": "Cây bút mực" },
+      { "id": "w2", "unit": "u1", "emoji": "📚", "word": "book", "vi": "Quyển sách" },
+      { "id": "w3", "unit": "u1", "emoji": "✏️", "word": "pencil", "vi": "Bút chì" },
+      { "id": "w4", "unit": "u2", "emoji": "⭐", "word": "star", "vi": "Ngôi sao" },
+      { "id": "w5", "unit": "u2", "emoji": "💚", "word": "green", "vi": "Màu xanh lá" },
+      { "id": "w6", "unit": "u2", "emoji": "💛", "word": "yellow", "vi": "Màu vàng" },
+      { "id": "w7", "unit": "u3", "emoji": "👩", "word": "mother", "vi": "Mẹ" },
+      { "id": "w8", "unit": "u3", "emoji": "👨", "word": "father", "vi": "Bố" },
+      { "id": "w9", "unit": "u3", "emoji": "🏡", "word": "house", "vi": "Ngôi nhà" },
+      { "id": "w10", "unit": "u4", "emoji": "🐸", "word": "frog", "vi": "Con ếch" },
+      { "id": "w11", "unit": "u4", "emoji": "🐦", "word": "bird", "vi": "Con chim" },
+      { "id": "w12", "unit": "u4", "emoji": "🐰", "word": "rabbit", "vi": "Con thỏ" },
+      { "id": "w13", "unit": "u5", "emoji": "🍎", "word": "apple", "vi": "Quả táo" },
+      { "id": "w14", "unit": "u5", "emoji": "🥛", "word": "milk", "vi": "Sữa" },
+      { "id": "w15", "unit": "u5", "emoji": "🍞", "word": "bread", "vi": "Bánh mì" },
+      { "id": "w16", "unit": "u6", "emoji": "🚲", "word": "bike", "vi": "Xe đạp" },
+      { "id": "w17", "unit": "u6", "emoji": "⚽", "word": "ball", "vi": "Quả bóng" },
+      { "id": "w18", "unit": "u6", "emoji": "🤖", "word": "robot", "vi": "Rô-bốt" },
+      { "id": "w19", "unit": "u7", "emoji": "☀️", "word": "sunny", "vi": "Có nắng" },
+      { "id": "w20", "unit": "u7", "emoji": "🌧️", "word": "rainy", "vi": "Có mưa" },
+      { "id": "w21", "unit": "u7", "emoji": "👟", "word": "shoes", "vi": "Đôi giày" },
+      { "id": "w22", "unit": "u8", "emoji": "🌙", "word": "moon", "vi": "Mặt trăng" },
+      { "id": "w23", "unit": "u8", "emoji": "🏊", "word": "swim", "vi": "Bơi lội" },
+      { "id": "w24", "unit": "u8", "emoji": "🎵", "word": "sing", "vi": "Ca hát" }
+    ],
+    "sentence": [
+      { "id": "st1", "unit": "u1", "emoji": "🖊️", "word": "I have a red pen.", "vi": "Mình có một cây bút đỏ." },
+      { "id": "st2", "unit": "u1", "emoji": "🎒", "word": "My bag is blue.", "vi": "Cặp của mình màu xanh dương." },
+      { "id": "st3", "unit": "u2", "emoji": "⭐", "word": "I see a yellow star.", "vi": "Mình thấy một ngôi sao vàng." },
+      { "id": "st4", "unit": "u2", "emoji": "🌸", "word": "This flower is pink.", "vi": "Bông hoa này màu hồng." },
+      { "id": "st5", "unit": "u3", "emoji": "👨‍👩‍👧‍👦", "word": "I love my mom and dad.", "vi": "Mình yêu bố và mẹ." },
+      { "id": "st6", "unit": "u3", "emoji": "🏡", "word": "We have a big house.", "vi": "Nhà mình có một ngôi nhà lớn." },
+      { "id": "st7", "unit": "u4", "emoji": "🐱", "word": "The cat is big.", "vi": "Con mèo thì to." },
+      { "id": "st8", "unit": "u4", "emoji": "🐶", "word": "I like my dog.", "vi": "Mình thích chú chó của mình." },
+      { "id": "st9", "unit": "u4", "emoji": "🐸", "word": "The frog can jump.", "vi": "Con ếch có thể nhảy." },
+      { "id": "st10", "unit": "u5", "emoji": "🍎", "word": "She has two apples.", "vi": "Bạn ấy có hai quả táo." },
+      { "id": "st11", "unit": "u5", "emoji": "🥛", "word": "I like cold milk.", "vi": "Mình thích uống sữa mát." },
+      { "id": "st12", "unit": "u5", "emoji": "🍰", "word": "The cake is sweet.", "vi": "Chiếc bánh thật ngọt." },
+      { "id": "st13", "unit": "u6", "emoji": "🚲", "word": "He can ride a bike.", "vi": "Bạn ấy biết đi xe đạp." },
+      { "id": "st14", "unit": "u6", "emoji": "⚽", "word": "Let us play ball.", "vi": "Chúng mình cùng chơi bóng nào." },
+      { "id": "st15", "unit": "u7", "emoji": "☀️", "word": "It is a hot day.", "vi": "Hôm nay là một ngày nóng." },
+      { "id": "st16", "unit": "u7", "emoji": "🧢", "word": "I have a green hat.", "vi": "Mình có một chiếc mũ xanh lá." },
+      { "id": "st17", "unit": "u7", "emoji": "🌧️", "word": "It is rainy today.", "vi": "Hôm nay trời có mưa." },
+      { "id": "st18", "unit": "u8", "emoji": "📖", "word": "I read my book.", "vi": "Mình đọc quyển sách của mình." },
+      { "id": "st19", "unit": "u8", "emoji": "🏊", "word": "We can swim fast.", "vi": "Chúng mình có thể bơi nhanh." },
+      { "id": "st20", "unit": "u8", "emoji": "🌙", "word": "Look at the bright moon.", "vi": "Nhìn vầng trăng sáng kìa." }
+    ]
+  }
+}
