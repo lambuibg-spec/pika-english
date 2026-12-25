@@ -4564,9 +4564,17 @@
       return out;
     }
 
-    // Encode 16kHz Float32 PCM into standard WAV Blob (playable on 100% iOS Safari / Android / PC + Gemini API)
+    // Encode 16kHz Float32 PCM into standard WAV Blob with Smart Auto-Gain Normalization (playable on 100% iOS Safari / Android / PC + Gemini API)
     function encodeWav16k(samples) {
       const len = samples.length;
+      let maxAbs = 0;
+      for (let i = 0; i < len; i++) {
+        const a = samples[i] < 0 ? -samples[i] : samples[i];
+        if (a > maxAbs) maxAbs = a;
+      }
+      // Gently boost quiet child/distant mic speech so Gemini transcribes crisply
+      const gain = (maxAbs > 0.004 && maxAbs < 0.45) ? Math.min(8.0, 0.72 / maxAbs) : 1.0;
+
       const buffer = new ArrayBuffer(44 + len * 2);
       const view = new DataView(buffer);
       const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
@@ -4585,7 +4593,7 @@
       view.setUint32(40, len * 2, true);
       let off = 44;
       for (let i = 0; i < len; i++) {
-        const s = Math.max(-1, Math.min(1, samples[i]));
+        const s = Math.max(-1, Math.min(1, samples[i] * gain));
         view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
         off += 2;
       }
@@ -4689,13 +4697,17 @@
     async function transcribeWithGeminiAudio(blob, mime, langMode = 'en') {
       if (!state.apiKey || !blob || blob.size < 200) return '';
       const b64 = await blobToBase64(blob);
-      const cleanMime = (mime || 'audio/wav').split(';')[0];
+      const cleanMime = (mime || blob.type || 'audio/wav').split(';')[0] || 'audio/wav';
       const models = getGeminiModelChain(state.aiModel);
       const promptTxt = langMode === 'vi'
-        ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child or parent). If they speak Vietnamese, transcribe exact Northern Vietnamese with proper diacritics. If they speak English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text"}. Do NOT output timestamps. If only silence/noise, return {"text": ""}.'
+        ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child or parent, even if short or soft). Transcribe the EXACT spoken words. If Vietnamese, use exact standard Vietnamese with full diacritics (e.g. "Con thích con mèo", "Xin chào"). If English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text"}. Do NOT output timestamps or extra notes. If truly only silence/noise with zero speech, return {"text": ""}.'
         : (langMode === 'auto'
           ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child practicing English). They may speak EITHER Vietnamese OR English. Transcribe EXACTLY in the language spoken (with full Vietnamese diacritics if Vietnamese, or exact English if English). Return ONLY JSON: {"text": "exact spoken text"}. If only silence/noise, return {"text": ""}.'
           : 'Listen carefully to the English speech in this audio (spoken by a Vietnamese child or parent practicing English). Return ONLY JSON: {"text": "exact spoken english words"}. Do NOT output timestamps. If only silence/noise, return {"text": ""}.');
+
+      let lastErr = '';
+      let hadValidResponse = false;
+
       for (const model of models) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
@@ -4712,12 +4724,41 @@
               generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
             })
           });
-          if (!res.ok) continue;
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => '');
+            lastErr = `HTTP ${res.status}${errTxt.includes('API_KEY') || res.status === 400 || res.status === 403 ? ' (kiểm tra lại Gemini API Key)' : ''}`;
+            continue;
+          }
           const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
-          return (parsed.text || '').trim();
-        } catch (_) {}
+          const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          hadValidResponse = true;
+          if (!raw) continue;
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          let textOut = '';
+          try {
+            const parsed = JSON.parse(cleaned);
+            textOut = String(parsed?.text || '').trim();
+          } catch (_) {
+            const m = cleaned.match(/\{[\s\S]*\}/);
+            if (m) {
+              try {
+                const parsed2 = JSON.parse(m[0]);
+                textOut = String(parsed2?.text || '').trim();
+              } catch (_) {}
+            }
+            if (!textOut && cleaned.length < 180 && !cleaned.startsWith('{')) {
+              textOut = cleaned.replace(/^["']|["']$/g, '').trim();
+            }
+          }
+          if (textOut) return textOut;
+          return '';
+        } catch (err) {
+          lastErr = (err && err.message) ? err.message : 'Lỗi kết nối mạng';
+        }
+      }
+
+      if (!hadValidResponse && lastErr) {
+        throw new Error(lastErr);
       }
       return '';
     }
@@ -4735,6 +4776,10 @@
       pcmProcessor: null,
       pcmSource: null,
       pcmGain: null,
+      pcmBackupRecorder: null,
+      pcmBackupChunks: [],
+      pcmBackupMime: '',
+      pcmWatchdog: null,
       pcmChunks: [],
       pcmSampleRate: 48000,
       vadHasSpeech: false,
@@ -4770,6 +4815,13 @@
         return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
       },
 
+      _fallbackPcmEngine() {
+        if (!this.canRecordAudio()) return null;
+        if (state.apiKey) return 'gemini-audio';
+        // Whisper tiny.en is English-only; never route Vietnamese to whisper!
+        return this.langMode === 'vi' ? null : 'whisper';
+      },
+
       _showDiag(msg, showRetry = true) {
         const panel = $('liveVoicePanel');
         panel.classList.remove('mic-ready');
@@ -4788,6 +4840,9 @@
         $('btnVoiceRetry').style.display = 'none';
         $('liveFallbackRow').classList.remove('show');
         $('liveFallbackInput').value = '';
+        $('liveFallbackInput').placeholder = this.langMode === 'vi'
+          ? 'Gõ câu Tiếng Việt (vd: Con thích con mèo)...'
+          : 'Gõ tạm tiếng Anh nếu micro lỗi...';
         $('liveMeterWrap').classList.remove('show');
       },
 
@@ -4810,6 +4865,7 @@
         this.restartCount = 0;
         this.audioChunks = [];
         this.pcmChunks = [];
+        this.pcmBackupChunks = [];
         this.onComplete = onComplete;
 
         this._clearDiag();
@@ -4828,15 +4884,32 @@
 
         const pref = state.voiceEnginePref || 'auto';
 
-        // If listening for Vietnamese: prefer Gemini Audio (best on iPhone!) or browser vi-VN STT (Whisper tiny.en is English-only!)
+        // Special routing for Vietnamese speech mode (🇻🇳 Bé nói Việt -> Pika dạy Anh):
+        // Always prefer Gemini AI Audio when API Key is set (Whisper tiny.en is English-only, and iOS Safari STT often stalls for vi-VN!)
         if (this.langMode === 'vi') {
-          if (state.apiKey && this.canRecordAudio() && (pref === 'gemini-audio' || pref === 'auto' || Platform.isIOS)) {
+          const preferGeminiVi = state.apiKey && this.canRecordAudio() && (pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
+          if (preferGeminiVi) {
             this._startPcmMode('gemini-audio');
             return;
           }
-          if (this.isSupported()) {
+          if (this.isSupported() && !Platform.isInApp) {
             this.mode = 'stt';
             this._spawnRecognition();
+            clearTimeout(this.startWatchdog);
+            this.startWatchdog = setTimeout(() => {
+              if (this.active && !this.startedOk && this.mode === 'stt') {
+                if (state.apiKey && this.canRecordAudio()) {
+                  this._switchToPcmMode('gemini-audio');
+                } else {
+                  $('liveStatusText').textContent = '⚠️ Micro trình duyệt chưa nghe được Tiếng Việt';
+                  this._showDiag(
+                    Platform.isIOS
+                      ? '📱 Trên <strong>iPhone Safari</strong> để nói Tiếng Việt siêu chuẩn: bấm <strong>⚙️ Cài đặt</strong> gắn <strong>Gemini API Key</strong> (hoặc bật <em>Cài đặt iPhone → Cài đặt chung → Bàn phím → Đọc chính tả</em>). Hoặc gõ câu Tiếng Việt ngay ở ô bên dưới nhé!'
+                      : '⚠️ Trình duyệt chưa khởi động được Micro Tiếng Việt! Bố mẹ mở bằng <strong>Google Chrome</strong>, hoặc gắn <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong>, hoặc gõ câu Tiếng Việt ngay bên dưới nhé!'
+                  );
+                }
+              }
+            }, 2500);
             if (state.micMode === 'auto4s') {
               $('countdownWrap').style.display = 'block';
               this._resetTimer(8000, 'Chờ bé nói tiếng Việt');
@@ -4846,6 +4919,12 @@
             }
             return;
           }
+          if (state.apiKey && this.canRecordAudio()) {
+            this._startPcmMode('gemini-audio');
+            return;
+          }
+          this._showDiag('🇻🇳 Trình duyệt này không hỗ trợ nhận diện Tiếng Việt trực tiếp. Bố mẹ dán <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong> để nói Tiếng Việt cực chuẩn (hoặc gõ Tiếng Việt ngay ô bên dưới) nhé!');
+          return;
         }
 
         // 2. Explicit Gemini AI Audio mode
@@ -4898,8 +4977,9 @@
         clearTimeout(this.startWatchdog);
         this.startWatchdog = setTimeout(() => {
           if (this.active && !this.startedOk && this.mode === 'stt') {
-            if (this.canRecordAudio()) {
-              this._switchToPcmMode(state.apiKey ? 'gemini-audio' : 'whisper');
+            const fb = this._fallbackPcmEngine();
+            if (fb) {
+              this._switchToPcmMode(fb);
             } else {
               $('liveStatusText').textContent = '⚠️ Micro chưa nhận tín hiệu';
               this._showDiag('⚠️ Micro chưa khởi động được. Hãy kiểm tra quyền Micro trên thanh địa chỉ nhé!');
@@ -4949,28 +5029,34 @@
         this._startPcmMode(targetMode);
       },
 
-      // Universal PCM WAV 16kHz recorder with real-time volume bar & Smart Auto-VAD
-      async _startPcmMode(targetMode) {
+      // Universal PCM WAV 16kHz recorder with real-time volume bar, Smart Auto-VAD & MediaRecorder safety net for iOS Safari
+      async _startPcmMode(targetMode, forceFreshStream = false) {
         this.mode = targetMode; // 'whisper' | 'gemini-audio'
         clearTimeout(this.startWatchdog);
+        clearTimeout(this.pcmWatchdog);
         clearInterval(this.countdownInterval);
         this.pcmChunks = [];
+        this.pcmBackupChunks = [];
+        this.pcmBackupMime = '';
         this.vadHasSpeech = false;
         this.vadPeakMax = 0;
         this.vadStartTs = Date.now();
         this.vadLastSpeechTs = Date.now();
+
+        const isVi = this.langMode === 'vi';
 
         // Start loading Whisper model in parallel while child is speaking!
         if (targetMode === 'whisper' && !WhisperLocal.pipe) {
           WhisperLocal.load().catch(() => {});
         }
 
-        // Reuse persistent AudioContext & MediaStream across sentences so Safari iOS NEVER prompts for Mic permission again during a session!
+        // Always create a FRESH AudioContext synchronously inside the user tap so Safari iOS never fails on duplicate createMediaStreamSource
+        // or "interrupted" AudioContext after <audio> TTS playback — creating AudioContext NEVER triggers Mic permission prompts!
+        this._stopPcmGraph(true);
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!this.pcmCtx || this.pcmCtx.state === 'closed') {
-            this.pcmCtx = new AC();
-          }
+          if (!AC) throw new Error('AudioContext không khả dụng');
+          this.pcmCtx = new AC();
           if (this.pcmCtx.state === 'suspended') {
             this.pcmCtx.resume().catch(() => {});
           }
@@ -4980,20 +5066,27 @@
         }
 
         try {
-          const hasLiveMic = this.mediaStream
+          const existingTracks = this.mediaStream ? this.mediaStream.getAudioTracks() : [];
+          const hasLiveMic = !forceFreshStream
+            && !!this.mediaStream
             && this.mediaStream.active
-            && this.mediaStream.getAudioTracks().some(t => t.readyState === 'live');
+            && existingTracks.length > 0
+            && existingTracks.some(t => t.readyState === 'live' && !t.muted);
+
           if (hasLiveMic) {
-            this.mediaStream.getAudioTracks().forEach(t => { t.enabled = true; });
+            existingTracks.forEach(t => { t.enabled = true; });
           } else {
-            this._stopStream(true);
+            if (this.mediaStream) {
+              try { this.mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+              this.mediaStream = null;
+            }
             this.mediaStream = await navigator.mediaDevices.getUserMedia({
               audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
             });
           }
           if (!this.active) { this._stopStream(false); return; }
 
-          if (this.pcmCtx && this.pcmCtx.state === 'suspended') {
+          if (this.pcmCtx && this.pcmCtx.state !== 'running') {
             await this.pcmCtx.resume().catch(() => {});
           }
           this.pcmSampleRate = (this.pcmCtx && this.pcmCtx.sampleRate) || 48000;
@@ -5001,6 +5094,24 @@
           this.pcmProcessor = this.pcmCtx.createScriptProcessor(4096, 1, 1);
           this.pcmGain = this.pcmCtx.createGain();
           this.pcmGain.gain.value = 0; // Silent output so no speaker feedback, keeps iOS Safari processing!
+
+          // Parallel MediaRecorder safety net for Gemini Audio (bulletproof fallback if iOS Safari ScriptProcessor outputs silence after TTS)
+          if (targetMode === 'gemini-audio' && typeof MediaRecorder !== 'undefined') {
+            try {
+              const mime = pickSupportedAudioMime();
+              this.pcmBackupMime = mime;
+              const rec = mime
+                ? new MediaRecorder(this.mediaStream, { mimeType: mime })
+                : new MediaRecorder(this.mediaStream);
+              rec.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) this.pcmBackupChunks.push(ev.data);
+              };
+              rec.start(250);
+              this.pcmBackupRecorder = rec;
+            } catch (_) {
+              this.pcmBackupRecorder = null;
+            }
+          }
 
           this.pcmProcessor.onaudioprocess = (e) => {
             if (!this.active || this.finishing) return;
@@ -5015,24 +5126,26 @@
             }
             this.pcmChunks.push(copy);
 
-            // Real-time volume bar
-            const pct = Math.min(100, Math.max(4, Math.round(peak * 210)));
+            // Real-time volume bar (sensitive enough for 7-year-old voice on iPhone)
+            const pct = Math.min(100, Math.max(4, Math.round(peak * 320)));
             $('liveMeterBar').style.width = pct + '%';
             if (peak > this.vadPeakMax) this.vadPeakMax = peak;
 
             // Smart VAD (detect when child starts & stops talking)
             const now = Date.now();
-            if (peak > 0.055) {
+            if (peak > 0.022) {
               this.sawSound = true;
               if (!this.vadHasSpeech) {
                 this.vadHasSpeech = true;
-                $('liveStatusText').textContent = targetMode === 'gemini-audio'
-                  ? '🗣️ Đang nghe bé nói (Gemini AI)...'
-                  : '🗣️ Đang nghe bé nói (AI trên máy)...';
+                $('liveStatusText').textContent = isVi
+                  ? '🗣️ Đang nghe rõ bé nói Tiếng Việt...'
+                  : (targetMode === 'gemini-audio'
+                    ? '🗣️ Đang nghe bé nói (Gemini AI)...'
+                    : '🗣️ Đang nghe bé nói (AI trên máy)...');
               }
               this.vadLastSpeechTs = now;
               if (state.micMode === 'auto4s') {
-                this._resetTimer(2300, 'Ngừng nói tự chốt sau');
+                this._resetTimer(2400, 'Ngừng nói tự chốt sau');
               }
             }
           };
@@ -5042,22 +5155,39 @@
           this.pcmGain.connect(this.pcmCtx.destination);
           this.startedOk = true;
 
+          // Self-heal watchdog: if reused stream was silently muted by iOS after TTS playback (pure zeros or 0 frames after 1.5s), reopen a fresh stream once!
+          if (hasLiveMic && !forceFreshStream) {
+            this.pcmWatchdog = setTimeout(() => {
+              if (!this.active || this.finishing) return;
+              const pcmSilentStream = this.pcmChunks.length > 0 && this.vadPeakMax <= 0.0002;
+              const bothEmpty = this.pcmChunks.length === 0 && this.pcmBackupChunks.length === 0;
+              if (pcmSilentStream || bothEmpty) {
+                console.warn('Reused mic stream stalled/muted after TTS — refreshing clean stream');
+                this._startPcmMode(targetMode, true);
+              }
+            }, 1500);
+          }
+
           $('liveVoicePanel').classList.remove('mic-error');
           $('liveVoicePanel').classList.add('mic-ready');
           $('liveDiagMsg').classList.remove('show');
           $('liveMeterWrap').classList.add('show');
 
-          const badge = targetMode === 'gemini-audio'
-            ? '🟢 Micro Gemini AI ĐANG NGHE — Bé nói đi nhé!'
-            : (WhisperLocal.pipe
-              ? '🟢 Micro AI Miễn Phí ĐANG NGHE — Bé nói đi nhé!'
-              : '🟢 Micro ĐANG NGHE — Bé nói đi nhé! (AI tải lần đầu ở nền)');
+          const badge = isVi
+            ? '🟢 Micro ĐANG NGHE Tiếng Việt — Bé nói đi nhé!'
+            : (targetMode === 'gemini-audio'
+              ? '🟢 Micro Gemini AI ĐANG NGHE — Bé nói đi nhé!'
+              : (WhisperLocal.pipe
+                ? '🟢 Micro AI Miễn Phí ĐANG NGHE — Bé nói đi nhé!'
+                : '🟢 Micro ĐANG NGHE — Bé nói đi nhé! (AI tải lần đầu ở nền)'));
           $('liveStatusText').textContent = badge;
-          $('liveTranscript').innerHTML = '<span class="interim">🎙️ Nhìn thanh sóng màu nhảy lên là mic đang thu tốt! Nói xong chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong>.</span>';
+          $('liveTranscript').innerHTML = isVi
+            ? '<span class="interim">🇻🇳 Thanh sóng màu nhảy lên là đang thu tốt! Bé nói câu Tiếng Việt rồi chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong> nhé!</span>'
+            : '<span class="interim">🎙️ Nhìn thanh sóng màu nhảy lên là mic đang thu tốt! Nói xong chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong>.</span>';
 
           if (state.micMode === 'auto4s') {
             $('countdownWrap').style.display = 'block';
-            this._resetTimer(8000, 'Chờ bé bắt đầu');
+            this._resetTimer(8000, isVi ? 'Chờ bé nói tiếng Việt' : 'Chờ bé bắt đầu');
           } else {
             $('countdownWrap').style.display = 'none';
             $('liveTimerLabel').textContent = '✋ Tự bấm "✅ Nói xong rồi"';
@@ -5074,12 +5204,19 @@
       },
 
       _stopPcmGraph(closeCtx = false) {
+        clearTimeout(this.pcmWatchdog);
         try { if (this.pcmProcessor) { this.pcmProcessor.onaudioprocess = null; this.pcmProcessor.disconnect(); } } catch (_) {}
         try { if (this.pcmSource) this.pcmSource.disconnect(); } catch (_) {}
         try { if (this.pcmGain) this.pcmGain.disconnect(); } catch (_) {}
         this.pcmProcessor = null;
         this.pcmSource = null;
         this.pcmGain = null;
+        if (this.pcmBackupRecorder) {
+          try {
+            if (this.pcmBackupRecorder.state !== 'inactive') this.pcmBackupRecorder.stop();
+          } catch (_) {}
+          this.pcmBackupRecorder = null;
+        }
         if (this.pcmCtx) {
           try {
             if (closeCtx) {
@@ -5140,11 +5277,16 @@
           if (!this.active) return;
           this.startedOk = true;
           clearTimeout(this.startWatchdog);
+          const isVi = this.langMode === 'vi';
           $('liveVoicePanel').classList.remove('mic-error');
           $('liveVoicePanel').classList.add('mic-ready');
-          $('liveStatusText').textContent = '🟢 Micro ĐANG NGHE — Bé nói to lên nhé!';
+          $('liveStatusText').textContent = isVi
+            ? '🟢 Micro ĐANG NGHE Tiếng Việt — Bé nói to lên nhé!'
+            : '🟢 Micro ĐANG NGHE — Bé nói to lên nhé!';
           if (!this.hasSpoken) {
-            $('liveTranscript').innerHTML = '<span class="interim">🎤 Micro đã sẵn sàng! Bé đọc câu tiếng Anh nhé...</span>';
+            $('liveTranscript').innerHTML = isVi
+              ? '<span class="interim">🇻🇳 Micro đã sẵn sàng! Bé nói câu Tiếng Việt nhé...</span>'
+              : '<span class="interim">🎤 Micro đã sẵn sàng! Bé đọc câu tiếng Anh nhé...</span>';
           }
         };
 
@@ -5153,7 +5295,9 @@
           this.startedOk = true;
           clearTimeout(this.startWatchdog);
           $('liveVoicePanel').classList.add('mic-ready');
-          $('liveStatusText').textContent = '🟢 Micro ĐANG NGHE — Bé nói to lên nhé!';
+          $('liveStatusText').textContent = this.langMode === 'vi'
+            ? '🟢 Micro ĐANG NGHE Tiếng Việt — Bé nói to lên nhé!'
+            : '🟢 Micro ĐANG NGHE — Bé nói to lên nhé!';
           this._tryOptionalDualRecord();
         };
 
@@ -5213,14 +5357,15 @@
           if (err === 'aborted') return;
 
           if (err === 'network') {
-            if (this.canRecordAudio()) {
-              this._switchToPcmMode(state.apiKey ? 'gemini-audio' : 'whisper');
+            const fb = this._fallbackPcmEngine();
+            if (fb) {
+              this._switchToPcmMode(fb);
               return;
             }
             clearInterval(this.countdownInterval);
             $('liveStatusText').textContent = '🔴 Lỗi kết nối giọng nói (network)';
             this._showDiag(
-              '⚠️ Trình duyệt này bị lỗi <strong>network</strong> khi nhận giọng nói. Hãy mở bằng <strong>Google Chrome</strong> hoặc gắn <strong>Gemini API Key</strong> trong ⚙️ Cài đặt!'
+              '⚠️ Trình duyệt này bị lỗi <strong>network</strong> khi nhận giọng nói. Hãy mở bằng <strong>Google Chrome</strong> hoặc gắn <strong>Gemini API Key</strong> trong ⚙️ Cài đặt (hoặc gõ ngay ở ô bên dưới) nhé!'
             );
             this.restartCount = 99;
             return;
@@ -5294,10 +5439,11 @@
           rec.start();
         } catch (err) {
           console.warn('Recognition start exception:', err);
-          if (this.canRecordAudio()) {
-            this._switchToPcmMode(state.apiKey ? 'gemini-audio' : 'whisper');
+          const fb = this._fallbackPcmEngine();
+          if (fb) {
+            this._switchToPcmMode(fb);
           } else {
-            this._showDiag('⚠️ Không khởi động được Micro (' + escapeHtml(err.message || err) + '). Bấm <strong>🔄 Thử lại</strong> nhé!');
+            this._showDiag('⚠️ Không khởi động được Micro (' + escapeHtml(err.message || err) + '). Bấm <strong>🔄 Thử lại</strong> hoặc gõ ở ô bên dưới nhé!');
           }
         }
       },
@@ -5321,7 +5467,7 @@
 
       _stopStream(forceRelease = false) {
         this._stopVolumeMeter();
-        this._stopPcmGraph(forceRelease);
+        this._stopPcmGraph(true);
         if (this.mediaStream) {
           if (forceRelease) {
             this.mediaStream.getTracks().forEach(t => t.stop());
@@ -5334,13 +5480,16 @@
       },
 
       submitFallbackText(text) {
-        if (!this.active) return;
+        const panelOpen = $('liveVoicePanel').classList.contains('active');
+        if (!this.active && !panelOpen) return;
+        if (!this.onComplete && this.lastCallback) this.onComplete = this.lastCallback;
         this.active = false;
         this.finishing = false;
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
         clearTimeout(this.startWatchdog);
         clearTimeout(this.finishWatchdog);
+        clearTimeout(this.pcmWatchdog);
         this._cleanupAndEmit((text || '').trim(), false, true);
       },
 
@@ -5349,6 +5498,7 @@
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
         clearTimeout(this.startWatchdog);
+        clearTimeout(this.pcmWatchdog);
 
         // CRITICAL FIX: For Web Speech STT, call rec.stop() and WAIT up to 1.6s
         // for the final onresult + onend before closing (essential on Safari iOS & Android!)
@@ -5381,21 +5531,78 @@
 
       async _finishPcmMode() {
         const currentMode = this.mode;
+        const isVi = this.langMode === 'vi';
         this.finishing = true;
         this.active = false;
+        clearTimeout(this.pcmWatchdog);
+
         const chunksCopy = this.pcmChunks.slice();
         const srcRate = this.pcmSampleRate;
+        const peakMax = this.vadPeakMax;
         const cb = this.onComplete;
         this.onComplete = null;
-        this._stopStream();
+
+        // Harvest MediaRecorder backup blob cleanly before releasing stream
+        let backupBlob = null;
+        let backupMime = this.pcmBackupMime || (Platform.isIOS ? 'audio/mp4' : 'audio/webm');
+        const backupRec = this.pcmBackupRecorder;
+        this.pcmBackupRecorder = null;
+        if (backupRec && backupRec.state !== 'inactive') {
+          backupBlob = await new Promise((resolve) => {
+            let done = false;
+            const finishRec = () => {
+              if (done) return;
+              done = true;
+              const mime = backupRec.mimeType || backupMime;
+              backupMime = mime;
+              const b = this.pcmBackupChunks.length ? new Blob(this.pcmBackupChunks, { type: mime }) : null;
+              resolve(b);
+            };
+            const t = setTimeout(finishRec, 650);
+            backupRec.onstop = () => { clearTimeout(t); finishRec(); };
+            try { backupRec.stop(); } catch (_) { clearTimeout(t); finishRec(); }
+          });
+        } else if (this.pcmBackupChunks.length) {
+          backupBlob = new Blob(this.pcmBackupChunks, { type: backupMime });
+        }
+
+        // Release PCM graph & close temporary AudioContext while keeping mediaStream soft-muted so iOS Safari never re-prompts
+        this._stopPcmGraph(true);
+        if (this.mediaStream) {
+          this.mediaStream.getTracks().forEach(t => { t.enabled = false; });
+        }
 
         const samples16k = downsampleTo16k(chunksCopy, srcRate);
-        const durSec = (samples16k.length / 16000).toFixed(1);
-        const peakPct = Math.min(100, Math.round(this.vadPeakMax * 210));
+        const pcmDurSec = samples16k.length / 16000;
+        const elapsedSec = Math.max(0.1, (Date.now() - this.vadStartTs) / 1000);
+        const peakPct = Math.min(100, Math.round(peakMax * 320));
+        const pcmHealthy = samples16k.length >= 3200 && peakMax > 0.0015;
         const wavBlob = samples16k.length >= 1600 ? encodeWav16k(samples16k) : null;
-        const audioUrl = wavBlob ? URL.createObjectURL(wavBlob) : null;
 
-        if (!wavBlob || samples16k.length < 3200) {
+        // Pick best audio payload: prefer normalized 16kHz WAV, or automatically rescue with MediaRecorder MP4/WebM if iOS ScriptProcessor output silence!
+        let sendBlob = null;
+        let sendMime = 'audio/wav';
+        let durSec = pcmDurSec.toFixed(1);
+        if (currentMode === 'gemini-audio') {
+          if (pcmHealthy && wavBlob) {
+            sendBlob = wavBlob;
+            sendMime = 'audio/wav';
+          } else if (backupBlob && backupBlob.size > 800) {
+            sendBlob = backupBlob;
+            sendMime = backupMime || backupBlob.type || 'audio/mp4';
+            durSec = elapsedSec.toFixed(1);
+          } else if (wavBlob && samples16k.length >= 3200) {
+            sendBlob = wavBlob;
+            sendMime = 'audio/wav';
+          }
+        } else {
+          sendBlob = wavBlob;
+          sendMime = 'audio/wav';
+        }
+
+        const audioUrl = sendBlob ? URL.createObjectURL(sendBlob) : null;
+
+        if (!sendBlob || (currentMode !== 'gemini-audio' && samples16k.length < 3200)) {
           this.finishing = false;
           this._showDiag(`⚠️ Đoạn thu quá ngắn (${durSec}s). Bé hãy nói to rõ rồi chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong> nhé!`);
           return;
@@ -5408,9 +5615,13 @@
         let unsub = null;
         try {
           if (currentMode === 'gemini-audio') {
-            $('liveStatusText').textContent = '🤖 Gemini AI đang nghe & chấm điểm...';
-            $('liveTranscript').innerHTML = `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`;
-            text = await transcribeWithGeminiAudio(wavBlob, 'audio/wav', this.langMode);
+            $('liveStatusText').textContent = isVi
+              ? '🤖 Gemini AI đang nghe câu Tiếng Việt...'
+              : '🤖 Gemini AI đang nghe & chấm điểm...';
+            $('liveTranscript').innerHTML = isVi
+              ? `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang nghe Tiếng Việt &amp; dịch sang Anh...</span>`
+              : `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`;
+            text = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
           } else {
             if (!WhisperLocal.pipe) {
               $('liveStatusText').textContent = `🧠 Đang tải AI nghe lần đầu (${WhisperLocal.lastPct || 10}%)...`;
@@ -5428,16 +5639,18 @@
           console.warn('AI transcribe error:', err);
           if (unsub) unsub();
           this.finishing = false;
-          this._showDiag('❌ Lỗi xử lý AI nghe: ' + escapeHtml(err.message || err) + '. Bố mẹ kiểm tra mạng rồi bấm <strong>🔄 Thử lại</strong> nhé!');
+          this._showDiag('❌ Lỗi xử lý AI nghe: ' + escapeHtml(err.message || err) + '. Bố mẹ kiểm tra mạng/Key rồi bấm <strong>🔄 Thử lại</strong> nhé!');
           return;
         }
         if (unsub) unsub();
 
         this.finishing = false;
         if (!text) {
-          $('liveStatusText').textContent = '⚠️ AI chưa nghe rõ từ tiếng Anh';
-          $('liveTranscript').innerHTML = `<span class="interim">Đã thu ${durSec}s (mức sóng Mic: ${peakPct}%) nhưng chưa nhận ra từ tiếng Anh rõ ràng.</span>`;
-          this._showDiag(`🎙️ Bé hãy nói to và rõ gần micro hơn chút rồi bấm <strong>🔄 Thử lại</strong> nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="new Audio(\'' + audioUrl + '\').play()">▶️ Nghe lại đoạn vừa thu</button>' : ''}`);
+          $('liveStatusText').textContent = isVi ? '⚠️ Pika chưa nghe rõ câu Tiếng Việt' : '⚠️ AI chưa nghe rõ từ tiếng Anh';
+          $('liveTranscript').innerHTML = `<span class="interim">Đã thu ${durSec}s (mức sóng Mic: ${peakPct}%) nhưng chưa nhận ra lời nói rõ ràng.</span>`;
+          this._showDiag(
+            `${isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ gần micro hơn chút'} rồi bấm <strong>🔄 Thử lại</strong> (hoặc gõ ngay bên dưới) nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="new Audio(\'' + audioUrl + '\').play()">▶️ Nghe lại đoạn vừa thu</button>' : ''}`
+          );
           return;
         }
 
@@ -5450,6 +5663,7 @@
         clearTimeout(this.finishWatchdog);
         clearInterval(this.countdownInterval);
         const finalText = mergeTranscript(this.finalTranscript, this.interimTranscript);
+        const isVi = this.langMode === 'vi';
         if (!finalText) {
           // Keep panel open with clear diagnostic so parent immediately sees WHY nothing was captured!
           this.finishing = false;
@@ -5463,7 +5677,9 @@
             );
           } else {
             this._showDiag(
-              '🗣️ <strong>Micro ĐÃ nghe thấy tiếng, nhưng trình duyệt không dịch ra chữ tiếng Anh!</strong><br/>• Thường gặp trên <strong>Microsoft Edge / Cốc Cốc</strong> hoặc mạng chặn Google Speech.<br/>• Giải pháp: mở bằng <strong>Google Chrome</strong>, HOẶC vào <strong>⚙️ Cài đặt</strong> dán <strong>Gemini API Key</strong> và chọn <strong>🤖 Luôn dùng Gemini AI nghe</strong> (nghe cực chuẩn trên mọi máy)!'
+              isVi
+                ? '🗣️ <strong>Micro ĐÃ nghe thấy tiếng, nhưng trình duyệt không dịch ra chữ Tiếng Việt!</strong><br/>• Giải pháp chuẩn nhất: vào <strong>⚙️ Cài đặt</strong> dán <strong>Gemini API Key</strong> để Pika nghe Tiếng Việt cực nhạy trên mọi máy, hoặc gõ ngay câu Tiếng Việt ở ô bên dưới nhé!'
+                : '🗣️ <strong>Micro ĐÃ nghe thấy tiếng, nhưng trình duyệt không dịch ra chữ tiếng Anh!</strong><br/>• Thường gặp trên <strong>Microsoft Edge / Cốc Cốc</strong> hoặc mạng chặn Google Speech.<br/>• Giải pháp: mở bằng <strong>Google Chrome</strong>, HOẶC vào <strong>⚙️ Cài đặt</strong> dán <strong>Gemini API Key</strong> và chọn <strong>🤖 Luôn dùng Gemini AI nghe</strong> (nghe cực chuẩn trên mọi máy)!'
             );
           }
           return;
@@ -5474,7 +5690,8 @@
       },
 
       cancel() {
-        if (!this.active) return;
+        const panelOpen = $('liveVoicePanel').classList.contains('active');
+        if (!this.active && !panelOpen) return;
         this.active = false;
         this.finishing = false;
         this.cancelled = true;
@@ -5482,6 +5699,7 @@
         clearTimeout(this.restartTimer);
         clearTimeout(this.startWatchdog);
         clearTimeout(this.finishWatchdog);
+        clearTimeout(this.pcmWatchdog);
         this._cleanupAndEmit('', true, false);
       },
 
@@ -5546,6 +5764,7 @@
       const cb = VoiceEngine.lastCallback;
       const opts = VoiceEngine.lastOpts || {};
       VoiceEngine.cancel();
+      VoiceEngine._stopStream(true);
       if (cb) VoiceEngine.start(cb, opts);
     };
     $('btnVoiceTypeToggle').onclick = () => {
@@ -6424,6 +6643,10 @@ Return JSON:
     }
 
     function triggerChatVoice() {
+      if (VoiceEngine.active) {
+        VoiceEngine.finish();
+        return;
+      }
       VoiceEngine.start((transcript, audioUrl) => {
         if (transcript) {
           handleUserChat(transcript, audioUrl);
