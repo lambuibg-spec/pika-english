@@ -2061,10 +2061,18 @@
         <span class="field-label">🎙️ Kiểm tra Micro &amp; Tương thích thiết bị</span>
         <div id="micDiagInfo" style="font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.5;margin-bottom:8px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-mic btn-sm" id="btnTestMic" type="button">🎙️ Thử Micro ngay</button>
-          <span id="micTestResult" style="font-size:13px;font-weight:800;color:var(--brown);"></span>
+          <button class="btn btn-mic btn-sm" id="btnTestMic" type="button">🎙️ 1. Thử sóng Micro</button>
+          <button class="btn btn-blue btn-sm" id="btnTestStt" type="button">🗣️ 2. Thử dịch chữ</button>
         </div>
+        <div id="micTestResult" style="font-size:13px;font-weight:800;color:var(--brown);margin-top:6px;line-height:1.45;"></div>
         <div class="mic-meter-wrap" id="settingsMeterWrap"><div class="mic-meter-bar" id="settingsMeterBar"></div></div>
+        <label class="toggle-row" style="margin-top:10px;">
+          <span>Bộ nhận diện giọng nói:</span>
+          <select id="voiceEngineSelect" style="width:auto;min-width:190px;padding:6px 10px;font-size:13.5px;">
+            <option value="auto">Tự động (Trình duyệt + AI)</option>
+            <option value="gemini-audio">🤖 Luôn dùng Gemini AI nghe</option>
+          </select>
+        </label>
         <label class="toggle-row">
           <span>Hiệu ứng âm thanh vui nhộn (ting / chúc mừng)</span>
           <input type="checkbox" id="chkSfx" checked style="width:20px;height:20px;" />
@@ -2305,6 +2313,7 @@
       completedDaily: loadJSON('pika_done_daily', []),
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
+      voiceEnginePref: localStorage.getItem('pika_voice_engine') || 'auto',
       handsFree: false,
       sfxEnabled: localStorage.getItem('pika_sfx') !== '0',
       iosAllowRecord: localStorage.getItem('pika_ios_record') === '1',
@@ -2350,6 +2359,7 @@
       try {
         localStorage.setItem('pika_rate', String(state.rate));
         localStorage.setItem('pika_mic_mode', state.micMode);
+        localStorage.setItem('pika_voice_engine', state.voiceEnginePref);
         localStorage.setItem('pika_sfx', state.sfxEnabled ? '1' : '0');
         localStorage.setItem('pika_ios_record', state.iosAllowRecord ? '1' : '0');
         localStorage.setItem('pika_child_name', state.childName);
@@ -2573,14 +2583,15 @@
         ttsWatchdog = setTimeout(finishOnce, estMs);
 
         try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
         } catch (_) {
           finishOnce();
         }
       };
 
-      // Small delay after cancel() avoids Chrome/Safari dropped utterance bug
-      setTimeout(startSpeak, 45);
+      // Synchronous call preserves user gesture on iOS Safari & Android Chrome
+      startSpeak();
     }
 
     function speakSpelling(word) {
@@ -2591,7 +2602,7 @@
     }
 
     // =========================================================
-    // 5. VOICE ENGINE v3.0 (Sync User-Gesture STT + Anti-Conflict + Gemini Audio Fallback)
+    // 5. VOICE ENGINE v3.5 (Sync STT + Wait Final Result + 3-Stage Mic Signals + Gemini Audio Mode)
     // =========================================================
     function pickSupportedAudioMime() {
       if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
@@ -2676,6 +2687,7 @@
 
     const VoiceEngine = {
       active: false,
+      finishing: false,
       mode: 'stt', // 'stt' | 'gemini-audio'
       recognition: null,
       mediaRecorder: null,
@@ -2687,10 +2699,13 @@
       finalTranscript: '',
       interimTranscript: '',
       hasSpoken: false,
+      sawSound: false,
+      sawSpeech: false,
       startedOk: false,
       restartCount: 0,
       restartTimer: null,
       startWatchdog: null,
+      finishWatchdog: null,
       countdownInterval: null,
       deadlineTs: 0,
       totalWaitMs: 8000,
@@ -2733,10 +2748,13 @@
 
         this.lastCallback = onComplete;
         this.active = true;
+        this.finishing = false;
         this.cancelled = false;
         this.finalTranscript = '';
         this.interimTranscript = '';
         this.hasSpoken = false;
+        this.sawSound = false;
+        this.sawSpeech = false;
         this.startedOk = false;
         this.restartCount = 0;
         this.audioChunks = [];
@@ -2747,6 +2765,17 @@
         $('liveStatusText').textContent = '🟡 Đang bật micro...';
         $('liveTranscript').innerHTML = '<span class="interim">Đang kết nối micro, chờ 1 chút nhé...</span>';
         setPikaState('listening', '🎙️ Đang mở micro...', `Pika đang lắng nghe ${childGreetingName()} đây! 👂`);
+
+        // 0. If user selected "Always use Gemini AI Audio" and has API Key
+        if (state.voiceEnginePref === 'gemini-audio') {
+          if (state.apiKey && this.canRecordAudio()) {
+            this._startGeminiAudioMode();
+            return;
+          } else {
+            this._showDiag('🤖 Bạn đang chọn <strong>"Luôn dùng Gemini AI nghe"</strong> nhưng chưa dán Gemini API Key. Hãy mở <strong>⚙️ Cài đặt</strong> để dán Key (hoặc chuyển lại chế độ Tự động) nhé!');
+            return;
+          }
+        }
 
         // 1. Check insecure HTTP context
         if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
@@ -2950,6 +2979,19 @@
           this._tryOptionalDualRecord();
         };
 
+        rec.onsoundstart = () => {
+          if (!this.active) return;
+          this.sawSound = true;
+          $('liveStatusText').textContent = '🔊 Đã có tiếng vào mic — Bé cứ đọc tiếp nhé!';
+        };
+
+        rec.onspeechstart = () => {
+          if (!this.active) return;
+          this.sawSound = true;
+          this.sawSpeech = true;
+          $('liveStatusText').textContent = '🗣️ Đang nghe rõ giọng nói của bé...';
+        };
+
         rec.onresult = (event) => {
           if (!this.active) return;
           this.startedOk = true;
@@ -3039,6 +3081,12 @@
             this.finalTranscript = mergeTranscript(this.finalTranscript, this.interimTranscript);
             this.interimTranscript = '';
           }
+          // If we were waiting for final results after stop(), finalize NOW!
+          if (this.finishing) {
+            clearTimeout(this.finishWatchdog);
+            this._finalizeSttResult();
+            return;
+          }
           // If we got an unrecoverable error, keep panel open so user reads the diagnostic message!
           if (this.restartCount >= 99) return;
 
@@ -3051,12 +3099,15 @@
           if (this.restartCount < 4 && !Platform.isIOS) {
             this.restartCount++;
             this.restartTimer = setTimeout(() => {
-              if (this.active && !this.cancelled && this.mode === 'stt') {
+              if (this.active && !this.cancelled && !this.finishing && this.mode === 'stt') {
                 try { this._spawnRecognition(); } catch (_) {}
               }
             }, 250);
           } else if (this.hasSpoken) {
             this.finish();
+          } else {
+            // Ended without catching any word -> show smart cause instead of silently vanishing!
+            this._finalizeSttResult();
           }
         };
 
@@ -3101,29 +3152,79 @@
       submitFallbackText(text) {
         if (!this.active) return;
         this.active = false;
+        this.finishing = false;
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
         clearTimeout(this.startWatchdog);
+        clearTimeout(this.finishWatchdog);
         this._cleanupAndEmit((text || '').trim(), false, true);
       },
 
       finish() {
-        if (!this.active) return;
-        this.active = false;
+        if (!this.active || this.finishing) return;
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
         clearTimeout(this.startWatchdog);
+
+        // CRITICAL FIX: For Web Speech STT, call rec.stop() and WAIT up to 1.6s
+        // for the final onresult + onend before closing (essential on Safari iOS & Android!)
+        if (this.mode === 'stt' && this.recognition) {
+          this.finishing = true;
+          $('liveStatusText').textContent = '⏳ Đang chốt tiếng vừa nói...';
+          try {
+            this.recognition.stop();
+          } catch (_) {
+            this._finalizeSttResult();
+            return;
+          }
+          this.finishWatchdog = setTimeout(() => {
+            if (this.active && this.finishing) this._finalizeSttResult();
+          }, 1600);
+          return;
+        }
+
+        this.active = false;
+        this.finishing = false;
         const finalText = mergeTranscript(this.finalTranscript, this.interimTranscript);
+        this._cleanupAndEmit(finalText, false, false);
+      },
+
+      _finalizeSttResult() {
+        clearTimeout(this.finishWatchdog);
+        clearInterval(this.countdownInterval);
+        const finalText = mergeTranscript(this.finalTranscript, this.interimTranscript);
+        if (!finalText) {
+          // Keep panel open with clear diagnostic so parent immediately sees WHY nothing was captured!
+          this.finishing = false;
+          this.restartCount = 99;
+          try { if (this.recognition) { this.recognition.onend = null; this.recognition.onerror = null; this.recognition.stop(); } } catch (_) {}
+          this.recognition = null;
+          $('liveStatusText').textContent = '⚠️ Chưa bắt được chữ nào!';
+          if (!this.sawSound) {
+            this._showDiag(
+              '🔇 <strong>Micro bật được nhưng KHÔNG có âm thanh vào!</strong><br/>• Kiểm tra nút gạt tắt mic trên tai nghe / máy tính.<br/>• Vào <strong>⚙️ Cài đặt → 🎙️ 1. Thử sóng Micro</strong> xem có chọn nhầm cổng Micro không (hoặc nói to gần mic hơn nhé).'
+            );
+          } else {
+            this._showDiag(
+              '🗣️ <strong>Micro ĐÃ nghe thấy tiếng, nhưng trình duyệt không dịch ra chữ tiếng Anh!</strong><br/>• Thường gặp trên <strong>Microsoft Edge / Cốc Cốc</strong> hoặc mạng chặn Google Speech.<br/>• Giải pháp: mở bằng <strong>Google Chrome</strong>, HOẶC vào <strong>⚙️ Cài đặt</strong> dán <strong>Gemini API Key</strong> và chọn <strong>🤖 Luôn dùng Gemini AI nghe</strong> (nghe cực chuẩn trên mọi máy)!'
+            );
+          }
+          return;
+        }
+        this.active = false;
+        this.finishing = false;
         this._cleanupAndEmit(finalText, false, false);
       },
 
       cancel() {
         if (!this.active) return;
         this.active = false;
+        this.finishing = false;
         this.cancelled = true;
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
         clearTimeout(this.startWatchdog);
+        clearTimeout(this.finishWatchdog);
         this._cleanupAndEmit('', true, false);
       },
 
@@ -4803,9 +4904,10 @@ Return JSON:
       setTimeout(() => setPikaState('idle'), 2400);
     };
 
-    // Settings Modal + Mic Diagnostic Tester
+    // Settings Modal + 2-Step Mic & STT Diagnostic Tester
     let micTestStream = null;
     let micTestTimer = null;
+    let sttTestRec = null;
 
     function stopMicTest() {
       clearTimeout(micTestTimer);
@@ -4814,14 +4916,19 @@ Return JSON:
         micTestStream.getTracks().forEach(t => t.stop());
         micTestStream = null;
       }
+      if (sttTestRec) {
+        try { sttTestRec.onend = null; sttTestRec.onerror = null; sttTestRec.abort(); } catch (_) {}
+        sttTestRec = null;
+      }
       $('settingsMeterWrap').classList.remove('show');
-      $('btnTestMic').textContent = '🎙️ Thử Micro ngay';
+      $('btnTestMic').textContent = '🎙️ 1. Thử sóng Micro';
+      $('btnTestStt').textContent = '🗣️ 2. Thử dịch chữ';
     }
 
     function renderMicDiagInfo() {
-      const env = Platform.isInApp ? 'Trình duyệt trong App (Zalo/FB - dễ chặn mic!)'
+      const env = Platform.isInApp ? 'Trình duyệt trong App (Zalo/FB - hay chặn mic!)'
         : (Platform.isIOS ? (Platform.isSafari ? 'iOS Safari ✅' : 'iOS Chrome/Khác ⚠️ (nên dùng Safari)')
-        : (Platform.isAndroid ? 'Android Mobile' : (Platform.isEdge ? 'Windows Edge' : 'Máy tính Desktop')));
+        : (Platform.isAndroid ? 'Android Mobile' : (Platform.isEdge ? 'Windows Edge ⚠️ (hay lỗi STT, nên dùng Chrome hoặc Gemini AI)' : 'Máy tính Desktop')));
       const stt = VoiceEngine.isSupported() ? 'Có ✅' : 'Không ❌ (cần Safari/Chrome hoặc Gemini Key)';
       const sec = window.isSecureContext ? 'HTTPS an toàn ✅' : 'Không phải HTTPS ❌';
       $('micDiagInfo').innerHTML = `Thiết bị: <strong>${env}</strong> • Kết nối: <strong>${sec}</strong><br/>Nhận diện giọng nói: <strong>${stt}</strong>`;
@@ -4830,22 +4937,70 @@ Return JSON:
     $('btnTestMic').onclick = async () => {
       if (micTestStream) {
         stopMicTest();
-        $('micTestResult').textContent = 'Đã dừng kiểm tra.';
+        $('micTestResult').textContent = 'Đã dừng thử sóng Micro.';
         return;
       }
+      stopMicTest();
       $('micTestResult').textContent = '⏳ Đang xin quyền Micro...';
       try {
         micTestStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        $('btnTestMic').textContent = '⏹️ Dừng thử';
-        $('micTestResult').textContent = '🟢 Micro ĐÃ BẬT! Thử nói "Hello" xem thanh sóng nhảy nhé!';
+        const track = micTestStream.getAudioTracks()[0];
+        const micLabel = (track && track.label) ? track.label : 'Micro mặc định';
+        $('btnTestMic').textContent = '⏹️ Dừng thử sóng';
+        $('micTestResult').innerHTML = `🟢 Đang thu từ: <strong>${escapeHtml(micLabel)}</strong><br/>Hãy nói to "Alo! Hello!" xem thanh màu bên dưới có nhảy không nhé!`;
         VoiceEngine._startVolumeMeter(micTestStream, 'settingsMeterWrap', 'settingsMeterBar');
         micTestTimer = setTimeout(() => {
           stopMicTest();
-          $('micTestResult').textContent = '✅ Kiểm tra Micro xong! Nếu thanh màu vừa nhảy là Micro máy hoạt động tốt.';
-        }, 6000);
+          $('micTestResult').innerHTML = `✅ Đã thử xong <strong>${escapeHtml(micLabel)}</strong>. Nếu thanh màu vừa nhảy là Micro máy nhận tiếng tốt! Bấm tiếp <strong>🗣️ 2. Thử dịch chữ</strong> nhé.`;
+        }, 7000);
       } catch (err) {
         $('micTestResult').textContent = '❌ Không bật được Micro: ' + (err.name || err.message);
       }
+    };
+
+    $('btnTestStt').onclick = () => {
+      if (sttTestRec) {
+        stopMicTest();
+        $('micTestResult').textContent = 'Đã dừng thử dịch chữ.';
+        return;
+      }
+      stopMicTest();
+      if (!VoiceEngine.isSupported()) {
+        $('micTestResult').textContent = '❌ Trình duyệt này không hỗ trợ Web Speech API. Hãy mở Chrome/Safari hoặc dùng chế độ 🤖 Gemini AI!';
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.continuous = false;
+      rec.interimResults = true;
+      let heard = '';
+      let sawSound = false;
+      $('btnTestStt').textContent = '⏹️ Dừng thử';
+      $('micTestResult').textContent = '🟡 Đang mở bộ dịch giọng nói... Hãy nói "Hello apple"!';
+
+      rec.onstart = () => { $('micTestResult').textContent = '🟢 Đang lắng nghe! Hãy nói to "Hello apple"...'; };
+      rec.onsoundstart = () => { sawSound = true; $('micTestResult').textContent = '🔊 Đã nghe thấy tiếng vào mic! Đang dịch ra chữ...'; };
+      rec.onresult = (e) => {
+        let t = '';
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
+        heard = t.trim();
+        $('micTestResult').innerHTML = `✅ NGHE ĐƯỢC CHỮ RỒI: <strong style="color:#1B7A43;">"${escapeHtml(heard)}"</strong>`;
+      };
+      rec.onerror = (e) => {
+        $('micTestResult').innerHTML = `❌ Lỗi bộ dịch trình duyệt: <strong>${escapeHtml(e.error)}</strong> (Nên dùng Chrome hoặc bật <strong>🤖 Luôn dùng Gemini AI nghe</strong>!).`;
+      };
+      rec.onend = () => {
+        sttTestRec = null;
+        $('btnTestStt').textContent = '🗣️ 2. Thử dịch chữ';
+        if (!heard && !$('micTestResult').textContent.startsWith('❌')) {
+          $('micTestResult').innerHTML = sawSound
+            ? '⚠️ Có tiếng vào mic nhưng trình duyệt KHÔNG dịch ra chữ! Hãy mở bằng <strong>Google Chrome</strong> hoặc chọn <strong>🤖 Luôn dùng Gemini AI nghe</strong>.'
+            : '🔇 Không thấy âm thanh nào vào mic! Kiểm tra lại micro của máy ở nút <strong>🎙️ 1. Thử sóng Micro</strong> nhé.';
+        }
+      };
+      sttTestRec = rec;
+      try { rec.start(); } catch (err) { $('micTestResult').textContent = '❌ Lỗi: ' + err.message; }
     };
 
     $('btnSettings').onclick = () => {
@@ -4853,6 +5008,7 @@ Return JSON:
       $('apiKeyInput').value = state.apiKey;
       $('apiKeyInput').type = 'password';
       $('modelSelect').value = state.aiModel;
+      $('voiceEngineSelect').value = state.voiceEnginePref;
       $('chkSfx').checked = state.sfxEnabled;
       $('chkIosRecord').checked = state.iosAllowRecord;
       $('iosRecordRow').style.display = Platform.isMobile ? 'none' : 'flex';
@@ -4906,6 +5062,7 @@ Return JSON:
       state.childName = $('childNameInput').value.trim();
       state.apiKey = $('apiKeyInput').value.trim();
       state.aiModel = $('modelSelect').value;
+      state.voiceEnginePref = $('voiceEngineSelect').value;
       state.sfxEnabled = $('chkSfx').checked;
       state.iosAllowRecord = $('chkIosRecord').checked;
       savePrefs();
