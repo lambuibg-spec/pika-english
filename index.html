@@ -2270,6 +2270,19 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .msg-user-echo {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #F1FBF5;
+      border: 1.5px solid #A5D6A7;
+    }
+    .msg-user-echo-head {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #1B7A43;
+      margin-bottom: 4px;
+    }
 
     @media (max-width: 768px) {
       body { padding-bottom: 0; }
@@ -2352,7 +2365,7 @@
       <div class="header-controls">
         <span class="stat-badge" id="statStreak" title="Chuỗi ngày học liên tiếp">🔥 0</span>
         <span class="stat-badge" id="statStars" title="Tổng sao thưởng">⭐ 0</span>
-        <button class="pill-btn active" id="btnHeaderLoud" type="button" title="Chuyển chế độ Loa: Siêu To 2x / AI Siêu To 3x / Chuẩn">📢 2x</button>
+        <button class="pill-btn active" id="btnHeaderLoud" type="button" title="Chuyển chế độ giọng đọc: Giọng Google chuẩn hay / Giọng AI Siêu To 2x / Loa máy">🔊 Chuẩn</button>
         <button class="pill-btn active" id="btnAccent" type="button" title="Chuyển chuẩn phát âm Anh–Mỹ (US) / Anh–Anh (UK)">🇺🇸 US</button>
         <button class="pill-btn" id="btnSettings" type="button" title="Điều khiển nhanh, chuẩn phát âm &amp; Cài đặt">⚙️</button>
       </div>
@@ -3143,11 +3156,11 @@
           <option value="en-US">🇺🇸 Anh – Mỹ (US — Chuẩn Oxford Phonics &amp; Everybody Up)</option>
         </select>
         <label class="toggle-row" style="margin-top:8px;">
-          <span>Mức âm lượng loa:</span>
+          <span>Giọng đọc &amp; Âm lượng loa:</span>
           <select id="audioPowerSelect" style="width:auto;min-width:210px;padding:6px 10px;font-size:13.5px;">
-            <option value="loud2x">📢 Loa SIÊU TO 2x (Nhanh 0s — Mặc định)</option>
-            <option value="ai3x">🔊 Loa AI SIÊU TO 3x (+11dB — To nhất)</option>
-            <option value="cloud">🔈 Giọng Google trực tuyến (1x)</option>
+            <option value="cloud">🔊 Giọng Google hay như cũ (Loa ngoài MAX — Mặc định)</option>
+            <option value="ai3x">🔊 Giọng AI Siêu To 2x (+11dB Gemini AI)</option>
+            <option value="loud2x">📢 Loa máy hệ thống 2x (Nhanh 0s)</option>
           </select>
         </label>
         <label class="toggle-row" style="margin-top:8px;">
@@ -4002,10 +4015,10 @@
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
       viRate: Number(localStorage.getItem('pika_vi_rate') || 1.22),
       accent: localStorage.getItem('pika_accent') === 'en-US' ? 'en-US' : 'en-GB',
-      // Audio Power Mode: 'loud2x' (default — 2x louder system loudspeaker, 0ms instant!), 'ai3x' (Gemini AI +11dB super-loud), 'cloud' (Google TTS)
+      // Audio Power Mode: 'cloud' (Default — beloved crisp Google TTS voice + iOS Loudspeaker MAX fix!), 'ai3x' (Gemini AI +11dB super-loud), 'loud2x' (system voice)
       audioPowerMode: (() => {
-        const m = localStorage.getItem('pika_audio_power');
-        return (m === 'loud2x' || m === 'ai3x' || m === 'cloud') ? m : 'loud2x';
+        const m = localStorage.getItem('pika_audio_power_v2');
+        return (m === 'cloud' || m === 'ai3x' || m === 'loud2x') ? m : 'cloud';
       })(),
       nativeAudioEnabled: localStorage.getItem('pika_native_audio') !== '0',
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
@@ -4152,7 +4165,7 @@
         localStorage.setItem('pika_accent', state.accent);
         localStorage.setItem('pika_cam_level', state.camLevel);
         localStorage.setItem('pika_chat_lang_mode', state.chatLangMode || 'auto');
-        localStorage.setItem('pika_audio_power', state.audioPowerMode || 'loud2x');
+        localStorage.setItem('pika_audio_power_v2', state.audioPowerMode || 'cloud');
         localStorage.setItem('pika_native_audio', state.nativeAudioEnabled ? '1' : '0');
         localStorage.setItem('pika_mic_mode', state.micMode);
         localStorage.setItem('pika_voice_engine', state.voiceEnginePref);
@@ -5039,7 +5052,7 @@
       }
 
       const audioEl = $('nativeDictAudio');
-      const power = state.audioPowerMode || 'loud2x';
+      const power = state.audioPowerMode || 'cloud';
       const sinceMic = (typeof VoiceEngine !== 'undefined' && VoiceEngine.lastMicReleaseTs)
         ? (Date.now() - VoiceEngine.lastMicReleaseTs) : 9999;
       const runAfterSpeakerSwitch = (fn) => {
@@ -5050,7 +5063,7 @@
         }
       };
 
-      // Mode 1: 'loud2x' (Default — 2x louder Apple/System Loudspeaker, 0ms instant!)
+      // Mode 1: 'loud2x' (Optional manual system voice / offline fallback)
       if (power === 'loud2x' || !navigator.onLine || !audioEl) {
         const hasViSysVoice = !!pickVoiceForLang('vi-VN');
         const allSupportedOnDevice = list.every(s => !String(s.lang || '').startsWith('vi') || hasViSysVoice);
@@ -7033,11 +7046,11 @@
       updateChatModeUI();
       const m = state.chatLangMode;
       setPikaState('idle',
-        m === 'auto' ? '🌐 Chế độ Song ngữ: Tự nhận Anh + Việt' : (m === 'vi' ? '🇻🇳 Chế độ: Chỉ nói Việt → Dạy Anh' : '🇬🇧 Chế độ: Chỉ nói Tiếng Anh'),
+        m === 'auto' ? '🌐 Trò chuyện Song ngữ (Anh + Việt)' : (m === 'vi' ? '🇻🇳 Chế độ: Dịch Việt → Dạy Anh' : '🇬🇧 Chế độ: Chỉ nói Tiếng Anh'),
         m === 'auto'
-          ? `${childGreetingName()} nói Tiếng Anh hay Tiếng Việt đều được! Nói Anh Pika trò chuyện, nói Việt Pika dịch chuẩn Cambridge & dạy đọc nhé!`
+          ? `Nói Tiếng Anh hay Tiếng Việt đều được! Pika hiểu đúng ngữ cảnh, trò chuyện tự nhiên và gợi ý câu Tiếng Anh tương ứng nhé!`
           : (m === 'vi'
-            ? `${childGreetingName()} nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy từng từ nhé!`
+            ? `${childGreetingName()} nói Tiếng Việt tự nhiên, Pika vừa trò chuyện đúng ngữ cảnh vừa dạy dịch sang Tiếng Anh từng cụm nhé!`
             : `Bây giờ ${childGreetingName()} nói trực tiếp bằng Tiếng Anh để Pika chấm điểm chuẩn Cambridge nhé!`)
       );
     };
@@ -7137,25 +7150,34 @@
       const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
       if (state.apiKey) {
         try {
+          const hist = state.chatHistory.slice(-10).map(h => `${h.role === 'user' ? 'User' : 'Pika'}: ${h.text}${h.vi ? ` (${h.vi})` : ''}`).join('\n');
           const res = await callGemini(
-            `You are Pika, a warm Cambridge Young Learners (${camLvl}) English coach and best friend of a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
-The child just spoke in Vietnamese: "${viText}"
+            `You are Pika, a warm, intelligent Cambridge Young Learners (${camLvl}) English companion of a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
+Recent conversation context:
+${hist || '(start of conversation)'}
+
+The speaker just said in Vietnamese: "${viText}"
+
+CRITICAL CONTEXT RULES:
+- Pay close attention to WHO is speaking! If the speaker says they are ${name}'s dad ("bố của Lita", "tao là bố của Lita", "ba của Lita"), mum ("mẹ của Lita"), or another family member, Pika MUST greet and address them respectfully in role (e.g. "Hello ${name}'s dad! Nice to meet you!" / "Cháu chào bố của ${name} ạ! Rất vui được gặp bố ạ!"), NEVER mistakenly call the parent "${name}"!
+- Always respond directly and naturally to what they actually said or asked in followEn / followVi.
+
 Task:
-1. Translate her Vietnamese sentence into natural, simple, kid-friendly Cambridge British English (${camLvl} level, using UK spelling like colour/favourite/mum/have got when natural).
+1. Translate their Vietnamese sentence into natural, simple Cambridge British English (${camLvl} level).
 2. Break the English sentence into 2-3 short practice chunks.
-3. Give accurate British English IPA for the sentence and a natural easy-to-read Vietnamese pronunciation guide for a 7-year-old child (e.g. "great" -> "gờ rết", "cake" -> "kếch", "boat" -> "bốt", "eight" -> "ết", "time" -> "tai m", "have" -> "he v", "old" -> "ôn d", "this" -> "thít s", "is" -> "i s", "your" -> "gio", "you" -> "diu", "yellow" -> "gie lâu", "years" -> "gia s", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "like" -> "lai k", "night" -> "nai t", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). ALWAYS keep short single trailing consonant ending sounds like "s/t/k/d/v/p/m/n" so the child learns proper English ending sounds, and NEVER add extra "-ờ" syllables like "tờ/cờ/đờ/nờ/mờ/vờ/phờ/pờ/bờ" at the end of words (NEVER write "gờ rây tờ", "kây cờ", "nai tờ", "lai cờ"). NEVER use z, f, j or unspellable clusters like io/yo/guo. NEVER write "đít" or "bon".
-4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use nhé/đấy/nào, NEVER Southern nha/nè) pointing out 1-2 key sounds/ending sounds to watch.
-5. Also add a warm short Cambridge-style follow-up reply + question from Pika so the conversation continues naturally.
+3. Give accurate British English IPA and an easy-to-read Vietnamese pronunciation guide (e.g. "great" -> "gờ rết", "cake" -> "kếch", "boat" -> "bốt", "eight" -> "ết", "time" -> "tai m", "have" -> "he v", "old" -> "ôn d", "this" -> "thít s", "is" -> "i s", "your" -> "gio", "you" -> "diu", "yellow" -> "gie lâu", "years" -> "gia s", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "like" -> "lai k", "night" -> "nai t", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). Keep single trailing consonant sounds like "s/t/k/d/v/p/m/n" and NEVER add extra "-ờ" syllables like "tờ/cờ/đờ/nờ/mờ/vờ/phờ/pờ/bờ".
+4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use ạ/nhé/đấy/nào, NEVER Southern nha/nè).
+5. Write a warm, context-accurate conversational reply in followEn + Northern Vietnamese followVi that directly answers who is speaking and what they just said!
 Return ONLY valid JSON:
 {
-  "en": "Natural Cambridge English translation (short, accurate)",
+  "en": "Natural Cambridge English translation of what the speaker said",
   "ipa": "/accurate UK IPA/",
-  "phoneticVi": "Accurate Vietnamese reading guide with UPPERCASE stress",
+  "phoneticVi": "Accurate Vietnamese reading guide",
   "chunks": ["chunk 1", "chunk 2"],
-  "tip": "Short Northern Vietnamese pronunciation tip (1-2 sentences)",
-  "followEn": "Pika's short friendly Cambridge English response + simple question",
-  "followVi": "Natural Northern Vietnamese translation of followEn",
-  "suggestions": ["3 very short English reply ideas for next turn"]
+  "tip": "Short Northern Vietnamese pronunciation tip (1 sentence)",
+  "followEn": "Pika's natural, context-aware English reply directly answering the speaker (1-2 short sentences)",
+  "followVi": "Natural Northern Vietnamese translation of followEn (respectful 'cháu/bố/mẹ ạ' if talking to parents!)",
+  "suggestions": ["3 short English reply ideas matching the speaker and context"]
 }`
           );
           if (res && res.en) return res;
@@ -7163,7 +7185,17 @@ Return ONLY valid JSON:
           console.warn('Gemini Vi->En coach fallback:', e);
         }
       }
-      return offlineTranslateViToEn(viText);
+      const off = offlineContextualReply(viText, 'vi');
+      return {
+        en: off.userEn || offlineTranslateViToEn(viText).en,
+        ipa: '',
+        phoneticVi: off.userPhoneticVi || '',
+        chunks: [(off.userEn || 'Hello Pika!')],
+        tip: off.tip || '',
+        followEn: off.reply,
+        followVi: off.vi,
+        suggestions: off.suggestions || []
+      };
     }
 
     function ensureActiveChatSession() {
@@ -7221,7 +7253,7 @@ Return ONLY valid JSON:
       let lastSuggs = [];
       sess.messages.forEach(m => {
         if (m.type === 'bot') {
-          appendBotMessage(m.en, m.vi || '', m.tip || '', m.suggestions || [], true);
+          appendBotMessage(m.en, m.vi || '', m.tip || '', m.suggestions || [], true, m.userEcho || null);
           if (m.suggestions && m.suggestions.length) lastSuggs = m.suggestions;
         } else if (m.type === 'user_en') {
           appendUserMessage(m.text, null, m.score || 85, true);
@@ -7288,12 +7320,12 @@ Return ONLY valid JSON:
     }
 
     function appendUserViMessage(viText, audioUrl, isRestoring = false) {
-      state.chatHistory.push({ role: 'user', text: `[VI] ${viText}` });
+      state.chatHistory.push({ role: 'user', text: viText, lang: 'vi' });
       if (!isRestoring) recordChatMessage({ type: 'user_vi', text: viText });
       const div = document.createElement('div');
       div.className = 'msg user';
       div.innerHTML = `
-        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#1565C0;">👧 ${escapeHtml(state.childName || 'Lita')} nói Tiếng Việt:</div>
+        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#1565C0;">🗣️ Nói Tiếng Việt:</div>
         <div style="font-size:15.5px;font-weight:800;color:var(--brown);">"${escapeHtml(viText)}"</div>
         ${audioUrl ? `<div class="msg-meta"><button class="pill-btn btn-sm js-play" type="button">▶️ Nghe lại</button></div>` : ''}
       `;
@@ -7454,18 +7486,40 @@ Return ONLY valid JSON:
       }
     }
 
-    function appendBotMessage(en, vi, tip, suggestions, isRestoring = false) {
-      state.chatHistory.push({ role: 'bot', text: en });
-      if (!isRestoring) recordChatMessage({ type: 'bot', en, vi: vi || '', tip: tip || '', suggestions: Array.isArray(suggestions) ? suggestions : [] });
+    function appendBotMessage(en, vi, tip, suggestions, isRestoring = false, userEcho = null) {
+      state.chatHistory.push({ role: 'bot', text: en, vi: vi || '' });
+      if (!isRestoring) {
+        recordChatMessage({
+          type: 'bot',
+          en,
+          vi: vi || '',
+          tip: tip || '',
+          suggestions: Array.isArray(suggestions) ? suggestions : [],
+          userEcho: (userEcho && userEcho.en) ? { en: userEcho.en, phoneticVi: userEcho.phoneticVi || '' } : null
+        });
+      }
       const div = document.createElement('div');
       div.className = 'msg bot';
+      const hasEcho = !!(userEcho && userEcho.en);
       div.innerHTML = `
-        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#8D4E00;">⚡ Pika nói: <span style="font-weight:700;opacity:0.75;">(chạm từng chữ để nghe)</span></div>
+        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#8D4E00;">⚡ Pika trả lời: <span style="font-weight:700;opacity:0.75;">(chạm từng chữ để nghe)</span></div>
         <div class="gloss-line">${renderGlossHtml(en, true)}</div>
         ${vi ? `<div class="msg-vi">🇻🇳 ${escapeHtml(vi)}</div>` : ''}
+        ${hasEcho ? `
+          <div class="msg-user-echo">
+            <div class="msg-user-echo-head">🎓 Câu vừa rồi nói bằng Tiếng Anh:</div>
+            <div class="gloss-line js-echo-line" style="gap:3px;">${renderGlossHtml(userEcho.en, false)}</div>
+            ${userEcho.phoneticVi ? `<div style="font-size:12px;font-weight:800;color:#1565C0;margin-top:3px;">🗣️ Đọc là: ${escapeHtml(userEcho.phoneticVi)}</div>` : ''}
+            <div class="msg-meta" style="margin-top:5px;">
+              <button class="pill-btn btn-sm js-echo-speak" type="button">🔊 Nghe câu này</button>
+              <button class="btn btn-mic btn-sm js-echo-repeat" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🎤 Tập đọc lại</button>
+            </div>
+            <div class="coach-practice-result js-echo-res" style="display:none;"></div>
+          </div>
+        ` : ''}
         ${tip ? `<div class="msg-tip">💡 Mẹo nhỏ từ Pika: ${escapeHtml(tip)}</div>` : ''}
         <div class="msg-meta">
-          <button class="pill-btn btn-sm js-speak" type="button">🔊 Nghe cả câu</button>
+          <button class="pill-btn btn-sm js-speak" type="button">🔊 Nghe Pika trả lời</button>
           ${vi ? `<button class="pill-btn btn-sm js-vi" type="button">👁️ Ẩn/Hiện dịch</button>` : ''}
         </div>
       `;
@@ -7473,6 +7527,41 @@ Return ONLY valid JSON:
       div.querySelector('.js-speak').onclick = () => speakText(en, null, null, botLineEl);
       const viBtn = div.querySelector('.js-vi');
       if (viBtn) viBtn.onclick = () => div.querySelector('.msg-vi').classList.toggle('hidden');
+
+      if (hasEcho) {
+        const echoLineEl = div.querySelector('.js-echo-line');
+        div.querySelector('.js-echo-speak').onclick = () => speakText(userEcho.en, null, 0.82, echoLineEl);
+        div.querySelector('.js-echo-repeat').onclick = () => {
+          const resBox = div.querySelector('.js-echo-res');
+          VoiceEngine.start((spokenEn) => {
+            const sc = scoreSentence(userEcho.en, spokenEn);
+            const stars = sc.stars ? '⭐'.repeat(sc.stars) : '💪';
+            const chips = sc.words.map(w => `<span class="word-chip ${w.status} tap-word" data-word="${escapeHtml(w.word)}">🔊 ${escapeHtml(w.word)}</span>`).join('');
+            resBox.style.display = 'block';
+            resBox.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>🎯 Điểm đọc: <strong style="color:#1B7A43;">${sc.score}/100</strong></span>
+                <span>${stars}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin:3px 0;">Pika nghe: "${escapeHtml(spokenEn || '...')}"</div>
+              <div class="word-chips" style="margin-top:4px;">${chips}</div>
+            `;
+            $('chatBox').scrollTop = $('chatBox').scrollHeight;
+            recordScore(sc.score);
+            if (sc.score >= 70) {
+              addStars(2, true);
+              speakVi(`Giỏi quá! Đọc chuẩn câu "${userEcho.en}" đạt ${sc.score} điểm luôn!`);
+            } else {
+              SFX.play('tryagain');
+              speakQueue([
+                { text: 'Gần đúng rồi, nghe Pika đọc chậm lại nhé:', lang: 'vi-VN' },
+                { text: userEcho.en, lang: state.accent, rate: 0.78, highlightEl: echoLineEl }
+              ]);
+            }
+          }, { langMode: 'en' });
+        };
+      }
+
       $('chatBox').appendChild(div);
       $('chatBox').scrollTop = $('chatBox').scrollHeight;
 
@@ -7481,16 +7570,16 @@ Return ONLY valid JSON:
     }
 
     function appendUserMessage(text, audioUrl, score, isRestoring = false) {
-      state.chatHistory.push({ role: 'user', text });
+      state.chatHistory.push({ role: 'user', text, lang: 'en' });
       if (!isRestoring) recordChatMessage({ type: 'user_en', text, score });
       const div = document.createElement('div');
       div.className = 'msg user';
       const stars = score >= 85 ? '⭐⭐⭐' : (score >= 60 ? '⭐⭐' : '⭐');
       div.innerHTML = `
-        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#1565C0;">🇬🇧 ${escapeHtml(state.childName || 'Lita')} nói Tiếng Anh:</div>
+        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#1565C0;">🗣️ Nói Tiếng Anh:</div>
         <div class="gloss-line">${renderGlossHtml(text, true)}</div>
         <div class="msg-meta">
-          ${audioUrl ? `<button class="pill-btn btn-sm js-play" type="button">▶️ Nghe giọng bé</button>` : ''}
+          ${audioUrl ? `<button class="pill-btn btn-sm js-play" type="button">▶️ Nghe lại</button>` : ''}
           <span class="stat-badge" style="padding:3px 9px;font-size:12px;">${score}/100 ${stars}</span>
         </div>
       `;
@@ -7519,37 +7608,8 @@ Return ONLY valid JSON:
       const clean = (text || '').trim();
       if (!clean) return;
 
-      // Smart bilingual routing: automatically detects BOTH English and Vietnamese!
       const lang = forceEnglish ? 'en' : detectChatLanguage(clean, detectedLangHint);
-      const treatAsVietnamese = (lang === 'vi');
-      if (treatAsVietnamese) {
-        appendUserViMessage(clean, audioUrl);
-        setPikaState('listening', '🎓 Pika đang dịch sang Tiếng Anh Cambridge...', `Chờ 1 giây nhé ${childGreetingName()}, Pika đang soạn cách đọc thật dễ cho bé!`);
-        const coach = await translateAndCoachViToEn(clean);
-        const coachCard = appendCoachTranslationMessage(clean, coach);
-        const coachLineEl = coachCard ? coachCard.querySelector('.gloss-line') : null;
-        addStars(1, false);
-        setPikaState('speaking', '🎓 Pika dạy bé đọc câu vừa dịch!', `Bé nghe rồi bấm nút "🎤 Lita đọc lại câu này" nhé!`);
-        speakQueue([
-          { text: 'Câu này tiếng Anh nói là:', lang: 'vi-VN' },
-          { text: coach.en, lang: state.accent, rate: 0.82, highlightEl: coachLineEl },
-          ...(coach.tip ? [{ text: coach.tip, lang: 'vi-VN' }] : []),
-          { text: `${childGreetingName()} bấm nút micro màu đỏ để đọc lại theo Pika nhé!`, lang: 'vi-VN' }
-        ]);
-        return;
-      }
-
-      const words = clean.split(/\s+/).filter(Boolean);
-      const score = forcedScore ?? Math.min(100, Math.max(68, 66 + words.length * 7));
-      appendUserMessage(clean, audioUrl, score);
-      recordScore(score);
-      addStars(score >= 85 ? 2 : 1, false);
-
-      setPikaState('listening', '💭 Pika đang nghĩ câu trả lời...');
-
-      const reply = await getPikaReply(clean);
-      const replyCard = appendBotMessage(reply.reply, reply.vi, reply.tip, reply.suggestions);
-      const replyLineEl = replyCard ? replyCard.querySelector('.gloss-line') : null;
+      const mode = state.chatLangMode || 'auto';
       const afterSpeak = () => {
         if (state.handsFree && state.activeTab === 'chat') {
           setTimeout(() => {
@@ -7557,50 +7617,207 @@ Return ONLY valid JSON:
           }, 450);
         }
       };
-      if (state.teacherMode && reply.vi) {
-        const firstSug = reply.suggestions && reply.suggestions[0] ? formatChildPlaceholder(reply.suggestions[0]) : '';
+
+      // Dedicated "Translate-only Coach" mode ONLY when user explicitly chose mode === 'vi'
+      if (mode === 'vi' && lang === 'vi') {
+        appendUserViMessage(clean, audioUrl);
+        setPikaState('listening', '🎓 Pika đang trả lời & dịch câu chuẩn Cambridge...');
+        const coach = await translateAndCoachViToEn(clean);
+        const coachCard = appendCoachTranslationMessage(clean, coach);
+        const coachLineEl = coachCard ? coachCard.querySelector('.gloss-line') : null;
+        let replyLineEl = null;
+        if (coach.followEn) {
+          const replyCard = appendBotMessage(coach.followEn, coach.followVi || '', '', coach.suggestions || []);
+          replyLineEl = replyCard ? replyCard.querySelector('.gloss-line') : null;
+        }
+        addStars(1, false);
+        setPikaState('speaking', '⚡ Pika vừa trả lời & dạy câu tiếng Anh!');
+        speakQueue([
+          ...(coach.followEn ? [{ text: coach.followEn, lang: state.accent, highlightEl: replyLineEl }] : []),
+          ...(coach.followVi ? [{ text: coach.followVi, lang: 'vi-VN' }] : []),
+          { text: 'Câu vừa rồi nói bằng tiếng Anh là:', lang: 'vi-VN' },
+          { text: coach.en, lang: state.accent, rate: 0.82, highlightEl: coachLineEl }
+        ], afterSpeak);
+        return;
+      }
+
+      // DEFAULT SMART BILINGUAL CONVERSATION MODE ('auto' or 'en'):
+      // Always converse naturally IN FULL CONTEXT whether the user speaks Vietnamese OR English!
+      if (lang === 'vi') {
+        appendUserViMessage(clean, audioUrl);
+        addStars(1, false);
+      } else {
+        const words = clean.split(/\s+/).filter(Boolean);
+        const score = forcedScore ?? Math.min(100, Math.max(68, 66 + words.length * 7));
+        appendUserMessage(clean, audioUrl, score);
+        recordScore(score);
+        addStars(score >= 85 ? 2 : 1, false);
+      }
+
+      setPikaState('listening', '💭 Pika đang suy nghĩ trả lời đúng ngữ cảnh...');
+
+      const reply = await converseWithPika(clean, lang);
+      const userEcho = (lang === 'vi' && reply.userEn)
+        ? { en: reply.userEn, phoneticVi: reply.userPhoneticVi || '' }
+        : null;
+      const replyCard = appendBotMessage(reply.reply, reply.vi, reply.tip, reply.suggestions, false, userEcho);
+      const replyLineEl = replyCard ? replyCard.querySelector('.gloss-line') : null;
+
+      if (reply.vi) {
         speakQueue([
           { text: reply.reply, lang: state.accent, highlightEl: replyLineEl },
-          { text: reply.vi, lang: 'vi-VN' },
-          ...(firstSug ? [
-            { text: 'Gợi ý bé trả lời:', lang: 'vi-VN' },
-            { text: firstSug, lang: state.accent, rate: 0.8 }
-          ] : [])
+          { text: reply.vi, lang: 'vi-VN' }
         ], afterSpeak);
       } else {
         speakText(reply.reply, afterSpeak, null, replyLineEl);
       }
     }
 
-    async function getPikaReply(userText) {
-      const topic = CHAT_TOPICS[state.chatTopicIdx].label;
-      const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
-      if (state.apiKey) {
-        try {
-          const hist = state.chatHistory.slice(-6).map(h => `${h.role}: ${h.text}`).join('\n');
-          const res = await callGemini(
-            `You are Pika (a cute friendly Pikachu and Cambridge Young Learners ${camLvl} English buddy) teaching English every day to a 7-8 year old Vietnamese girl named Tuệ Nhi (nickname at home: ${state.childName || 'Lita'}).
-Topic: ${topic}
-Recent chat:\n${hist}
-${state.childName || 'Lita'} just said: "${userText}"
-Use Cambridge British English style (${camLvl} level: colour, favourite, mum, have got). Warmly call her ${state.childName || 'Lita'}, reply in 1-2 very short sentences, gently praise her, and always ask a simple Cambridge-style follow-up question.
-Use natural Northern Vietnamese (nhé, đấy, nào — NEVER Southern nha/nè).
-Return JSON:
-{
-  "reply": "Cambridge English reply (1-2 short sentences)",
-  "vi": "Natural Northern Vietnamese translation of reply",
-  "tip": "Optional gentle Northern Vietnamese tip on pronunciation or Cambridge grammar (empty string if great)",
-  "suggestions": ["3 very short Cambridge English reply ideas for Lita"]
-}`
-          );
-          if (res && res.reply) return res;
-        } catch (e) {
-          console.warn('Gemini fallback:', e);
+    function detectSpeakerRoleFromHistory(currentText = '') {
+      const name = (state.childName || 'Lita').toLowerCase();
+      const recentUsers = [
+        ...state.chatHistory.filter(h => h.role === 'user').slice(-6).map(h => h.text || ''),
+        currentText
+      ];
+      let role = 'child';
+      for (const msg of recentUsers) {
+        const low = String(msg).toLowerCase();
+        if (/(tao|tôi|anh|bố|ba|cha)\s*(là|la)?\s*(bố|ba|cha)\s*(của|cua)?\s*(lita|tuệ nhi|bé|con)|bố\s*(của\s*)?(lita|tuệ nhi)|lita'?s?\s*(dad|father|daddy)|i\s*(am|'m)\s*(lita'?s?\s*)?(dad|father|her\s+dad)/i.test(low)) {
+          role = 'dad';
+        } else if (/(tao|tôi|chị|mẹ|má)\s*(là|la)?\s*(mẹ|má)\s*(của|cua)?\s*(lita|tuệ nhi|bé|con)|mẹ\s*(của\s*)?(lita|tuệ nhi)|lita'?s?\s*(mum|mom|mother|mommy)|i\s*(am|'m)\s*(lita'?s?\s*)?(mum|mom|mother|her\s+mum)/i.test(low)) {
+          role = 'mum';
+        } else if (new RegExp(`(con|mình|em)\\s*là\\s*(${name}|tuệ nhi)|my name is (${name}|tuệ nhi)|i am (${name}|tuệ nhi)`, 'i').test(low)) {
+          role = 'child';
         }
       }
+      return role;
+    }
 
-      // Rich offline Grade-2 conversation engine
-      const low = userText.toLowerCase();
+    function offlineContextualReply(userText, inputLang = 'en') {
+      const name = state.childName || 'Lita';
+      const low = String(userText || '').toLowerCase().trim();
+      const role = detectSpeakerRoleFromHistory(userText);
+
+      // Direct parent introductions (Vietnamese or English)
+      if (/(bố|ba|cha)\s*(của|cua)?\s*(lita|tuệ nhi|bé|con)|lita'?s?\s*(dad|father|daddy)|i\s*(am|'m)\s*(lita'?s?\s*)?(dad|father)/i.test(low)) {
+        return {
+          reply: `Hello ${name}'s dad! Nice to meet you! ${name} is a very smart and lovely girl. How are you today?`,
+          vi: `Cháu chào bố của ${name} ạ! Rất vui được gặp bố ạ! ${name} thông minh và học giỏi lắm bố ạ. Hôm nay bố có khỏe không ạ?`,
+          userEn: `I am ${name}'s dad.`,
+          userPhoneticVi: `ai am li ta s đét`,
+          tip: '',
+          suggestions: ['I am fine, thank you!', `How is ${name} doing?`, 'Nice to meet you, Pika!']
+        };
+      }
+      if (/(mẹ|má)\s*(của|cua)?\s*(lita|tuệ nhi|bé|con)|lita'?s?\s*(mum|mom|mother)|i\s*(am|'m)\s*(lita'?s?\s*)?(mum|mom|mother)/i.test(low)) {
+        return {
+          reply: `Hello ${name}'s mum! Nice to meet you! ${name} is doing great in English. How are you today?`,
+          vi: `Cháu chào mẹ của ${name} ạ! Rất vui được gặp mẹ ạ! ${name} học tiếng Anh chăm chỉ lắm mẹ ạ. Hôm nay mẹ có khỏe không ạ?`,
+          userEn: `I am ${name}'s mum.`,
+          userPhoneticVi: `ai am li ta s măm`,
+          tip: '',
+          suggestions: ['I am very well, thank you!', `Is ${name} a good student?`, 'Nice to meet you, Pika!']
+        };
+      }
+
+      // Context-aware replies when currently talking with Dad or Mum
+      if (role === 'dad' || role === 'mum') {
+        const parentEn = role === 'dad' ? `${name}'s dad` : `${name}'s mum`;
+        const parentVi = role === 'dad' ? `bố của ${name}` : `mẹ của ${name}`;
+        if (/khỏe|tốt|bình thường|vui|fine|good|well|great/i.test(low)) {
+          return {
+            reply: `I am so glad to hear that, ${parentEn}! Would you like to practise English with ${name} today?`,
+            vi: `Cháu mừng lắm ạ, ${parentVi}! Hôm nay ${parentVi} có muốn cùng ${name} luyện nói tiếng Anh không ạ?`,
+            userEn: 'I am fine, thank you!',
+            userPhoneticVi: 'ai am phai n, thanh k diu',
+            tip: '',
+            suggestions: ['Yes, let us practise!', `Can you teach ${name} new words?`, 'Thank you, Pika!']
+          };
+        }
+        if (/học.*sao|giỏi không|ngoan không|thế nào|how is|doing/i.test(low)) {
+          return {
+            reply: `${name} is a very bright student, ${parentEn}! She speaks louder and clearer every day!`,
+            vi: `${name} học sáng dạ và tiến bộ nhanh lắm ${parentVi} ạ! Mỗi ngày con đều nói to và rõ hơn đấy ạ!`,
+            userEn: `How is ${name} studying?`,
+            userPhoneticVi: 'hao i s li ta sờ tơ đi ing',
+            tip: '',
+            suggestions: ['That is wonderful!', 'Thank you for teaching her!', 'Let us learn more today!']
+          };
+        }
+        if (/cảm ơn|thank/i.test(low)) {
+          return {
+            reply: `You are very welcome, ${parentEn}! Pika loves helping ${name} learn English every day!`,
+            vi: `Không có gì đâu ${parentVi} ạ! Pika rất vui được đồng hành cùng ${name} học tiếng Anh mỗi ngày ạ!`,
+            userEn: 'Thank you very much, Pika!',
+            userPhoneticVi: 'thanh k diu ve ri măt ch, pi ka',
+            tip: '',
+            suggestions: ['Goodbye, Pika!', 'See you later!', `Let us call ${name}!`]
+          };
+        }
+        if (/tạm biệt|bye|goodbye/i.test(low)) {
+          return {
+            reply: `Goodbye, ${parentEn}! Have a wonderful day! See you soon!`,
+            vi: `Cháu chào tạm biệt ${parentVi} ạ! Chúc ${parentVi} một ngày thật vui vẻ ạ!`,
+            userEn: 'Goodbye, Pika!',
+            userPhoneticVi: 'gút bai, pi ka',
+            tip: '',
+            suggestions: ['See you tomorrow!', 'Bye bye, Pika!', 'Have a nice day!']
+          };
+        }
+        return {
+          reply: `Yes, ${parentEn}! Pika is always ready to talk and help ${name} learn English. What would you like to talk about?`,
+          vi: `Dạ vâng ạ, ${parentVi}! Pika luôn sẵn sàng trò chuyện và dạy ${name} học tiếng Anh ạ. ${parentVi} muốn nói về chủ đề gì ạ?`,
+          userEn: inputLang === 'vi' ? 'Nice to talk with you, Pika!' : '',
+          userPhoneticVi: inputLang === 'vi' ? 'nai s tu to k goít th diu, pi ka' : '',
+          tip: '',
+          suggestions: [`How is ${name} doing?`, 'Let us talk about family.', 'Thank you, Pika!']
+        };
+      }
+
+      // Common direct conversational questions (VI or EN)
+      if (/pika.*(mấy tuổi|bao nhiêu tuổi)|how old are you/i.test(low)) {
+        return {
+          reply: 'I am seven years old, just like a fun Grade 2 friend! How old are you?',
+          vi: 'Mình bảy tuổi, bằng tuổi bạn học sinh lớp 2 luôn nhé! Còn bạn mấy tuổi rồi?',
+          userEn: 'How old are you, Pika?',
+          userPhoneticVi: 'hao ôn d a diu, pi ka',
+          tip: '',
+          suggestions: ['I am seven years old.', 'I am eight years old.', 'We are the same age!']
+        };
+      }
+      if (/tên.*gì|bạn là ai|who are you|what is your name|what's your name/i.test(low)) {
+        return {
+          reply: `My name is Pika! I am ${name}'s best English friend! Who are you?`,
+          vi: `Mình tên là Pika! Mình là bạn thân học tiếng Anh của ${name} nhé! Còn bạn là ai nào?`,
+          userEn: 'What is your name?',
+          userPhoneticVi: 'goát i s gio nêm',
+          tip: '',
+          suggestions: [`My name is ${name}.`, `I am ${name}'s dad.`, 'Nice to meet you, Pika!']
+        };
+      }
+      if (/ăn cơm chưa|ăn gì chưa|đói không|have you eaten|are you hungry/i.test(low)) {
+        return {
+          reply: 'Yes, I ate yummy yellow apples! Have you had your meal yet?',
+          vi: 'Rồi ạ, mình vừa ăn táo vàng ngon lắm! Bạn đã ăn cơm chưa?',
+          userEn: 'Have you eaten yet?',
+          userPhoneticVi: 'he v diu i tần giét',
+          tip: '',
+          suggestions: ['Yes, I have!', 'Not yet, I am hungry.', 'I like eating rice.']
+        };
+      }
+      if (inputLang === 'vi') {
+        const trans = offlineTranslateViToEn(userText);
+        return {
+          reply: trans.followEn || 'Awesome! Tell me more about it!',
+          vi: trans.followVi || 'Tuyệt quá! Kể thêm cho Pika nghe nhé!',
+          userEn: trans.en || '',
+          userPhoneticVi: trans.phoneticVi || '',
+          tip: trans.tip || '',
+          suggestions: ['Yes, I like it!', 'Tell me more, Pika!', 'What about you?']
+        };
+      }
+
+      // Rich offline Grade-2 English conversation fallback
       if (/how are you|and you|what about you/i.test(low)) {
         return {
           reply: 'I am happy and full of energy! What do you want to talk about?',
@@ -7613,21 +7830,21 @@ Return JSON:
         return {
           reply: 'Nice to meet you! How old are you?',
           vi: 'Rất vui được gặp bạn! Bạn mấy tuổi rồi?',
-          tip: 'Bé giới thiệu rất tự tin! Nhớ bật rõ âm cuối nhé.',
+          tip: 'Giới thiệu rất tự tin! Nhớ bật rõ âm cuối nhé.',
           suggestions: ['I am seven years old.', 'I am eight years old.', 'I am in grade two.']
         };
       }
       if (/seven|eight|six|nine|years old|grade/i.test(low)) {
         return {
-          reply: 'Wow, you are a big Grade 2 student! What is your favorite color?',
+          reply: 'Wow, you are a big Grade 2 student! What is your favourite colour?',
           vi: 'Ồ, bạn là học sinh lớp 2 giỏi quá! Màu yêu thích của bạn là gì?',
           tip: '',
-          suggestions: ['My favorite color is yellow.', 'I like blue.', 'I like pink and red.']
+          suggestions: ['My favourite colour is yellow.', 'I like blue.', 'I like pink and red.']
         };
       }
       if (/blue|red|pink|yellow|green|black|white|purple|orange/i.test(low)) {
         return {
-          reply: 'Wow, that is a pretty color! What else do you have in your school bag?',
+          reply: 'Wow, that is a pretty colour! What else do you have in your school bag?',
           vi: 'Ồ, màu đó đẹp quá! Trong cặp đi học bạn còn có gì nữa?',
           tip: '',
           suggestions: ['I have a book.', 'I have two pencils.', 'I have a water bottle.']
@@ -7643,7 +7860,7 @@ Return JSON:
       }
       if (/cat|dog|bird|fish|rabbit|lion|tiger|frog|duck|panda/i.test(low)) {
         return {
-          reply: 'So cute! Is it big or small? What color is it?',
+          reply: 'So cute! Is it big or small? What colour is it?',
           vi: 'Dễ thương quá! Nó to hay nhỏ thế? Nó màu gì?',
           tip: '',
           suggestions: ['It is small and cute.', 'It is brown and white.', 'It can run very fast.']
@@ -7657,7 +7874,7 @@ Return JSON:
           suggestions: ['I like cold milk.', 'I like orange juice.', 'Yes, I love milk!']
         };
       }
-      if (/mom|dad|mother|father|brother|sister|family|grandma|grandpa/i.test(low)) {
+      if (/mom|mum|dad|mother|father|brother|sister|family|grandma|grandpa/i.test(low)) {
         return {
           reply: 'What a lovely family! What do you do together on Sunday?',
           vi: 'Gia đình bạn thật đáng yêu! Chủ nhật nhà bạn hay làm gì cùng nhau?',
@@ -7692,9 +7909,62 @@ Return JSON:
       return {
         reply: 'Awesome! That sounds really fun! Can you tell Pika more?',
         vi: 'Tuyệt vời! Nghe vui quá đi! Bạn kể thêm cho Pika nghe nhé?',
-        tip: 'Mẹo: Bé thử trả lời thành câu đầy đủ bắt đầu bằng "I like..." hoặc "It is..." nhé!',
+        tip: '',
         suggestions: ['I like it very much.', 'Yes, it is fun!', 'What about you, Pika?']
       };
+    }
+
+    async function converseWithPika(userText, inputLang = 'en') {
+      const name = state.childName || 'Lita';
+      const topic = (CHAT_TOPICS[state.chatTopicIdx] && CHAT_TOPICS[state.chatTopicIdx].label) || 'Trò chuyện tự do';
+      const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
+      if (state.apiKey) {
+        try {
+          const hist = state.chatHistory.slice(-12).map(h =>
+            `${h.role === 'user' ? 'Speaker' : 'Pika'}: ${h.text}${h.vi ? ` [VI: ${h.vi}]` : ''}`
+          ).join('\n');
+          const res = await callGemini(
+            `You are Pika, a smart, warm, lively Pikachu English buddy & Cambridge (${camLvl}) tutor for a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
+
+Conversation history so far:
+${hist}
+
+The speaker just said (${inputLang === 'vi' ? 'Vietnamese' : 'English'}): "${userText}"
+
+STRICT CONVERSATION & CONTEXT RULES (MUST FOLLOW 100%):
+1. DETECT WHO IS SPEAKING FROM THE HISTORY AND LATEST MESSAGE:
+   - If the speaker says they are ${name}'s dad ("tao là bố của Lita", "bố là bố của Lita", "I am Lita's dad", etc.), Pika MUST immediately recognise and greet them warmly & respectfully as ${name}'s dad! (e.g., EN: "Hello ${name}'s dad! Nice to meet you! ${name} is a very smart girl. How are you today?" | VI: "Cháu chào bố của ${name} ạ! Rất vui được gặp bố ạ! ${name} thông minh và học giỏi lắm bố ạ. Hôm nay bố có khỏe không ạ?"). Keep addressing them respectfully as ${name}'s dad ("bố của ${name}" / "bố ạ", self-pronoun "cháu" or "Pika") in follow-up turns until ${name} speaks again!
+   - If the speaker is ${name}'s mum, grandma, grandpa, teacher, or sibling, address them politely in the exact right family role!
+   - Only address the speaker as "${name}" when it is actually ${name} (or no parent/other speaker is active in context).
+2. ANSWER DIRECTLY IN CONTEXT:
+   - Always respond naturally and directly to WHAT the speaker just said or asked — NEVER ignore their message or force an unrelated scripted topic question! (Suggested topic "${topic}" is only optional background if they haven't picked a direction.)
+   - Keep Pika's English reply natural, warm, clear, and concise (1-2 short sentences, Cambridge British English style).
+   - Write "vi" as a natural Northern Vietnamese translation matching the exact politeness level ("ạ / bố / mẹ / cháu" for adults; "nhé / đấy / nào" for ${name}; NEVER Southern "nha / nè / hông").
+3. ${inputLang === 'vi'
+  ? `ALSO provide "userEn": how to say the speaker's Vietnamese sentence in natural simple English (so they learn how to express it in English), and "userPhoneticVi": easy Vietnamese pronunciation guide keeping single ending consonants like s/t/k/d/v/m/n and NEVER adding extra "-ờ" syllables like "tờ/cờ/đờ".`
+  : `Set "userEn": "" and "userPhoneticVi": "".`}
+4. Provide 3 short, natural English "suggestions" that fit WHO is speaking right now (e.g. adult-appropriate replies if talking to ${name}'s dad, kid-friendly replies if talking to ${name}).
+
+Return ONLY valid JSON:
+{
+  "reply": "Pika's direct, context-accurate English reply (1-2 short sentences)",
+  "vi": "Natural Northern Vietnamese translation of reply (matching adult/child politeness)",
+  "userEn": "${inputLang === 'vi' ? 'Natural English translation of what the speaker just said' : ''}",
+  "userPhoneticVi": "${inputLang === 'vi' ? 'Easy Vietnamese reading guide for userEn (no extra -ờ)' : ''}",
+  "tip": "Optional very short helpful Northern Vietnamese tip (or empty string)",
+  "suggestions": ["3 natural short English reply ideas matching current speaker & context"]
+}`
+          );
+          if (res && res.reply) return res;
+        } catch (e) {
+          console.warn('Gemini contextual chat fallback:', e);
+        }
+      }
+      return offlineContextualReply(userText, inputLang);
+    }
+
+    async function getPikaReply(userText) {
+      return converseWithPika(userText, 'en');
     }
 
     function triggerChatVoice() {
@@ -10507,18 +10777,18 @@ Return JSON:
     function renderHeaderControls() {
       $('btnTeacherMode').textContent = state.teacherMode ? '⚡ Pika dạy: BẬT' : '⚡ Pika dạy: TẮT';
       $('btnTeacherMode').classList.toggle('active', state.teacherMode);
-      const pm = state.audioPowerMode || 'loud2x';
+      const pm = state.audioPowerMode || 'cloud';
       const loudBtn = $('btnLoudMode');
       if (loudBtn) {
-        loudBtn.textContent = pm === 'loud2x'
-          ? '📢 Loa: SIÊU TO 2x (Nhanh 0s)'
-          : (pm === 'ai3x' ? '🔊 Loa: AI SIÊU TO 3x (+11dB)' : '🔈 Loa: Google Chuẩn (1x)');
-        loudBtn.classList.toggle('active', pm !== 'cloud');
+        loudBtn.textContent = pm === 'cloud'
+          ? '🔊 Giọng: Google hay (Loa MAX)'
+          : (pm === 'ai3x' ? '🔊 Giọng: AI Siêu To 2x (+11dB)' : '📢 Giọng: Loa máy 2x');
+        loudBtn.classList.toggle('active', true);
       }
       const hdrLoud = $('btnHeaderLoud');
       if (hdrLoud) {
-        hdrLoud.textContent = pm === 'loud2x' ? '📢 2x' : (pm === 'ai3x' ? '🔊 AI 3x' : '🔈 1x');
-        hdrLoud.classList.toggle('active', pm !== 'cloud');
+        hdrLoud.textContent = pm === 'cloud' ? '🔊 Chuẩn' : (pm === 'ai3x' ? '🔊 AI 2x' : '📢 Máy 2x');
+        hdrLoud.classList.toggle('active', true);
       }
       $('btnAccent').textContent = state.accent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US';
       $('btnSpeed').textContent = state.rate === 0.8 ? '🐢 0.8x' : '🐇 1.0x';
@@ -10527,21 +10797,21 @@ Return JSON:
     }
 
     function cycleAudioPowerMode() {
-      const order = ['loud2x', 'ai3x', 'cloud'];
-      const cur = order.indexOf(state.audioPowerMode || 'loud2x');
+      const order = ['cloud', 'ai3x', 'loud2x'];
+      const cur = order.indexOf(state.audioPowerMode || 'cloud');
       let next = order[(cur + 1) % order.length];
-      if (next === 'ai3x' && !state.apiKey) next = 'cloud';
+      if (next === 'ai3x' && !state.apiKey) next = 'loud2x';
       state.audioPowerMode = next;
       state.nativeAudioEnabled = (next !== 'loud2x');
       savePrefs();
       renderHeaderControls();
       if ($('audioPowerSelect')) $('audioPowerSelect').value = state.audioPowerMode;
       renderVoiceDiagInfo();
-      const label = next === 'loud2x'
-        ? '📢 Loa SIÊU TO 2x (Tức thì 0s, to gấp đôi)'
-        : (next === 'ai3x' ? '🔊 Loa AI SIÊU TO 3x (+11dB giọng người thật)' : '🔈 Loa Google Chuẩn (1x)');
-      setPikaState('idle', label, `Đã chuyển sang ${label}! Nghe thử xem to rõ chưa nhé!`);
-      speakText('Hello Lita! Loud and clear!');
+      const label = next === 'cloud'
+        ? '🔊 Giọng Google hay như cũ (Loa ngoài MAX)'
+        : (next === 'ai3x' ? '🔊 Giọng AI Siêu To 2x (+11dB Gemini AI)' : '📢 Loa máy hệ thống 2x');
+      setPikaState('idle', label, `Đã chuyển sang ${label}! Nghe thử xem ưng ý chưa nhé!`);
+      speakText('Hello Lita! Nice to meet you!');
     }
 
     $('btnLoudMode').onclick = cycleAudioPowerMode;
@@ -10718,10 +10988,10 @@ Return JSON:
     function renderVoiceDiagInfo() {
       const vEn = pickVoiceForLang(state.accent);
       const accTxt = state.accent === 'en-GB' ? '🇬🇧 Anh–Anh (en-GB)' : '🇺🇸 Anh–Mỹ (en-US)';
-      const pm = state.audioPowerMode || 'loud2x';
-      const modeTxt = pm === 'loud2x'
-        ? `📢 Loa SIÊU TO 2x — Giọng hệ thống MAX (${vEn ? vEn.name : 'Mặc định'})`
-        : (pm === 'ai3x' ? '🔊 Loa AI SIÊU TO 3x (+11dB Gemini AI Voice)' : '🔈 Giọng Google trực tuyến (1x)');
+      const pm = state.audioPowerMode || 'cloud';
+      const modeTxt = pm === 'cloud'
+        ? '🔊 Giọng Google hay như cũ (Loa ngoài MAX)'
+        : (pm === 'ai3x' ? '🔊 Giọng AI Siêu To 2x (+11dB Gemini AI)' : `📢 Loa máy hệ thống 2x (${vEn ? vEn.name : 'Mặc định'})`);
       $('voiceDiagInfo').innerHTML = `Chuẩn Anh: <strong>${accTxt}</strong> • Tốc độ Việt: <strong>${state.viRate}x</strong><br/>Chế độ loa: <strong>${escapeHtml(modeTxt)}</strong>`;
     }
 
@@ -10732,7 +11002,7 @@ Return JSON:
     if ($('audioPowerSelect')) {
       $('audioPowerSelect').onchange = () => {
         const v = $('audioPowerSelect').value;
-        state.audioPowerMode = (v === 'loud2x' || v === 'ai3x' || v === 'cloud') ? v : 'loud2x';
+        state.audioPowerMode = (v === 'cloud' || v === 'ai3x' || v === 'loud2x') ? v : 'cloud';
         state.nativeAudioEnabled = (state.audioPowerMode !== 'loud2x');
         renderVoiceDiagInfo();
       };
@@ -10752,7 +11022,7 @@ Return JSON:
     $('btnSettings').onclick = () => {
       $('childNameInput').value = state.childName;
       $('accentSelect').value = state.accent;
-      if ($('audioPowerSelect')) $('audioPowerSelect').value = state.audioPowerMode || 'loud2x';
+      if ($('audioPowerSelect')) $('audioPowerSelect').value = state.audioPowerMode || 'cloud';
       $('viRateSelect').value = String(state.viRate || 1.22);
       if (!$('viRateSelect').value) $('viRateSelect').value = '1.22';
       $('apiKeyInput').value = state.apiKey;
@@ -10817,7 +11087,7 @@ Return JSON:
       state.viRate = Number($('viRateSelect').value) || 1.22;
       if ($('audioPowerSelect')) {
         const pm = $('audioPowerSelect').value;
-        state.audioPowerMode = (pm === 'loud2x' || pm === 'ai3x' || pm === 'cloud') ? pm : 'loud2x';
+        state.audioPowerMode = (pm === 'cloud' || pm === 'ai3x' || pm === 'loud2x') ? pm : 'cloud';
       }
       state.nativeAudioEnabled = (state.audioPowerMode !== 'loud2x');
       state.apiKey = $('apiKeyInput').value.trim();
