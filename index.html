@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="google" content="notranslate" />
+  <meta name="referrer" content="no-referrer" />
   <title>Pika &amp; Lita ⚡ Bạn Pika Dạy Tiếng Anh Cho Tuệ Nhi (Lita)</title>
   <meta name="description" content="Bạn Pika đồng hành dạy tiếng Anh hàng ngày cho bé Tuệ Nhi (Lita): Giao tiếp 1 kèm 1, A-Z, Đếm số 1-100, Xem giờ, Nghe viết và Trò chơi." />
   <meta name="theme-color" content="#FFD93D" />
@@ -2086,7 +2087,7 @@
         <button class="pill-btn active" id="btnAccent" type="button" title="Chuyển chuẩn phát âm Anh–Mỹ (US) / Anh–Anh (UK)">🇺🇸 US</button>
         <button class="pill-btn" id="btnSettings" type="button" title="Điều khiển nhanh, chuẩn phát âm &amp; Cài đặt">⚙️</button>
       </div>
-      <audio id="nativeDictAudio" playsinline preload="auto" style="display:none"></audio>
+      <audio id="nativeDictAudio" playsinline preload="auto" referrerpolicy="no-referrer" style="display:none"></audio>
     </header>
 
     <!-- PIKACHU HERO STAGE -->
@@ -2813,20 +2814,30 @@
           <option value="en-GB">🇬🇧 Anh – Anh (UK — chuẩn Cambridge Starters)</option>
         </select>
         <label class="toggle-row" style="margin-top:8px;">
-          <span>Ưu tiên giọng thu âm người bản xứ thật từ Từ điển (MP3) khi đọc từng từ</span>
+          <span>Giọng đọc trực tuyến chất lượng cao (Việt chuẩn Hà Nội + Anh bản xứ MP3)</span>
           <input type="checkbox" id="chkNativeAudio" checked style="width:20px;height:20px;" />
+        </label>
+        <label class="toggle-row" style="margin-top:8px;">
+          <span>Tốc độ giọng Tiếng Việt:</span>
+          <select id="viRateSelect" style="width:auto;min-width:170px;padding:6px 10px;font-size:13.5px;">
+            <option value="1.0">1.0x (Chậm vừa)</option>
+            <option value="1.18">1.18x (Nhanh mượt — Khuyên dùng)</option>
+            <option value="1.28">1.28x (Nhanh hoạt bát)</option>
+          </select>
         </label>
         <div id="voiceDiagInfo" style="font-size:12px;font-weight:800;color:var(--muted);margin:6px 0;"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          <button class="btn btn-blue btn-sm" id="btnTestWordBall" type="button">🔊 ball (/bɔːl/ · Bo-ồ)</button>
-          <button class="btn btn-blue btn-sm" id="btnTestWordBear" type="button">🔊 bear (/ber/ · Be-ơ)</button>
-          <button class="btn btn-blue btn-sm" id="btnTestWordBee" type="button">🔊 bee (/biː/ · Bi-i)</button>
+          <button class="btn btn-green btn-sm" id="btnTestViVoice" type="button">🇻🇳 Thử giọng Việt mới</button>
+          <button class="btn btn-blue btn-sm" id="btnTestWordBall" type="button">🔊 ball (Bo-ồ)</button>
+          <button class="btn btn-blue btn-sm" id="btnTestWordBear" type="button">🔊 bear (Be-ơ)</button>
+          <button class="btn btn-blue btn-sm" id="btnTestWordThirteen" type="button">🔊 thirteen (Thờ(r)-TIIN)</button>
         </div>
         <p style="margin:8px 0 0;font-size:12px;line-height:1.5;">
-          💡 <strong>Quy ước gợi ý đọc chuẩn IPA:</strong>
-          <code>-ồ</code> = uốn đầu lưỡi lên chân răng (<em>ball = Bo-ồ</em>, không đọc là Bon);
-          <code>-ơ</code> cuối = trượt nhẹ âm <em>r/ơ</em> (<em>bear = Be-ơ</em>, khác hẳn <em>bee = Bi-i</em>);
-          <code>sh</code> = chu môi; <code>-tờ/-đờ/-gờ/-xờ/-vờ</code> = bật gió nhẹ ở cuối từ.
+          💡 <strong>Quy ước đọc chuẩn IPA:</strong>
+          <strong>CHỮ HOA</strong> = nhấn trọng âm (<em>thirteen = Thờ(r)-TIIN</em>, khác <em>thirty = THỚ(r)-ti</em>);
+          <code>-ồ</code> = uốn lưỡi <em>-l</em> (<em>ball = Bo-ồ</em>);
+          <code>(r)</code> = cong lưỡi nhẹ; <code>Th</code> (trong <em>three, thirteen, thank</em>) = thè nhẹ đầu lưỡi giữa 2 răng.
+          <em>Lưu ý: Gợi ý Việt chỉ giúp bé hình dung ban đầu — chuẩn 100% nhất là chạm trực tiếp vào chữ để nghe &amp; nhại theo giọng bản xứ!</em>
         </p>
       </div>
 
@@ -3200,10 +3211,10 @@
     const NUM_IPA_TENS = ['', '', '/ˈtwen.ti/', '/ˈθɜːr.ti/', '/ˈfɔːr.ti/', '/ˈfɪf.ti/', '/ˈsɪk.sti/', '/ˈsev.ən.ti/', '/ˈeɪ.ti/', '/ˈnaɪn.ti/'];
 
     const NUM_VIET_ONES = [
-      'Dia-râu', 'Uăn', 'Tu-u', "Th'ri-i", 'Pho-ờ', 'Phai-vờ', 'Sích-xờ', 'Xe-vừn', 'Ây-tờ', 'Nai-nờ',
-      'Ten', 'I-le-vừn', 'Tu-eo-vờ', 'Thơ-tin', 'Pho-tin', 'Phíp-tin', 'Sích-xờ-tin', 'Xe-vừn-tin', 'Ây-tin', 'Nai-nờ-tin'
+      'DIA-râu', 'Uăn', 'Tu-u', "Th'ri-i", 'Pho(r)', 'Phai-vờ', 'Sích-xờ', 'XE-vừn', 'Ây-tờ', 'Nai-nờ',
+      'Ten', 'I-LE-vừn', 'Tueo-vờ', 'Thờ(r)-TIIN', 'Pho(r)-TIIN', 'Phíp-TIIN', 'Sích-xờ-TIIN', 'Xe-vừn-TIIN', 'Ây-TIIN', 'Nai-nờ-TIIN'
     ];
-    const NUM_VIET_TENS = ['', '', 'Tu-en-ti', 'Thơ-ti', 'Pho-ti', 'Phíp-ti', 'Sích-xờ-ti', 'Xe-vừn-ti', 'Ây-ti', 'Nai-nờ-ti'];
+    const NUM_VIET_TENS = ['', '', 'TUEN-ti', 'THỚ(r)-ti', 'PHO(r)-ti', 'PHÍP-ti', 'SÍCH-xờ-ti', 'XE-vừn-ti', 'ÂY-ti', 'NAI-nờ-ti'];
 
     function numberToIpa(n) {
       if (n < 0 || n > 100) return '';
@@ -3215,10 +3226,10 @@
 
     function numberToVietRead(n) {
       if (n < 0 || n > 100) return '';
-      if (n === 100) return 'Uăn hăn-đờ-rợt';
+      if (n === 100) return 'Uăn HĂN-đờ-rợt';
       if (n < 20) return NUM_VIET_ONES[n];
       const t = Math.floor(n / 10), u = n % 10;
-      return u === 0 ? NUM_VIET_TENS[t] : `${NUM_VIET_TENS[t]} ${NUM_VIET_ONES[u].toLowerCase()}`;
+      return u === 0 ? NUM_VIET_TENS[t] : `${NUM_VIET_TENS[t]} ${NUM_VIET_ONES[u]}`;
     }
 
     // Standard US IPA (with UK overrides below for major accent differences)
@@ -3301,10 +3312,10 @@
       a: 'Ơ', an: 'En', the: 'Đơ', this: 'Đít-xờ', that: 'Đát-tờ', these: 'Đi-dờ', here: 'Hia-ờ', there: 'Đe-ơ',
       some: 'Xăm', and: 'En-đờ', or: 'O-ờ', in: 'In', on: 'On', at: 'Ét-tờ', with: 'Uýt-đờ', to: 'Tu-u',
       for: 'Pho-ờ', of: 'Ơ-vờ', from: 'Phờ-rom', about: 'Ơ-bao-tờ', too: 'Tu-u', very: 'Ve-ri', much: 'Mắt-chờ', more: 'Mo-ờ',
-      hello: 'Hơ-lâu', hi: 'Hai', bye: 'Bai', goodbye: 'Gu-đờ-bai', good: 'Gu-đờ', morning: 'Mo-ning',
-      night: 'Nai-tờ', afternoon: 'Áp-tơ-nun', welcome: 'Ueo-căm', thank: 'Thênh-kờ', thanks: 'Thênh-xờ',
-      sorry: 'Xo-ri', please: 'Pờ-li-dờ', excuse: 'Ích-xờ-kiu-dờ', yes: 'Yét-xờ', no: 'Nâu', not: 'Nót-tờ',
-      okay: 'Âu-kây', ok: 'Âu-kây', sure: 'Shua-ờ', yay: 'Yây', wow: 'Uao', yum: 'Yăm', yummy: 'Yăm-mi', yo: 'Yâu', wheee: 'Ui-i',
+      hello: 'Hơ-LÂU', hi: 'Hai', bye: 'Bai', goodbye: 'Gút-BAI', good: 'Gu-đờ', morning: 'MO-ning',
+      night: 'Nai-tờ', afternoon: 'Áp-tơ-NUUN', welcome: 'UEO-căm', thank: 'Thénh-kờ', thanks: 'Thénh-xờ',
+      sorry: 'XO-ri', please: 'Pờ-li-dờ', excuse: 'Ích-xờ-KIU-dờ', yes: 'Yét-xờ', no: 'Nâu', not: 'Nót-tờ',
+      okay: 'Âu-KÂY', ok: 'Âu-KÂY', sure: 'Shua(r)', yay: 'Yây', wow: 'Uao', yum: 'Yăm', yummy: 'YĂM-mi', yo: 'Yâu', wheee: 'Ui-i',
       what: 'Uót-tờ', who: 'Hu-u', where: 'Ue-ơ', how: 'Hao', many: 'Me-ni', else: 'Eo-xờ', which: 'Uých-chờ',
       have: 'He-vờ', has: 'He-dờ', like: 'Lai-kờ', love: 'Lơ-vờ', loves: 'Lơ-vờ-dờ', want: 'Uon-tờ', need: 'Ni-đờ', see: 'Xi-i',
       look: 'Lu-kờ', play: 'Pờ-lây', playing: 'Pờ-lây-ing', eat: 'I-tờ', drink: 'Đờ-rinh-kờ', drinking: 'Đờ-rinh-king',
@@ -3315,44 +3326,44 @@
       touch: 'Tắt-chờ', clap: 'Cờ-láp-pờ', put: 'Pu-tờ', wearing: 'Ue-ring', help: 'Heo-pờ', meet: 'Mi-tờ',
       live: 'Li-vờ', tell: 'Te-ồ', know: 'Nâu', let: 'Lét-tờ', be: 'Bi-i', watch: 'Uót-chờ', sleep: 'Xờ-líp-pờ',
       sounds: 'Xao-nờ-dờ', nice: 'Nai-xờ', fine: 'Phai-nờ', great: 'Gờ-rây-tờ', awesome: 'O-xằm', happy: 'Hép-pi',
-      sad: 'Se-đờ', hungry: 'Hăng-gờ-ri', thirsty: 'Thơ-xờ-ti', sleepy: 'Xờ-líp-pi', tired: 'Tai-ợt',
-      quiet: 'Quai-ợt', cute: 'Kiu-tờ', pretty: 'Pờ-rít-ti', lovely: 'Lơ-vờ-li', sweet: 'Xờ-uýt-tờ', soft: 'Xo-phờ-tờ',
-      fast: 'Phát-xờ-tờ', big: 'Bi-gờ', small: 'Xờ-mo-ồ', little: 'Lít-tồ', long: 'Long', short: 'Sho-tờ', high: 'Hai',
-      new: 'Niu', old: 'Âu-đờ', hot: 'Hót-tờ', cold: 'Câu-đờ', cool: 'Cu-ồ', warm: 'Uo-mờ', sunny: 'Xăn-ni',
-      rainy: 'Rây-ni', windy: 'Uyn-đi', cloudy: 'Cờ-lao-đi', bright: 'Bờ-rai-tờ', fun: 'Phăn', super: 'Xu-pơ',
-      favorite: 'Phây-vơ-rít', active: 'Ác-ti-vờ', glad: 'Gờ-le-đờ', ready: 'Re-đi', full: 'Phu-ồ',
-      color: 'Cơ-lơ', red: 'Re-đờ', blue: 'Bờ-lu', green: 'Gờ-rin', yellow: 'Ye-lâu', pink: 'Pinh-kờ',
-      orange: 'O-rin-giờ', white: 'Uai-tờ', black: 'Bờ-le-kờ', brown: 'Bờ-rao-nờ', purple: 'Pơ-pồ',
-      star: 'Xờ-ta-ờ', stars: 'Xờ-ta-dờ', circle: 'Xơ-cồ', square: 'Xờ-que-ơ', cube: 'Kiu-bờ',
-      time: 'Tai-mờ', "o'clock": 'Ơ-cờ-lo-kờ', oclock: 'Ơ-cờ-lo-kờ', half: 'Háp-phờ', past: 'Pát-xờ-tờ', quarter: 'Quo-tơ',
-      oh: 'Âu', today: 'Tu-đây', tomorrow: 'Tu-mo-râu', day: 'Đây', every: 'E-vờ-ri', now: 'Nao',
-      after: 'Áp-tơ', summer: 'Xăm-mơ', sunday: 'Xăn-đây', years: 'Yia-dờ', grade: 'Gờ-rây-đờ',
-      together: 'Tu-ge-đơ', breakfast: 'Bờ-réc-phớt', lunch: 'Lăn-chờ', dinner: 'Đin-nơ', bed: 'Be-đờ',
-      dreams: 'Đờ-rim-dờ', right: 'Rai-tờ', away: 'Ơ-uây', out: 'Ao-tờ', outside: 'Ao-xai-đờ', weather: 'Ue-đơ',
-      name: 'Nây-mờ', school: 'Xờ-cu-ồ', classroom: 'Cờ-lát-xờ-rum', teacher: 'Ti-chơ', student: 'Xờ-tiu-đừn-tờ',
-      bag: 'Be-gờ', book: 'Bu-kờ', books: 'Bu-kờ-xờ', pencil: 'Pen-xồ', pencils: 'Pen-xồ-dờ', pen: 'Pen',
-      ruler: 'Ru-lơ', clock: 'Cờ-lo-kờ', house: 'Hao-xờ', home: 'Hâu-mờ', park: 'Pa-kờ', chair: 'Che-ơ', table: 'Tây-bồ',
-      family: 'Phe-mi-li', mom: 'Mo-mờ', mother: 'Mơ-đơ', dad: 'Đe-đờ', father: 'Pha-đơ', brother: 'Bờ-rơ-đơ',
-      sister: 'Xít-xờ-tơ', friend: 'Phờ-ren-đờ', friends: 'Phờ-ren-dờ', girl: 'Gơ-ồ', boy: 'Boi', hug: 'Hă-gờ',
+      sad: 'Se-đờ', hungry: 'HĂNG-gờ-ri', thirsty: 'THỚ(r)-xờ-ti', sleepy: 'Xờ-LÍP-pi', tired: 'TAI-ơ(r)-đờ',
+      quiet: 'QUAI-ợt', cute: 'Kiu-tờ', pretty: 'Pờ-RÍT-ti', lovely: 'LỚ-vờ-li', sweet: 'Xờ-uýt-tờ', soft: 'Xo-phờ-tờ',
+      fast: 'Phát-xờ-tờ', big: 'Bi-gờ', small: 'Xờ-mo-ồ', little: 'LÍT-tồ', long: 'Long', short: 'Sho(r)-tờ', high: 'Hai',
+      new: 'Niu', old: 'Âu-đờ', hot: 'Hót-tờ', cold: 'Câu-đờ', cool: 'Cu-ồ', warm: 'Uo(r)-mờ', sunny: 'XĂN-ni',
+      rainy: 'RÂY-ni', windy: 'UYN-đi', cloudy: 'Cờ-LAO-đi', bright: 'Bờ-rai-tờ', fun: 'Phăn', super: 'XU-pơ',
+      favorite: 'PHÂY-vơ-rít', active: 'ÁC-ti-vờ', glad: 'Gờ-le-đờ', ready: 'RE-đi', full: 'Phu-ồ',
+      color: 'CƠ-lơ', red: 'Re-đờ', blue: 'Bờ-lu', green: 'Gờ-rin', yellow: 'YE-lâu', pink: 'Pinh-kờ',
+      orange: 'O-rin-giờ', white: 'Uai-tờ', black: 'Bờ-le-kờ', brown: 'Bờ-rao-nờ', purple: 'PƠ(r)-pồ',
+      star: 'Xờ-ta(r)', stars: 'Xờ-ta(r)-dờ', circle: 'XƠ(r)-cồ', square: 'Xờ-que-ơ(r)', cube: 'Kiu-bờ',
+      time: 'Tai-mờ', "o'clock": 'Ơ-cờ-LO-kờ', oclock: 'Ơ-cờ-LO-kờ', half: 'Háp-phờ', past: 'Pát-xờ-tờ', quarter: 'QUO-tơ',
+      oh: 'Âu', today: 'Tơ-ĐÂY', tomorrow: 'Tơ-MO-râu', day: 'Đây', every: 'E-vờ-ri', now: 'Nao',
+      after: 'ÁP-tơ', summer: 'XĂM-mơ', sunday: 'XĂN-đây', years: 'Yia(r)-dờ', grade: 'Gờ-rây-đờ',
+      together: 'Tơ-GE-đơ', breakfast: 'Bờ-RÉC-phớt', lunch: 'Lăn-chờ', dinner: 'ĐIN-nơ', bed: 'Be-đờ',
+      dreams: 'Đờ-rim-dờ', right: 'Rai-tờ', away: 'Ơ-UÂY', out: 'Ao-tờ', outside: 'Ao-XAI-đờ', weather: 'UE-đơ',
+      name: 'Nây-mờ', school: 'Xờ-cu-ồ', classroom: 'Cờ-LÁT-xờ-rum', teacher: 'TI-chơ', student: 'Xờ-TIU-đừn-tờ',
+      bag: 'Be-gờ', book: 'Bu-kờ', books: 'Bu-kờ-xờ', pencil: 'PEN-xồ', pencils: 'PEN-xồ-dờ', pen: 'Pen',
+      ruler: 'RU-lơ', clock: 'Cờ-lo-kờ', house: 'Hao-xờ', home: 'Hâu-mờ', park: 'Pa(r)-kờ', chair: 'Che-ơ(r)', table: 'TÂY-bồ',
+      family: 'PHÉ-mi-li', mom: 'Mo-mờ', mother: 'MƠ-đơ', dad: 'Đe-đờ', father: 'PHA-đơ', brother: 'Bờ-RƠ-đơ',
+      sister: 'XÍT-xờ-tơ', friend: 'Phờ-ren-đờ', friends: 'Phờ-ren-dờ', girl: 'Gơ(r)-ồ', boy: 'Boi', hug: 'Hă-gờ',
       animal: 'E-ni-mồ', animals: 'E-ni-mồ-dờ', dog: 'Đo-gờ', dogs: 'Đo-gờ-dờ', cat: 'Cét-tờ', cats: 'Cét-xờ',
-      bird: 'Bơ-đờ', fish: 'Phít-shờ', frog: 'Phờ-ro-gờ', rabbit: 'Re-bít-tờ', duck: 'Đă-kờ', chick: 'Chí-kờ', pig: 'Pi-gờ',
-      ant: 'En-tờ', bear: 'Be-ơ', bee: 'Bi-i', elephant: 'E-li-phần-tờ', goat: 'Gâu-tờ', lion: 'Lai-ần', monkey: 'Măng-ki',
-      octopus: 'Óc-tơ-pớt', panda: 'Pen-đơ', tiger: 'Tai-gơ', fox: 'Pho-kờ-xờ', zebra: 'Di-bờ-rơ',
-      butterfly: 'Bắt-tơ-phờ-lai', butterflies: 'Bắt-tơ-phờ-lai-dờ', zoo: 'Du-u', nest: 'Nét-xờ-tờ', bone: 'Bâu-nờ',
-      food: 'Phu-đờ', apple: 'Ép-pồ', apples: 'Ép-pồ-dờ', banana: 'Bơ-ne-nơ', bananas: 'Bơ-ne-nơ-dờ',
-      milk: 'Miu-kờ', water: 'Uo-tơ', juice: 'Giút-xờ', pizza: 'Pít-xơ', cake: 'Kây-kờ',
-      birthday: 'Bớt-thờ-đây', bread: 'Bờ-re-đờ', egg: 'E-gờ', ice: 'Ai-xờ', cream: 'Cờ-rim', jam: 'Giem',
-      lemon: 'Le-mừn', strawberry: 'Xờ-tro-be-ri', strawberries: 'Xờ-tro-be-ri-dờ', cup: 'Că-pờ', bottle: 'Bót-tồ',
-      toy: 'Toi', toys: 'Toi-dờ', ball: 'Bo-ồ', balloon: 'Bơ-lun', balloons: 'Bơ-lun-dờ', bike: 'Bai-kờ',
-      car: 'Ca-ờ', cars: 'Ca-dờ', kite: 'Kai-tờ', teddy: 'Te-đi', robot: 'Râu-bót', doll: 'Đo-ồ',
+      bird: 'Bơ(r)-đờ', fish: 'Phít-shờ', frog: 'Phờ-ro-gờ', rabbit: 'RÉ-bít', duck: 'Đă-kờ', chick: 'Chí-kờ', pig: 'Pi-gờ',
+      ant: 'En-tờ', bear: 'Be-ơ(r)', bee: 'Bi-i', elephant: 'E-li-phần-tờ', goat: 'Gâu-tờ', lion: 'LAI-ần', monkey: 'MĂNG-ki',
+      octopus: 'ÓC-tơ-pớt', panda: 'PÉN-đơ', tiger: 'TAI-gơ', fox: 'Pho-kờ-xờ', zebra: 'DI-bờ-rơ',
+      butterfly: 'BẮT-tơ-phờ-lai', butterflies: 'BẮT-tơ-phờ-lai-dờ', zoo: 'Du-u', nest: 'Nét-xờ-tờ', bone: 'Bâu-nờ',
+      food: 'Phu-đờ', apple: 'ÉP-pồ', apples: 'ÉP-pồ-dờ', banana: 'Bơ-NÉ-nơ', bananas: 'Bơ-NÉ-nơ-dờ',
+      milk: 'Miu-kờ', water: 'UO-tơ', juice: 'Giút-xờ', pizza: 'PÍT-xơ', cake: 'Kây-kờ',
+      birthday: 'BỚ(r)t-thờ-đây', bread: 'Bờ-re-đờ', egg: 'E-gờ', ice: 'Ai-xờ', cream: 'Cờ-rim', jam: 'Giem',
+      lemon: 'LE-mừn', strawberry: 'Xờ-TRO-be-ri', strawberries: 'Xờ-TRO-be-ri-dờ', cup: 'Că-pờ', bottle: 'BO-tồ',
+      toy: 'Toi', toys: 'Toi-dờ', ball: 'Bo-ồ', balloon: 'Bơ-LUUN', balloons: 'Bơ-LUUN-dờ', bike: 'Bai-kờ',
+      car: 'Ca(r)', cars: 'Ca(r)-dờ', kite: 'Kai-tờ', teddy: 'TE-đi', robot: 'RÂU-bót', doll: 'Đo-ồ',
       ship: 'Shíp-pờ', boat: 'Bâu-tờ', van: 'Ven', box: 'Bo-kờ-xờ', hat: 'Hét-tờ', shoes: 'Shu-dờ', bath: 'Bát-thờ',
-      shirt: 'Shơ-tờ', jacket: 'Giác-kít', umbrella: 'Ăm-bờ-re-lơ', nose: 'Nâu-dờ', hands: 'Hen-dờ',
-      teeth: 'Ti-thờ', ears: 'Ia-dờ', sun: 'Xăn', moon: 'Mun', rain: 'Rây-nờ', tree: 'Tờ-ri-i',
-      flower: 'Phờ-lao-ơ', rose: 'Râu-dờ', song: 'Xong', songs: 'Xong-dờ', picture: 'Pích-chơ', pictures: 'Pích-chơ-dờ',
-      hobby: 'Hóp-bi', idea: 'Ai-đia', energy: 'E-nơ-gi', game: 'Gây-mờ', games: 'Gây-mờ-dờ',
-      queen: 'Quin', king: 'Kinh', violin: 'Vai-ơ-lin', igloo: 'Íc-lu', pika: 'Pi-ka',
-      lita: 'Li-ta', tue: 'Tuệ', nhi: 'Nhi', real: 'Ria-ồ', nickname: 'Ních-nây-mờ', best: 'Bét-xờ-tờ',
-      hundred: 'Hăn-đờ-rợt', pop: 'Po-pờ', letter: 'Lét-tơ', english: 'Ing-lít-shờ', word: 'Uơ-đờ'
+      shirt: 'Shơ(r)-tờ', jacket: 'GIÉC-kít', umbrella: 'Ăm-BỜ-RE-lơ', nose: 'Nâu-dờ', hands: 'Hen-dờ',
+      teeth: 'Ti-thờ', ears: 'Ia(r)-dờ', sun: 'Xăn', moon: 'Mun', rain: 'Rây-nờ', tree: 'Tờ-ri-i',
+      flower: 'Phờ-LAO-ơ', rose: 'Râu-dờ', song: 'Xong', songs: 'Xong-dờ', picture: 'PÍCH-chơ', pictures: 'PÍCH-chơ-dờ',
+      hobby: 'HÓP-bi', idea: 'Ai-ĐIA', energy: 'E-nơ-gi', game: 'Gây-mờ', games: 'Gây-mờ-dờ',
+      queen: 'Quin', king: 'Kinh', violin: 'Vai-ơ-LIN', igloo: 'ÍG-lu', pika: 'PI-ka',
+      lita: 'LI-ta', tue: 'Tuệ', nhi: 'Nhi', real: 'Ria-ồ', nickname: 'NÍCH-nây-mờ', best: 'Bét-xờ-tờ',
+      hundred: 'HĂN-đờ-rợt', pop: 'Po-pờ', letter: 'LÉT-tơ', english: 'ING-lít-shờ', word: 'Uơ(r)-đờ'
     };
 
     function getWordIpa(rawTok) {
@@ -3587,6 +3598,7 @@
       completedClock: loadJSON('pika_done_clock', []),
       completedDaily: loadJSON('pika_done_daily', []),
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
+      viRate: Number(localStorage.getItem('pika_vi_rate') || 1.18),
       accent: localStorage.getItem('pika_accent') === 'en-GB' ? 'en-GB' : 'en-US',
       nativeAudioEnabled: localStorage.getItem('pika_native_audio') !== '0',
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
@@ -3642,6 +3654,7 @@
     function savePrefs() {
       try {
         localStorage.setItem('pika_rate', String(state.rate));
+        localStorage.setItem('pika_vi_rate', String(state.viRate));
         localStorage.setItem('pika_accent', state.accent);
         localStorage.setItem('pika_native_audio', state.nativeAudioEnabled ? '1' : '0');
         localStorage.setItem('pika_mic_mode', state.micMode);
@@ -3938,6 +3951,8 @@
         try {
           a.onended = null;
           a.onerror = null;
+          a.onloadedmetadata = null;
+          a.onplay = null;
           a.pause();
         } catch (_) {}
       },
@@ -4024,11 +4039,90 @@
       }
     }
 
-    // Queue multiple English & Vietnamese utterances SYNCHRONOUSLY inside user tap (iOS Safari safe!)
+    function splitTtsChunks(text, maxLen = 165) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      if (clean.length <= maxLen) return [clean];
+      const out = [];
+      const parts = clean.split(/(?<=[.!?;,])\s+/);
+      let buf = '';
+      for (const p of parts) {
+        if ((buf + ' ' + p).trim().length <= maxLen) {
+          buf = (buf ? buf + ' ' : '') + p;
+        } else {
+          if (buf) out.push(buf);
+          if (p.length <= maxLen) {
+            buf = p;
+          } else {
+            const words = p.split(' ');
+            buf = '';
+            for (const w of words) {
+              if ((buf + ' ' + w).trim().length <= maxLen) buf = (buf ? buf + ' ' : '') + w;
+              else { if (buf) out.push(buf); buf = w; }
+            }
+          }
+        }
+      }
+      if (buf) out.push(buf);
+      return out;
+    }
+
+    function buildCloudAudioUrl(chunkText, lang) {
+      if (!lang.startsWith('vi')) {
+        const bare = String(chunkText || '').trim().replace(/[.!?]+$/, '');
+        if (/^[A-Za-z]{2,20}$/.test(bare)) {
+          const dictUrl = NativeAudioEngine.getCachedUrl(bare, lang);
+          if (dictUrl) return dictUrl;
+        }
+      }
+      const tl = lang.startsWith('vi') ? 'vi' : (lang === 'en-GB' ? 'en-GB' : 'en-US');
+      return `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=gtx&q=${encodeURIComponent(chunkText)}`;
+    }
+
+    // Fallback Web Speech queue (used offline or if cloud audio fails)
+    function speakQueueWebSpeech(list, myRun, finishAll) {
+      if (!('speechSynthesis' in window) || !list.length) { finishAll(); return; }
+      if (window.speechSynthesis.paused) {
+        try { window.speechSynthesis.resume(); } catch (_) {}
+      }
+      let totalEstMs = 2800;
+      list.forEach((seg, idx) => {
+        const rawLang = seg.lang || state.accent;
+        const lang = rawLang.startsWith('vi') ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
+        const rate = seg.rate || (lang.startsWith('vi') ? (state.viRate || 1.18) : state.rate);
+        const utter = new SpeechSynthesisUtterance(String(seg.text).trim());
+        utter.lang = lang;
+        utter.rate = Math.min(1.4, Math.max(0.7, rate));
+        utter.pitch = 1.0;
+        const v = pickVoiceForLang(lang);
+        if (v) utter.voice = v;
+
+        totalEstMs += Math.max(1200, Math.round((utter.text.length * 105) / utter.rate));
+        utter.onstart = () => {
+          if (myRun !== ttsRunId) return;
+          const accentLbl = lang === 'en-GB' ? '🇬🇧 Pika đọc chuẩn Anh–Anh...' : '🇺🇸 Pika đọc chuẩn Anh–Mỹ...';
+          setPikaState('speaking', lang.startsWith('vi') ? '🇻🇳 Bạn Pika đang giảng tiếng Việt...' : accentLbl);
+          if (seg.onStart) seg.onStart();
+        };
+        if (idx === list.length - 1) {
+          utter.onend = finishAll;
+          utter.onerror = finishAll;
+        }
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          if (idx === list.length - 1) finishAll();
+        }
+      });
+      clearTimeout(ttsWatchdog);
+      ttsWatchdog = setTimeout(finishAll, Math.min(45000, totalEstMs + 2500));
+    }
+
+    // Primary HD Audio Queue: Crisp Standard Northern Vietnamese (1.18x) + Native US/UK English MP3, reusing 1 <audio> element (iOS Safari safe!)
     function speakQueue(segments, onAllEnd) {
       stopSpeaking();
       const list = (segments || []).filter(s => s && s.text && String(s.text).trim());
-      if (!('speechSynthesis' in window) || !list.length) {
+      if (!list.length) {
         if (onAllEnd) onAllEnd();
         return;
       }
@@ -4045,80 +4139,119 @@
         if (onAllEnd) onAllEnd();
       };
 
-      let totalEstMs = 2800;
-      if (window.speechSynthesis.paused) {
-        try { window.speechSynthesis.resume(); } catch (_) {}
+      const audioEl = $('nativeDictAudio');
+      const useCloud = state.nativeAudioEnabled && navigator.onLine && !!audioEl;
+
+      if (!useCloud) {
+        speakQueueWebSpeech(list, myRun, finishAll);
+        return;
       }
 
-      list.forEach((seg, idx) => {
+      // Flatten into <=165-char audio items with exact language & speed
+      const items = [];
+      let totalEstMs = 3500;
+      list.forEach((seg, segIdx) => {
         const rawLang = seg.lang || state.accent;
-        const lang = rawLang.startsWith('vi') ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
-        const rate = seg.rate || (lang.startsWith('vi') ? 0.96 : state.rate);
-        const utter = new SpeechSynthesisUtterance(String(seg.text).trim());
-        utter.lang = lang;
-        utter.rate = rate;
-        utter.pitch = 1.0; // Natural pitch (never warp vowels/consonants!)
-        const v = pickVoiceForLang(lang);
-        if (v) utter.voice = v;
-
-        totalEstMs += Math.max(1200, Math.round((utter.text.length * 105) / rate));
-
-        utter.onstart = () => {
-          if (myRun !== ttsRunId) return;
-          const accentLbl = lang === 'en-GB' ? '🇬🇧 Pika đọc chuẩn Anh–Anh...' : '🇺🇸 Pika đọc chuẩn Anh–Mỹ...';
-          setPikaState('speaking', lang.startsWith('vi') ? '⚡ Bạn Pika đang giảng tiếng Việt...' : accentLbl);
-          if (seg.onStart) seg.onStart();
-        };
-        if (idx === list.length - 1) {
-          utter.onend = finishAll;
-          utter.onerror = finishAll;
-        }
-        try {
-          window.speechSynthesis.speak(utter);
-        } catch (_) {
-          if (idx === list.length - 1) finishAll();
-        }
+        const isVi = rawLang.startsWith('vi');
+        const lang = isVi ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
+        const targetRate = isVi
+          ? Math.max(0.95, Math.min(1.4, state.viRate || 1.18))
+          : Math.max(0.78, Math.min(1.1, seg.rate || state.rate || 0.85));
+        const chunks = splitTtsChunks(seg.text, 165);
+        chunks.forEach((ch, cIdx) => {
+          items.push({
+            segIdx,
+            text: ch,
+            lang,
+            isVi,
+            rate: targetRate,
+            url: buildCloudAudioUrl(ch, lang),
+            onStart: cIdx === 0 ? seg.onStart : null
+          });
+          totalEstMs += Math.max(1500, Math.round((ch.length * 95) / targetRate));
+        });
       });
 
-      ttsWatchdog = setTimeout(finishAll, Math.min(45000, totalEstMs + 2500));
+      if (!items.length) { finishAll(); return; }
+
+      const fallbackFrom = (itemIdx) => {
+        if (myRun !== ttsRunId || finished) return;
+        NativeAudioEngine.stop();
+        const startSeg = items[itemIdx] ? items[itemIdx].segIdx : 0;
+        speakQueueWebSpeech(list.slice(startSeg), myRun, finishAll);
+      };
+
+      const playItem = (idx) => {
+        if (myRun !== ttsRunId || finished) return;
+        if (idx >= items.length) { finishAll(); return; }
+        const it = items[idx];
+        const accentLbl = it.lang === 'en-GB' ? '🇬🇧 Phát âm chuẩn Anh–Anh...' : '🇺🇸 Phát âm chuẩn Anh–Mỹ...';
+        setPikaState('speaking', it.isVi ? '🇻🇳 Giọng Việt chuẩn đang giảng...' : accentLbl);
+        if (it.onStart) it.onStart();
+
+        const applySpeed = () => {
+          try {
+            audioEl.defaultPlaybackRate = it.rate;
+            audioEl.playbackRate = it.rate;
+          } catch (_) {}
+        };
+
+        audioEl.onloadedmetadata = applySpeed;
+        audioEl.onplay = applySpeed;
+        audioEl.onended = () => {
+          if (myRun !== ttsRunId) return;
+          playItem(idx + 1);
+        };
+        audioEl.onerror = () => {
+          if (myRun !== ttsRunId) return;
+          fallbackFrom(idx);
+        };
+
+        try {
+          audioEl.src = it.url;
+          applySpeed();
+          const p = audioEl.play();
+          if (p && p.catch) {
+            p.catch(() => {
+              if (myRun === ttsRunId) fallbackFrom(idx);
+            });
+          }
+        } catch (_) {
+          fallbackFrom(idx);
+        }
+      };
+
+      ttsWatchdog = setTimeout(finishAll, Math.min(60000, totalEstMs + 4500));
+      playItem(0);
     }
 
     function speakLetter(letter, onEnd, customRate) {
-      speakQueue([{ text: letterSpeakText(letter), lang: state.accent, rate: customRate || 0.8 }], onEnd);
+      speakQueue([{ text: letterSpeakText(letter), lang: state.accent, rate: customRate || 0.85 }], onEnd);
     }
 
     function speakText(text, onEnd, customRate) {
       const clean = String(text || '').trim();
       if (!clean) { if (onEnd) onEnd(); return; }
-      // Single English letter A-Z -> use exact phonetic name so "A" is never read as "uh"
       if (/^[A-Za-z]$/.test(clean)) {
         speakLetter(clean, onEnd, customRate);
         return;
       }
-      // Single English word -> play real human native dictionary MP3 if cached (instant, zero latency!)
       const bareWord = clean.replace(/[.!?]+$/, '');
       if (/^[A-Za-z]{2,20}$/.test(bareWord)) {
-        stopSpeaking();
-        const started = NativeAudioEngine.playWordSync(
-          bareWord,
-          customRate || state.rate,
-          onEnd,
-          () => speakQueue([{ text: clean, lang: state.accent, rate: customRate || state.rate }], onEnd)
-        );
-        if (started) return;
+        NativeAudioEngine.prefetchWords([bareWord]);
       }
       speakQueue([{ text: clean, lang: state.accent, rate: customRate || state.rate }], onEnd);
     }
 
     function speakVi(viText, onEnd) {
-      speakQueue([{ text: viText, lang: 'vi-VN', rate: 0.96 }], onEnd);
+      speakQueue([{ text: viText, lang: 'vi-VN', rate: state.viRate || 1.18 }], onEnd);
     }
 
     function speakBilingual(enText, viText, onEnd, customEnRate) {
       if (state.teacherMode && viText) {
         speakQueue([
           { text: enText, lang: state.accent, rate: customEnRate || state.rate },
-          { text: viText, lang: 'vi-VN', rate: 0.96 }
+          { text: viText, lang: 'vi-VN', rate: state.viRate || 1.18 }
         ], onEnd);
       } else {
         speakText(enText, onEnd, customEnRate);
@@ -8128,23 +8261,31 @@ Return JSON:
 
     function renderVoiceDiagInfo() {
       const vEn = pickVoiceForLang(state.accent);
-      const vVi = pickVoiceForLang('vi-VN');
       const accTxt = state.accent === 'en-GB' ? '🇬🇧 Anh–Anh (en-GB)' : '🇺🇸 Anh–Mỹ (en-US)';
-      const cachedCnt = Object.keys(NativeAudioEngine.cache || {}).length;
-      $('voiceDiagInfo').innerHTML = `Chuẩn đang chọn: <strong>${accTxt}</strong> • Kho MP3 bản xứ đã lưu: <strong>${cachedCnt} từ</strong><br/>Giọng TTS máy: <strong>${escapeHtml(vEn ? vEn.name : 'Mặc định trình duyệt')}</strong> | Việt: <strong>${escapeHtml(vVi ? vVi.name : 'Mặc định')}</strong>`;
+      const modeTxt = state.nativeAudioEnabled ? '🔊 Giọng chuẩn trực tuyến (Việt Hà Nội + Anh bản xứ)' : `🤖 Giọng máy (${vEn ? vEn.name : 'Mặc định'})`;
+      $('voiceDiagInfo').innerHTML = `Chuẩn Anh: <strong>${accTxt}</strong> • Tốc độ Việt: <strong>${state.viRate}x</strong><br/>Nguồn đọc: <strong>${escapeHtml(modeTxt)}</strong>`;
     }
 
     $('accentSelect').onchange = () => {
       state.accent = $('accentSelect').value === 'en-GB' ? 'en-GB' : 'en-US';
       renderVoiceDiagInfo();
     };
+    $('viRateSelect').onchange = () => {
+      state.viRate = Number($('viRateSelect').value) || 1.18;
+      renderVoiceDiagInfo();
+    };
+    $('btnTestViVoice').onclick = () => {
+      state.viRate = Number($('viRateSelect').value) || 1.18;
+      speakVi('Xin chào Tuệ Nhi! Mình là bạn Pika đây. Giọng tiếng Việt mới nhanh, rõ và dễ nghe hơn hẳn rồi nhé!');
+    };
     $('btnTestWordBall').onclick = () => { NativeAudioEngine.prefetchWords(['ball']); speakText('ball', null, 0.85); };
     $('btnTestWordBear').onclick = () => { NativeAudioEngine.prefetchWords(['bear']); speakText('bear', null, 0.85); };
-    $('btnTestWordBee').onclick = () => { NativeAudioEngine.prefetchWords(['bee']); speakText('bee', null, 0.85); };
+    $('btnTestWordThirteen').onclick = () => { NativeAudioEngine.prefetchWords(['thirteen']); speakText('thirteen', null, 0.85); };
 
     $('btnSettings').onclick = () => {
       $('childNameInput').value = state.childName;
       $('accentSelect').value = state.accent;
+      $('viRateSelect').value = String(state.viRate || 1.18);
       $('chkNativeAudio').checked = state.nativeAudioEnabled;
       $('apiKeyInput').value = state.apiKey;
       $('apiKeyInput').type = 'password';
@@ -8205,6 +8346,7 @@ Return JSON:
     $('btnSaveSettings').onclick = () => {
       state.childName = $('childNameInput').value.trim();
       state.accent = $('accentSelect').value === 'en-GB' ? 'en-GB' : 'en-US';
+      state.viRate = Number($('viRateSelect').value) || 1.18;
       state.nativeAudioEnabled = $('chkNativeAudio').checked;
       state.apiKey = $('apiKeyInput').value.trim();
       state.aiModel = $('modelSelect').value;
@@ -8418,7 +8560,7 @@ Return JSON:
       renderReviewPanel();
 
       // Warm up real native dictionary MP3 cache for core starter words
-      NativeAudioEngine.prefetchWords(['ball', 'bear', 'bee', 'apple', 'ant', 'cat', 'dog', 'sixteen', 'eight', 'three', 'hello', 'water']);
+      NativeAudioEngine.prefetchWords(['ball', 'bear', 'bee', 'apple', 'ant', 'cat', 'dog', 'thirteen', 'thirty', 'sixteen', 'eight', 'three', 'hello', 'water']);
 
       if (activatedByHash) {
         setPikaState('celebrating', '⚡ Pika & Lita AI đã bật!', `Đã tự động cài Gemini AI cho Tuệ Nhi (${childGreetingName()}) thành công! Bấm Micro học ngay với bạn Pika nhé 🎤`);
