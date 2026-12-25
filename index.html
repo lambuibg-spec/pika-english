@@ -1836,6 +1836,67 @@
       .bubble-ball .b-big { font-size: 26px; }
     }
 
+    /* TEACHER 1-ON-1 LESSON STEPS */
+    .teacher-profile-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #FFF8DC;
+      border: 2px solid #FFE082;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .teacher-profile-bar input {
+      border: 2px solid #FFD54F;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: inherit;
+      width: 150px;
+      color: var(--brown);
+      background: #FFF;
+    }
+    .teacher-steps-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin: 12px 0;
+    }
+    .t-step-card {
+      background: #FFF;
+      border: 2px solid #FFE082;
+      border-radius: 18px;
+      padding: 12px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .t-step-card.active-step {
+      border-color: var(--orange);
+      background: #FFFDF2;
+      box-shadow: 0 6px 18px rgba(255, 152, 0, 0.22);
+      transform: scale(1.01);
+    }
+    .t-step-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #8D4E00;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .t-choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     /* CONFETTI */
     .confetti-piece {
       position: fixed;
@@ -1887,6 +1948,7 @@
       </div>
 
       <div class="header-controls">
+        <button class="pill-btn active" id="btnTeacherMode" type="button" title="Đọc song ngữ Anh – Việt & hướng dẫn như cô giáo">👩‍🏫 Cô giáo: BẬT</button>
         <button class="pill-btn" id="btnBgm" type="button" title="Bật/Tắt nhạc nền vui nhộn">🎵 Nhạc: TẮT</button>
         <button class="pill-btn" id="btnSpeed" type="button" title="Đổi tốc độ giọng đọc mẫu">🐢 0.8x</button>
         <button class="pill-btn active" id="btnMicMode" type="button" title="Chế độ thu âm">🐢 Chờ 4s</button>
@@ -2038,7 +2100,8 @@
     <section class="panel active" id="panel-starter">
       <div class="starter-subtabs">
         <div class="level-tabs" id="starterSubTabs">
-          <button class="pill-btn active" data-sub="abc" type="button">🔤 Bảng A–Z</button>
+          <button class="pill-btn active" data-sub="teacher" type="button">👩‍🏫 Cô Giáo Dạy</button>
+          <button class="pill-btn" data-sub="abc" type="button">🔤 Bảng A–Z</button>
           <button class="pill-btn" data-sub="numbers" type="button">🔢 Số 1–100</button>
           <button class="pill-btn" data-sub="clock" type="button">🕒 Xem Giờ</button>
           <button class="pill-btn" data-sub="daily" type="button">💬 Đời Thường</button>
@@ -2047,8 +2110,89 @@
         <span class="stat-badge" id="starterProgressBadge">⭐ Cơ bản: 0 bài</span>
       </div>
 
+      <!-- SUB 0: BILINGUAL TEACHER 1-ON-1 (12 GUIDED LESSONS) -->
+      <div id="starter-teacher">
+        <div class="teacher-profile-bar">
+          <span style="font-size:13.5px;font-weight:900;color:var(--brown);">👧👦 Tên của bé:</span>
+          <input type="text" id="teacherNameQuick" placeholder="VD: Minh, Bo..." maxlength="24" />
+          <span style="font-size:13px;font-weight:800;color:var(--muted);">Tuổi:</span>
+          <select id="teacherAgeQuick" style="border:2px solid #FFD54F;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:800;background:#FFF;color:var(--brown);">
+            <option value="six">6 tuổi</option>
+            <option value="seven" selected>7 tuổi</option>
+            <option value="eight">8 tuổi</option>
+            <option value="nine">9 tuổi</option>
+            <option value="ten">10 tuổi</option>
+          </select>
+          <span style="font-size:12px;font-weight:800;color:#8D4E00;">(Cô giáo Pika sẽ gọi đúng tên bé!)</span>
+        </div>
+
+        <div class="unit-strip" id="teacherLessonStrip"></div>
+
+        <div class="starter-focus-card" style="text-align:left;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <span class="stat-badge" id="teacherLessonBadge">Bài 1 / 12 • Chào hỏi &amp; Nói tên</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-soft btn-sm" id="btnTeacherPrev" type="button">⬅️ Bài trước</button>
+              <button class="btn btn-soft btn-sm" id="btnTeacherNext" type="button">Bài sau ➡️</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;">
+            <button class="btn btn-primary" id="btnTeacherStart" type="button">👩‍🏫 Cô giáo dạy bài này (Anh + Việt)</button>
+            <button class="btn btn-soft btn-sm" id="btnTeacherStop" type="button">⏹️ Dừng đọc</button>
+          </div>
+
+          <div class="teacher-steps-wrap">
+            <!-- Step 1: Pika asks -->
+            <div class="t-step-card" id="tStep1">
+              <div class="t-step-title">
+                <span>👂 BƯỚC 1: Pika hỏi bé (Tiếng Anh + Tiếng Việt)</span>
+                <button class="pill-btn btn-sm" id="btnTeacherHearQ" type="button">🔊 Nghe câu hỏi</button>
+              </div>
+              <div class="gloss-line" id="tQuestionEn"></div>
+              <div style="font-size:14px;font-weight:800;color:#8D4E00;margin-top:6px;" id="tQuestionVi"></div>
+            </div>
+
+            <!-- Step 2: Coach explains how to answer -->
+            <div class="t-step-card" id="tStep2">
+              <div class="t-step-title">
+                <span>💡 BƯỚC 2: Cô giáo hướng dẫn bé cách trả lời</span>
+                <button class="pill-btn btn-sm" id="btnTeacherHearA" type="button">🔊 Nghe câu trả lời mẫu</button>
+              </div>
+              <div style="font-size:13.5px;font-weight:800;color:#1565C0;margin-bottom:6px;" id="tCoachExplain"></div>
+              <div class="gloss-line" id="tAnswerEn"></div>
+              <div style="font-size:14px;font-weight:800;color:#1B7A43;margin-top:6px;" id="tAnswerVi"></div>
+              <div class="t-choice-row" id="tAnswerChoices"></div>
+            </div>
+
+            <!-- Step 3: Child speaks -->
+            <div class="t-step-card" id="tStep3" style="text-align:center;">
+              <div class="t-step-title" style="justify-content:center;">
+                <span>🎤 BƯỚC 3: Đến lượt bé trả lời Pika nào!</span>
+              </div>
+              <div class="voice-btn-row" style="margin:6px 0;">
+                <button class="btn btn-mic" id="btnTeacherSpeak" type="button">🎤 Bấm để trả lời Pika!</button>
+                <button class="btn btn-soft btn-sm" id="btnTeacherPlayback" type="button" disabled>▶️ Nghe lại giọng bé</button>
+              </div>
+              <div class="score-box" id="teacherScoreBox" style="margin-top:10px;">
+                <div class="score-header">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:800;color:#795548;">Cô giáo chấm điểm cho bé</div>
+                    <div class="score-num" id="teacherScoreNum">100/100</div>
+                  </div>
+                  <div style="font-size:26px;" id="teacherStars">⭐⭐⭐</div>
+                </div>
+                <div style="font-size:13px;font-weight:800;color:#795548;">Bé vừa nói: <span id="teacherHeard" style="color:#3E2723;"></span></div>
+                <div class="word-chips" id="teacherWordChips"></div>
+                <div style="margin-top:8px;font-size:14px;font-weight:800;color:#8D4E00;" id="teacherFeedback"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- SUB 1: ALPHABET A-Z -->
-      <div id="starter-abc">
+      <div id="starter-abc" style="display:none;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button class="btn btn-primary btn-sm" id="btnAbcSong" type="button">🎵 Đọc nhịp A–Z</button>
           <button class="btn btn-green btn-sm" id="btnAbcQuizToggle" type="button">🎮 Đố tìm chữ (+⭐)</button>
@@ -2963,7 +3107,7 @@
       }).join('');
     }
 
-    // Global delegated click handler: tapping ANY English word anywhere reads it aloud!
+    // Global delegated click handler: tapping ANY English word anywhere reads it aloud (and Vietnamese meaning if Teacher Mode is ON)!
     document.addEventListener('click', (e) => {
       const el = e.target.closest('.tap-word');
       if (!el) return;
@@ -2972,7 +3116,12 @@
       e.stopPropagation();
       el.classList.add('speaking-word');
       setTimeout(() => el.classList.remove('speaking-word'), 650);
-      speakText(word, null, 0.76);
+      const gloss = getWordGlossVi(word);
+      if (state.teacherMode && gloss) {
+        speakBilingual(word, gloss, null, 0.76);
+      } else {
+        speakText(word, null, 0.76);
+      }
     });
 
     // Unlock audio/TTS on first tap (important for iOS Safari)
@@ -3103,7 +3252,12 @@
 
     const state = {
       activeTab: 'starter',
-      starterSub: 'abc',
+      starterSub: 'teacher',
+      teacherLessonIdx: 0,
+      teacherChoices: {},
+      lastTeacherBlobUrl: null,
+      childAgeWord: localStorage.getItem('pika_child_age') || 'seven',
+      teacherMode: localStorage.getItem('pika_teacher_mode') !== '0',
       abcIdx: 0,
       abcRange: 'all',
       abcTraceOpen: false,
@@ -3117,6 +3271,7 @@
       clockLevel: 'oclock',
       clockQuizOpen: false,
       dailyGroupIdx: 0,
+      completedTeacher: loadJSON('pika_done_teacher', []),
       completedAbc: loadJSON('pika_done_abc', []),
       completedNum: loadJSON('pika_done_num', []),
       completedClock: loadJSON('pika_done_clock', []),
@@ -3161,6 +3316,7 @@
         localStorage.setItem('pika_mistakes', JSON.stringify(state.mistakes));
         localStorage.setItem('pika_done_speak', JSON.stringify(state.completedSpeak));
         localStorage.setItem('pika_done_dict', JSON.stringify(state.completedDict));
+        localStorage.setItem('pika_done_teacher', JSON.stringify(state.completedTeacher));
         localStorage.setItem('pika_done_abc', JSON.stringify(state.completedAbc));
         localStorage.setItem('pika_done_num', JSON.stringify(state.completedNum));
         localStorage.setItem('pika_done_clock', JSON.stringify(state.completedClock));
@@ -3180,6 +3336,8 @@
         localStorage.setItem('pika_viet_read', state.vietReadEnabled ? '1' : '0');
         localStorage.setItem('pika_ios_record', state.iosAllowRecord ? '1' : '0');
         localStorage.setItem('pika_child_name', state.childName);
+        localStorage.setItem('pika_child_age', state.childAgeWord);
+        localStorage.setItem('pika_teacher_mode', state.teacherMode ? '1' : '0');
         localStorage.setItem('pika_gemini_key', state.apiKey);
         localStorage.setItem('pika_gemini_model', state.aiModel);
       } catch (_) {}
@@ -3340,10 +3498,11 @@
     }
 
     // =========================================================
-    // 4. TEXT-TO-SPEECH (iOS Safari Safe + Watchdog)
+    // 4. BILINGUAL TEXT-TO-SPEECH ENGINE (iOS Safari Synchronous Queue: EN + VI)
     // =========================================================
     let ttsWatchdog = null;
     let cachedVoices = [];
+    let ttsRunId = 0;
 
     function refreshVoices() {
       if ('speechSynthesis' in window) {
@@ -3355,62 +3514,100 @@
       window.speechSynthesis.onvoiceschanged = refreshVoices;
     }
 
+    function pickVoiceForLang(lang) {
+      if (!cachedVoices.length) refreshVoices();
+      if (lang.startsWith('vi')) {
+        return cachedVoices.find(v => v.lang.toLowerCase().startsWith('vi') && /Linh|HoaiMy|Google|NamMinh|An/i.test(v.name))
+          || cachedVoices.find(v => v.lang.toLowerCase().startsWith('vi'));
+      }
+      return cachedVoices.find(v => v.lang === 'en-US' && /Samantha|Google US English|Aria|Jenny|Nicky|Ava/i.test(v.name))
+        || cachedVoices.find(v => v.lang.startsWith('en-US'))
+        || cachedVoices.find(v => v.lang.startsWith('en'));
+    }
+
     function stopSpeaking() {
+      ttsRunId++;
       clearTimeout(ttsWatchdog);
+      MusicEngine.setDucked(false);
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (_) {}
       }
     }
 
-    function speakText(text, onEnd, customRate) {
+    // Queue multiple English & Vietnamese utterances SYNCHRONOUSLY inside user tap (iOS Safari safe!)
+    function speakQueue(segments, onAllEnd) {
       stopSpeaking();
-      if (!('speechSynthesis' in window) || !text) {
-        if (onEnd) onEnd();
+      const list = (segments || []).filter(s => s && s.text && String(s.text).trim());
+      if (!('speechSynthesis' in window) || !list.length) {
+        if (onAllEnd) onAllEnd();
         return;
       }
 
+      const myRun = ttsRunId;
       let finished = false;
       MusicEngine.setDucked(true);
-      const finishOnce = () => {
-        if (finished) return;
+      const finishAll = () => {
+        if (finished || myRun !== ttsRunId) return;
         finished = true;
         clearTimeout(ttsWatchdog);
         MusicEngine.setDucked(false);
         setPikaState('idle', '⚡ Pika sẵn sàng rồi!');
-        if (onEnd) onEnd();
+        if (onAllEnd) onAllEnd();
       };
 
-      const startSpeak = () => {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.rate = customRate || state.rate;
-        utter.pitch = 1.06;
+      let totalEstMs = 2800;
+      if (window.speechSynthesis.paused) {
+        try { window.speechSynthesis.resume(); } catch (_) {}
+      }
 
-        if (!cachedVoices.length) refreshVoices();
-        const preferred =
-          cachedVoices.find(v => v.lang === 'en-US' && /Samantha|Google US English|Aria|Jenny|Nicky|Ava/i.test(v.name)) ||
-          cachedVoices.find(v => v.lang.startsWith('en-US')) ||
-          cachedVoices.find(v => v.lang.startsWith('en'));
-        if (preferred) utter.voice = preferred;
+      list.forEach((seg, idx) => {
+        const lang = seg.lang || 'en-US';
+        const rate = seg.rate || (lang.startsWith('vi') ? 0.96 : state.rate);
+        const utter = new SpeechSynthesisUtterance(String(seg.text).trim());
+        utter.lang = lang;
+        utter.rate = rate;
+        utter.pitch = lang.startsWith('vi') ? 1.04 : 1.06;
+        const v = pickVoiceForLang(lang);
+        if (v) utter.voice = v;
 
-        utter.onstart = () => setPikaState('speaking', '🔊 Pika đang đọc mẫu...');
-        utter.onend = finishOnce;
-        utter.onerror = finishOnce;
+        totalEstMs += Math.max(1200, Math.round((utter.text.length * 105) / rate));
 
-        // Watchdog in case iOS Safari fails to emit onend
-        const estMs = Math.max(3000, Math.round((text.length * 105) / (utter.rate || 0.8)) + 2600);
-        ttsWatchdog = setTimeout(finishOnce, estMs);
-
+        utter.onstart = () => {
+          if (myRun !== ttsRunId) return;
+          setPikaState('speaking', lang.startsWith('vi') ? '👩‍🏫 Cô giáo Pika đang giảng...' : '🔊 Pika đang đọc tiếng Anh...');
+          if (seg.onStart) seg.onStart();
+        };
+        if (idx === list.length - 1) {
+          utter.onend = finishAll;
+          utter.onerror = finishAll;
+        }
         try {
-          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
         } catch (_) {
-          finishOnce();
+          if (idx === list.length - 1) finishAll();
         }
-      };
+      });
 
-      // Synchronous call preserves user gesture on iOS Safari & Android Chrome
-      startSpeak();
+      ttsWatchdog = setTimeout(finishAll, Math.min(45000, totalEstMs + 2500));
+    }
+
+    function speakText(text, onEnd, customRate) {
+      speakQueue([{ text, lang: 'en-US', rate: customRate || state.rate }], onEnd);
+    }
+
+    function speakVi(viText, onEnd) {
+      speakQueue([{ text: viText, lang: 'vi-VN', rate: 0.96 }], onEnd);
+    }
+
+    function speakBilingual(enText, viText, onEnd, customEnRate) {
+      if (state.teacherMode && viText) {
+        speakQueue([
+          { text: enText, lang: 'en-US', rate: customEnRate || state.rate },
+          { text: viText, lang: 'vi-VN', rate: 0.96 }
+        ], onEnd);
+      } else {
+        speakText(enText, onEnd, customEnRate);
+      }
     }
 
     function speakSpelling(word) {
@@ -4658,7 +4855,18 @@
       $('btnSpeakPlayback').disabled = !state.lastSpeakBlobUrl;
     }
 
-    $('btnSpeakModel').onclick = () => speakText(currentSpeakItem().en);
+    $('btnSpeakModel').onclick = () => {
+      const item = currentSpeakItem();
+      if (state.teacherMode) {
+        speakQueue([
+          { text: item.en, lang: 'en-US' },
+          { text: `Nghĩa là: ${item.vi}. Nào, bé đọc chậm lại cùng Pika nhé!`, lang: 'vi-VN' },
+          { text: item.en, lang: 'en-US', rate: 0.78 }
+        ]);
+      } else {
+        speakText(item.en);
+      }
+    };
     $('btnSpeakPrev').onclick = () => {
       const len = getFilteredSpeakItems().length;
       state.speakIdx = (state.speakIdx - 1 + len) % len;
@@ -4821,9 +5029,23 @@
         : t.openerVi;
       const suggs = (t.suggestions || []).map(formatChildPlaceholder);
       appendBotMessage(opener, openerVi, '', suggs);
-      speakText(opener, () => {
-        if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
-      });
+      if (state.teacherMode) {
+        const firstSug = suggs[0] || '';
+        speakQueue([
+          { text: opener, lang: 'en-US' },
+          { text: openerVi, lang: 'vi-VN' },
+          ...(firstSug ? [
+            { text: 'Bé có thể trả lời là:', lang: 'vi-VN' },
+            { text: firstSug, lang: 'en-US', rate: 0.8 }
+          ] : [])
+        ], () => {
+          if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
+        });
+      } else {
+        speakText(opener, () => {
+          if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
+        });
+      }
     }
 
     function appendBotMessage(en, vi, tip, suggestions) {
@@ -4896,13 +5118,26 @@
 
       const reply = await getPikaReply(clean);
       appendBotMessage(reply.reply, reply.vi, reply.tip, reply.suggestions);
-      speakText(reply.reply, () => {
+      const afterSpeak = () => {
         if (state.handsFree && state.activeTab === 'chat') {
           setTimeout(() => {
             if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
           }, 450);
         }
-      });
+      };
+      if (state.teacherMode && reply.vi) {
+        const firstSug = reply.suggestions && reply.suggestions[0] ? formatChildPlaceholder(reply.suggestions[0]) : '';
+        speakQueue([
+          { text: reply.reply, lang: 'en-US' },
+          { text: reply.vi, lang: 'vi-VN' },
+          ...(firstSug ? [
+            { text: 'Gợi ý bé trả lời:', lang: 'vi-VN' },
+            { text: firstSug, lang: 'en-US', rate: 0.8 }
+          ] : [])
+        ], afterSpeak);
+      } else {
+        speakText(reply.reply, afterSpeak);
+      }
     }
 
     async function getPikaReply(userText) {
@@ -5319,7 +5554,7 @@ Return JSON:
       $('revAvg').textContent = state.scores.length
         ? `${Math.round(state.scores.reduce((a, b) => a + b, 0) / state.scores.length)}/100`
         : '--/100';
-      const totalDone = state.completedSpeak.length + state.completedDict.length + state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
+      const totalDone = state.completedSpeak.length + state.completedDict.length + state.completedTeacher.length + state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
       $('revDone').textContent = String(totalDone);
 
       // 7-day chart
@@ -5463,9 +5698,362 @@ Return JSON:
     }
 
     function updateStarterBadge() {
-      const cnt = state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
+      const cnt = state.completedTeacher.length + state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
       $('starterProgressBadge').textContent = `⭐ Cơ bản: ${cnt} bài đã luyện`;
     }
+
+    // =========================================================
+    // SUB 0: BILINGUAL TEACHER 1-ON-1 (12 GUIDED Q&A LESSONS)
+    // =========================================================
+    const TEACHER_LESSONS = [
+      {
+        id: 't1', emoji: '👋', title: 'Chào hỏi & Nói tên',
+        qEn: 'Hello! I am Pika. What is your name?',
+        qVi: 'Xin chào! Mình là Pika. Bạn tên là gì?',
+        explain: 'Khi có người hỏi tên, bé chào lại rồi nói "My name is" cộng với tên của mình nhé!',
+        aEn: 'Hello Pika! My name is {name}.',
+        aVi: 'Xin chào Pika! Tên của mình là {name}.',
+        chunks: ['Hello Pika!', 'My name is {name}.']
+      },
+      {
+        id: 't2', emoji: '😊', title: 'Hỏi thăm sức khỏe',
+        qEn: 'Hi {name}! How are you today?',
+        qVi: 'Chào {name}! Hôm nay bạn có khỏe không?',
+        explain: 'Khi được hỏi có khỏe không, bé trả lời "I am fine, thank you" (Mình khỏe, cảm ơn) rồi hỏi lại "And you?" nhé!',
+        aEn: 'I am fine, thank you! And you?',
+        aVi: 'Mình khỏe, cảm ơn bạn! Còn bạn thì sao?',
+        chunks: ['I am fine,', 'thank you!', 'And you?']
+      },
+      {
+        id: 't3', emoji: '🎂', title: 'Hỏi & Nói tuổi',
+        qEn: 'How old are you, {name}?',
+        qVi: '{name} mấy tuổi rồi?',
+        explain: 'Để nói tuổi, bé nói "I am" + số tuổi + "years old" nhé!',
+        aEn: 'I am {age} years old.',
+        aVi: 'Mình {ageVi} tuổi rồi.',
+        chunks: ['I am {age}', 'years old.']
+      },
+      {
+        id: 't4', emoji: '🎨', title: 'Hỏi màu yêu thích',
+        qEn: 'What color do you like?',
+        qVi: 'Bạn thích màu gì?',
+        explain: 'Bé chọn màu mình thích bên dưới rồi trả lời "I like ..." nhé!',
+        aEn: 'I like {pick}.',
+        aVi: 'Mình thích {pickVi}.',
+        chunks: ['I like', '{pick}.'],
+        choices: [
+          { en: 'blue', vi: 'màu xanh dương', label: '🔵 Blue' },
+          { en: 'red', vi: 'màu đỏ', label: '🔴 Red' },
+          { en: 'yellow', vi: 'màu vàng', label: '💛 Yellow' },
+          { en: 'pink', vi: 'màu hồng', label: '🌸 Pink' },
+          { en: 'green', vi: 'màu xanh lá', label: '💚 Green' }
+        ]
+      },
+      {
+        id: 't5', emoji: '🐶', title: 'Hỏi con vật yêu thích',
+        qEn: 'What animal do you like?',
+        qVi: 'Bạn thích con vật nào?',
+        explain: 'Bé chọn con vật yêu thích rồi đọc câu "I like cute ..." nhé!',
+        aEn: 'I like cute {pick}.',
+        aVi: 'Mình thích những chú {pickVi} dễ thương.',
+        chunks: ['I like', 'cute {pick}.'],
+        choices: [
+          { en: 'dogs', vi: 'chó', label: '🐶 Dogs' },
+          { en: 'cats', vi: 'mèo', label: '🐱 Cats' },
+          { en: 'rabbits', vi: 'thỏ', label: '🐰 Rabbits' },
+          { en: 'birds', vi: 'chim', label: '🐦 Birds' },
+          { en: 'fish', vi: 'cá', label: '🐟 Fish' }
+        ]
+      },
+      {
+        id: 't6', emoji: '🍎', title: 'Hỏi món ăn yêu thích',
+        qEn: 'What food do you like to eat?',
+        qVi: 'Bạn thích ăn món gì?',
+        explain: 'Bé chọn món bé thích ăn rồi trả lời "I like ... and milk." nhé!',
+        aEn: 'I like {pick} and milk.',
+        aVi: 'Mình thích {pickVi} và sữa.',
+        chunks: ['I like {pick}', 'and milk.'],
+        choices: [
+          { en: 'apples', vi: 'táo', label: '🍎 Apples' },
+          { en: 'pizza', vi: 'bánh pizza', label: '🍕 Pizza' },
+          { en: 'bananas', vi: 'chuối', label: '🍌 Bananas' },
+          { en: 'cake', vi: 'bánh kem', label: '🍰 Cake' }
+        ]
+      },
+      {
+        id: 't7', emoji: '🕒', title: 'Hỏi & Trả lời giờ',
+        qEn: 'Excuse me, what time is it?',
+        qVi: 'Xin lỗi, cho hỏi mấy giờ rồi ạ?',
+        explain: 'Khi ai hỏi mấy giờ, bé nói "It is ..." cộng với số giờ nhé!',
+        aEn: 'It is {pick}.',
+        aVi: 'Bây giờ là {pickVi}.',
+        chunks: ['It is', '{pick}.'],
+        choices: [
+          { en: "seven o'clock", vi: '7 giờ đúng', label: '🕖 7:00' },
+          { en: 'eight thirty', vi: '8 giờ rưỡi', label: '🕣 8:30' },
+          { en: "twelve o'clock", vi: '12 giờ đúng', label: '🕛 12:00' },
+          { en: 'four fifteen', vi: '4 giờ 15', label: '🕓 4:15' }
+        ]
+      },
+      {
+        id: 't8', emoji: '🎒', title: 'Kể đồ trong cặp sách',
+        qEn: 'What is in your school bag?',
+        qVi: 'Trong cặp đi học của bạn có gì thế?',
+        explain: 'Bé nói "I have a ..." để kể món đồ bé có trong cặp nhé!',
+        aEn: 'I have a {pick} and a pencil.',
+        aVi: 'Mình có một {pickVi} và một chiếc bút chì.',
+        chunks: ['I have a {pick}', 'and a pencil.'],
+        choices: [
+          { en: 'blue book', vi: 'quyển sách xanh', label: '📘 Blue book' },
+          { en: 'red pen', vi: 'cây bút đỏ', label: '🖊️ Red pen' },
+          { en: 'long ruler', vi: 'thước kẻ dài', label: '📏 Long ruler' }
+        ]
+      },
+      {
+        id: 't9', emoji: '🏡', title: 'Giới thiệu gia đình',
+        qEn: 'Tell me about your family!',
+        qVi: 'Kể cho mình nghe về gia đình bạn đi!',
+        explain: 'Bé nói "I live with my mom and dad" (Mình sống cùng bố mẹ) và "I love my family" nhé!',
+        aEn: 'I live with my mom and dad. I love my family.',
+        aVi: 'Mình sống cùng bố và mẹ. Mình yêu gia đình mình.',
+        chunks: ['I live with my mom and dad.', 'I love my family.']
+      },
+      {
+        id: 't10', emoji: '💧', title: 'Xin nước & Cảm ơn lịch sự',
+        qEn: 'Are you thirsty? Can I help you?',
+        qVi: 'Bạn có khát không? Mình giúp gì được bạn nào?',
+        explain: 'Khi muốn xin nước hay sữa lịch sự, bé nhớ thêm chữ "please" (làm ơn) và "thank you" (cảm ơn) nhé!',
+        aEn: '{pick}, please! Thank you!',
+        aVi: 'Cho mình xin {pickVi} nhé! Cảm ơn bạn!',
+        chunks: ['{pick}, please!', 'Thank you!'],
+        choices: [
+          { en: 'Water', vi: 'nước lọc', label: '💧 Water' },
+          { en: 'Milk', vi: 'sữa', label: '🥛 Milk' },
+          { en: 'Orange juice', vi: 'nước cam', label: '🧃 Orange juice' }
+        ]
+      },
+      {
+        id: 't11', emoji: '🌈', title: 'Nói về thời tiết hôm nay',
+        qEn: 'Look outside! How is the weather today?',
+        qVi: 'Nhìn ra ngoài xem! Thời tiết hôm nay thế nào?',
+        explain: 'Bé chọn thời tiết hôm nay rồi nói "It is ... today." nhé!',
+        aEn: 'It is {pick} today.',
+        aVi: 'Hôm nay trời {pickVi}.',
+        chunks: ['It is {pick}', 'today.'],
+        choices: [
+          { en: 'sunny', vi: 'có nắng', label: '☀️ Sunny' },
+          { en: 'rainy', vi: 'có mưa', label: '🌧️ Rainy' },
+          { en: 'cool and windy', vi: 'mát và có gió', label: '💨 Cool & windy' }
+        ]
+      },
+      {
+        id: 't12', emoji: '🌙', title: 'Tạm biệt & Chúc ngủ ngon',
+        qEn: 'Goodbye {name}! See you tomorrow!',
+        qVi: 'Tạm biệt {name}! Hẹn gặp lại ngày mai nhé!',
+        explain: 'Cuối ngày bé chào tạm biệt Pika bằng "Goodbye Pika! Good night!" nhé!',
+        aEn: 'Goodbye Pika! Good night!',
+        aVi: 'Tạm biệt Pika! Chúc ngủ ngon!',
+        chunks: ['Goodbye Pika!', 'Good night!']
+      }
+    ];
+
+    const AGE_VI_MAP = { six: 'sáu', seven: 'bảy', eight: 'tám', nine: 'chín', ten: 'mười' };
+
+    function resolveTeacherLesson(idx) {
+      const raw = TEACHER_LESSONS[idx % TEACHER_LESSONS.length];
+      const name = (state.childName || '').trim() || 'Minh';
+      const age = state.childAgeWord || 'seven';
+      const ageVi = AGE_VI_MAP[age] || 'bảy';
+      const choiceIdx = state.teacherChoices[raw.id] || 0;
+      const choice = raw.choices ? raw.choices[choiceIdx % raw.choices.length] : { en: '', vi: '' };
+
+      const fill = (s) => String(s || '')
+        .replace(/\{name\}/g, name)
+        .replace(/\{age\}/g, age)
+        .replace(/\{ageVi\}/g, ageVi)
+        .replace(/\{pick\}/g, choice.en)
+        .replace(/\{pickVi\}/g, choice.vi);
+
+      return {
+        raw,
+        name,
+        qEn: fill(raw.qEn),
+        qVi: fill(raw.qVi),
+        explain: fill(raw.explain),
+        aEn: fill(raw.aEn),
+        aVi: fill(raw.aVi),
+        chunks: (raw.chunks || []).map(fill),
+        choiceIdx
+      };
+    }
+
+    function setTeacherActiveStep(stepNum) {
+      [1, 2, 3].forEach(n => {
+        const el = $('tStep' + n);
+        if (el) el.classList.toggle('active-step', n === stepNum);
+      });
+    }
+
+    function renderTeacherLessonStrip() {
+      const doneSet = new Set(state.completedTeacher);
+      $('teacherLessonStrip').innerHTML = TEACHER_LESSONS.map((l, i) => `
+        <button class="unit-chip ${i === state.teacherLessonIdx ? 'active' : ''}" data-idx="${i}" type="button">
+          ${l.emoji} Bài ${i + 1}: ${l.title}${doneSet.has(l.id) ? ' ✅' : ''}
+        </button>
+      `).join('');
+      $('teacherLessonStrip').querySelectorAll('.unit-chip').forEach(btn => {
+        btn.onclick = () => {
+          stopSpeaking();
+          state.teacherLessonIdx = Number(btn.dataset.idx);
+          renderTeacherLessonStrip();
+          renderTeacherLesson();
+        };
+      });
+    }
+
+    function renderTeacherLesson() {
+      const L = resolveTeacherLesson(state.teacherLessonIdx);
+      const isDone = state.completedTeacher.includes(L.raw.id);
+      $('teacherLessonBadge').textContent = `${L.raw.emoji} Bài ${state.teacherLessonIdx + 1} / ${TEACHER_LESSONS.length} • ${L.raw.title}${isDone ? ' ✅' : ''}`;
+      $('tQuestionEn').innerHTML = renderGlossHtml(L.qEn, false);
+      $('tQuestionVi').textContent = '🇻🇳 ' + L.qVi;
+      $('tCoachExplain').textContent = '👩‍🏫 ' + L.explain;
+      $('tAnswerEn').innerHTML = renderGlossHtml(L.aEn, false);
+      $('tAnswerVi').textContent = '🇻🇳 ' + L.aVi;
+      $('teacherScoreBox').classList.remove('show');
+      $('btnTeacherPlayback').disabled = !state.lastTeacherBlobUrl;
+      setTeacherActiveStep(0);
+
+      if (L.raw.choices) {
+        $('tAnswerChoices').innerHTML = '<span style="font-size:12px;font-weight:800;color:var(--muted);align-self:center;">Đổi ý trả lời của bé:</span>' +
+          L.raw.choices.map((c, idx) =>
+            `<button class="pill-btn btn-sm ${idx === L.choiceIdx ? 'active' : ''}" data-cidx="${idx}" type="button">${c.label}</button>`
+          ).join('');
+        $('tAnswerChoices').querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            state.teacherChoices[L.raw.id] = Number(btn.dataset.cidx);
+            renderTeacherLesson();
+            const updated = resolveTeacherLesson(state.teacherLessonIdx);
+            speakBilingual(updated.aEn, updated.aVi);
+          };
+        });
+      } else {
+        $('tAnswerChoices').innerHTML = '';
+      }
+    }
+
+    $('teacherNameQuick').oninput = () => {
+      state.childName = $('teacherNameQuick').value.trim();
+      savePrefs();
+      renderStats();
+      renderTeacherLesson();
+    };
+    $('teacherAgeQuick').onchange = () => {
+      state.childAgeWord = $('teacherAgeQuick').value;
+      savePrefs();
+      renderTeacherLesson();
+    };
+
+    $('btnTeacherPrev').onclick = () => {
+      stopSpeaking();
+      state.teacherLessonIdx = (state.teacherLessonIdx - 1 + TEACHER_LESSONS.length) % TEACHER_LESSONS.length;
+      renderTeacherLessonStrip();
+      renderTeacherLesson();
+    };
+    $('btnTeacherNext').onclick = () => {
+      stopSpeaking();
+      state.teacherLessonIdx = (state.teacherLessonIdx + 1) % TEACHER_LESSONS.length;
+      renderTeacherLessonStrip();
+      renderTeacherLesson();
+    };
+    $('btnTeacherStop').onclick = () => { stopSpeaking(); setTeacherActiveStep(0); };
+
+    $('btnTeacherHearQ').onclick = () => {
+      const L = resolveTeacherLesson(state.teacherLessonIdx);
+      setTeacherActiveStep(1);
+      speakBilingual(L.qEn, L.qVi, () => setTeacherActiveStep(0));
+    };
+    $('btnTeacherHearA').onclick = () => {
+      const L = resolveTeacherLesson(state.teacherLessonIdx);
+      setTeacherActiveStep(2);
+      speakBilingual(L.aEn, L.aVi, () => setTeacherActiveStep(0));
+    };
+
+    // Full 1-on-1 Teacher Guided Walkthrough (Step 1 -> Step 2 -> Slow Chunks -> Invite Child to Speak)
+    $('btnTeacherStart').onclick = () => {
+      const L = resolveTeacherLesson(state.teacherLessonIdx);
+      const segments = [
+        { text: L.qEn, lang: 'en-US', rate: state.rate, onStart: () => setTeacherActiveStep(1) },
+        { text: `Câu hỏi nghĩa là: ${L.qVi}`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(1) },
+        { text: `${L.explain} Tiếng Anh nói là:`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
+        { text: L.aEn, lang: 'en-US', rate: 0.78, onStart: () => setTeacherActiveStep(2) },
+        { text: 'Bé nhẩm chậm từng cụm theo Pika nhé!', lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
+        ...L.chunks.map(ch => ({ text: ch, lang: 'en-US', rate: 0.72, onStart: () => setTeacherActiveStep(2) })),
+        { text: `Bây giờ đến lượt ${L.name} nhé! Bé bấm nút Micro màu đỏ bên dưới và trả lời Pika nào!`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(3) }
+      ];
+      speakQueue(segments, () => setTeacherActiveStep(3));
+    };
+
+    $('btnTeacherPlayback').onclick = () => {
+      if (state.lastTeacherBlobUrl) new Audio(state.lastTeacherBlobUrl).play().catch(() => {});
+    };
+
+    $('btnTeacherSpeak').onclick = () => {
+      stopSpeaking();
+      setTeacherActiveStep(3);
+      const L = resolveTeacherLesson(state.teacherLessonIdx);
+      VoiceEngine.start((transcript, audioUrl) => {
+        if (audioUrl) {
+          if (state.lastTeacherBlobUrl) { try { URL.revokeObjectURL(state.lastTeacherBlobUrl); } catch (_) {} }
+          state.lastTeacherBlobUrl = audioUrl;
+          $('btnTeacherPlayback').disabled = false;
+        }
+        const res = scoreSentence(L.aEn, transcript);
+        $('teacherScoreNum').textContent = `${res.score}/100`;
+        $('teacherStars').textContent = res.stars ? '⭐'.repeat(res.stars) : '💪';
+        $('teacherHeard').textContent = transcript || '(Chưa nghe rõ, bé nói to hơn chút nhé!)';
+        $('teacherWordChips').innerHTML = res.words
+          .map(w => `<span class="word-chip ${w.status} tap-word" data-word="${escapeHtml(w.word)}">🔊 ${escapeHtml(w.word)}</span>`)
+          .join('');
+
+        const missed = res.words.filter(w => w.status === 'miss').map(w => w.word);
+        if (res.score >= 75) {
+          const msg = `🎉 Tuyệt vời ${L.name} ơi! Bé trả lời "${L.aEn}" siêu chuẩn (${res.score}/100)! Pika tặng 3 sao ⭐`;
+          $('teacherFeedback').textContent = msg;
+          setPikaState('celebrating', '🎉 Giỏi quá!', msg);
+          if (!state.completedTeacher.includes(L.raw.id)) {
+            state.completedTeacher.push(L.raw.id);
+            renderTeacherLessonStrip();
+          }
+          addStars(3, true);
+          recordScore(res.score);
+          updateStarterBadge();
+          speakQueue([
+            { text: `Giỏi quá ${L.name} ơi! Bé trả lời rất chuẩn! Pika tặng bé 3 ngôi sao nhé!`, lang: 'vi-VN' },
+            { text: 'Great job!', lang: 'en-US' }
+          ]);
+        } else {
+          const fixWord = missed[0] || '';
+          const msg = fixWord
+            ? `💛 Gần đúng rồi ${L.name} cố lên! Bé nghe lại từ "${fixWord}" rồi nói lại câu "${L.aEn}" nhé!`
+            : `💛 Không sao đâu ${L.name}! Bé bấm "👩‍🏫 Cô giáo dạy bài này" nghe lại rồi thử nói nhé!`;
+          $('teacherFeedback').textContent = msg;
+          setPikaState('idle', '👩‍🏫 Cô giáo nhắc nhẹ', msg);
+          SFX.play('tryagain');
+          if (fixWord) {
+            speakQueue([
+              { text: `Gần đúng rồi ${L.name} ơi! Bé chú ý đọc lại từ này nhé:`, lang: 'vi-VN' },
+              { text: fixWord, lang: 'en-US', rate: 0.72 },
+              { text: 'Cả câu là:', lang: 'vi-VN' },
+              { text: L.aEn, lang: 'en-US', rate: 0.75 }
+            ]);
+          } else {
+            speakVi(`Không sao đâu ${L.name} ơi! Bé nghe lại rồi nói chậm từng từ cùng Pika nhé!`);
+          }
+        }
+        $('teacherScoreBox').classList.add('show');
+      });
+    };
 
     const LETTER_ALIASES = {
       A: ['a','ay','hey','eh'], B: ['b','be','bee'], C: ['c','see','sea'], D: ['d','dee'],
@@ -5563,7 +6151,8 @@ Return JSON:
       if (state.abcTraceOpen) drawTraceGuide();
       if (autoSpeak) {
         SFX.playNote(ABC_SONG_FREQ[state.abcIdx] || 523.25, 0.18, 0.11);
-        speakText(`${item.letter}. ${item.letter} is for ${item.word}.`);
+        const vi1Only = (vi1 || getWordGlossVi(item.word) || '').trim();
+        speakBilingual(`${item.letter}. ${item.letter} is for ${item.word}.`, `Chữ ${item.letter}, đọc là ${ABC_VIET_READ[item.letter] || item.letter}. ${item.word} nghĩa là ${vi1Only}.`);
       }
     }
 
@@ -5681,7 +6270,11 @@ Return JSON:
     $('btnAbcHear').onclick = () => {
       stopStarterAuto();
       const item = STARTER_DATA.alphabet[state.abcIdx];
-      speakText(`${item.letter}. ${item.letter} is for ${item.word}, and ${item.word2}.`);
+      const [v1, v2] = String(item.vi || '').split('•').map(s => s.trim());
+      speakBilingual(
+        `${item.letter}. ${item.letter} is for ${item.word}, and ${item.word2}.`,
+        `Chữ ${item.letter}, đọc là ${ABC_VIET_READ[item.letter] || item.letter}. ${v1 || ''}, và ${v2 || ''}.`
+      );
     };
 
     $('btnAbcSpeak').onclick = () => {
@@ -5859,7 +6452,7 @@ Return JSON:
 
       if (autoSpeak) {
         SFX.play('pop');
-        speakText(en);
+        speakBilingual(en, `Số ${vi}.`);
       }
     }
 
@@ -5894,7 +6487,8 @@ Return JSON:
     };
     $('btnNumHear').onclick = () => {
       stopStarterAuto();
-      speakText(numberToEnglish(state.numCurrent));
+      const n = state.numCurrent;
+      speakBilingual(numberToEnglish(n), `Số ${numberToVietnamese(n)}.`);
     };
 
     $('btnNumSpeak').onclick = () => {
@@ -6176,7 +6770,7 @@ Return JSON:
 
       if (autoSpeak && !state.clockQuizOpen) {
         SFX.play(m === 0 ? 'chime' : 'tick');
-        speakText(info.main);
+        speakBilingual(info.main, info.vi);
       }
     }
 
@@ -6233,7 +6827,7 @@ Return JSON:
     };
     $('btnClockHear').onclick = () => {
       const info = formatClockEnglish(state.clockHour, state.clockMin);
-      speakText(`What time is it? ${info.main}`);
+      speakBilingual(`What time is it? ${info.main}`, `Mấy giờ rồi? ${info.vi}.`);
     };
     $('btnClockSpeak').onclick = () => {
       const h = state.clockHour, m = state.clockMin;
@@ -6373,10 +6967,20 @@ Return JSON:
 
       $('dailyPhraseList').querySelectorAll('.daily-card').forEach((card, i) => {
         const item = group.items[i];
-        card.querySelector('.js-d-hear').onclick = () => speakText(item.en);
+        card.querySelector('.js-d-hear').onclick = () => speakBilingual(item.en, item.vi);
         const dlgBtn = card.querySelector('.js-d-dialog');
         if (dlgBtn && item.reply) {
-          dlgBtn.onclick = () => speakText(item.en, () => setTimeout(() => speakText(item.reply), 380));
+          dlgBtn.onclick = () => {
+            if (state.teacherMode) {
+              speakQueue([
+                { text: item.en, lang: 'en-US' },
+                { text: `Nghĩa là: ${item.vi}. Và Pika đáp lại là:`, lang: 'vi-VN' },
+                { text: item.reply, lang: 'en-US' }
+              ]);
+            } else {
+              speakQueue([{ text: item.en, lang: 'en-US' }, { text: item.reply, lang: 'en-US' }]);
+            }
+          };
         }
         card.querySelector('.js-d-speak').onclick = () => {
           VoiceEngine.start((transcript) => {
@@ -6757,11 +7361,13 @@ Return JSON:
         $('starterSubTabs').querySelectorAll('button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.starterSub = btn.dataset.sub;
+        $('starter-teacher').style.display = state.starterSub === 'teacher' ? 'block' : 'none';
         $('starter-abc').style.display = state.starterSub === 'abc' ? 'block' : 'none';
         $('starter-numbers').style.display = state.starterSub === 'numbers' ? 'block' : 'none';
         $('starter-clock').style.display = state.starterSub === 'clock' ? 'block' : 'none';
         $('starter-daily').style.display = state.starterSub === 'daily' ? 'block' : 'none';
         $('starter-games').style.display = state.starterSub === 'games' ? 'block' : 'none';
+        if (state.starterSub === 'teacher') { renderTeacherLessonStrip(); renderTeacherLesson(); }
         if (state.starterSub === 'numbers') { renderNumFocus(false); renderNumGrid(); }
         if (state.starterSub === 'clock') { renderClock(false); }
         if (state.starterSub === 'daily') { renderDailyGroups(); renderDailyPhrases(); }
@@ -6792,10 +7398,22 @@ Return JSON:
     });
 
     function renderHeaderControls() {
+      $('btnTeacherMode').textContent = state.teacherMode ? '👩‍🏫 Cô giáo: BẬT' : '👩‍🏫 Cô giáo: TẮT';
+      $('btnTeacherMode').classList.toggle('active', state.teacherMode);
       $('btnSpeed').textContent = state.rate === 0.8 ? '🐢 0.8x' : '🐇 1.0x';
       $('btnMicMode').textContent = state.micMode === 'auto4s' ? '🐢 Chờ 4s' : '✋ Tự bấm dừng';
       $('btnMicMode').classList.toggle('active', state.micMode === 'auto4s');
     }
+
+    $('btnTeacherMode').onclick = () => {
+      state.teacherMode = !state.teacherMode;
+      savePrefs();
+      renderHeaderControls();
+      setPikaState('idle', state.teacherMode ? '👩‍🏫 Cô giáo Pika BẬT' : '🔊 Chỉ đọc Tiếng Anh',
+        state.teacherMode
+          ? 'Pika sẽ đọc Tiếng Anh kèm giải thích Tiếng Việt và hướng dẫn bé trả lời từng bước nhé!'
+          : 'Đã tắt đọc giải thích Tiếng Việt (chỉ đọc Tiếng Anh).');
+    };
 
     $('btnBgm').onclick = () => MusicEngine.toggle();
 
@@ -7006,6 +7624,8 @@ Return JSON:
       state.iosAllowRecord = $('chkIosRecord').checked;
       savePrefs();
       renderStats();
+      $('teacherNameQuick').value = state.childName;
+      renderTeacherLesson();
       renderAbcFocus(false);
       renderNumFocus(false);
       renderClock(false);
@@ -7033,6 +7653,7 @@ Return JSON:
         mistakes: state.mistakes,
         completedSpeak: state.completedSpeak,
         completedDict: state.completedDict,
+        completedTeacher: state.completedTeacher,
         completedAbc: state.completedAbc,
         completedNum: state.completedNum,
         completedClock: state.completedClock,
@@ -7062,6 +7683,7 @@ Return JSON:
         state.mistakes = Array.isArray(data.mistakes) ? data.mistakes : [];
         state.completedSpeak = Array.isArray(data.completedSpeak) ? data.completedSpeak : [];
         state.completedDict = Array.isArray(data.completedDict) ? data.completedDict : [];
+        state.completedTeacher = Array.isArray(data.completedTeacher) ? data.completedTeacher : [];
         state.completedAbc = Array.isArray(data.completedAbc) ? data.completedAbc : [];
         state.completedNum = Array.isArray(data.completedNum) ? data.completedNum : [];
         state.completedClock = Array.isArray(data.completedClock) ? data.completedClock : [];
@@ -7093,6 +7715,7 @@ Return JSON:
       state.mistakes = [];
       state.completedSpeak = [];
       state.completedDict = [];
+      state.completedTeacher = [];
       state.completedAbc = [];
       state.completedNum = [];
       state.completedClock = [];
@@ -7185,6 +7808,10 @@ Return JSON:
       renderHeaderControls();
       renderStats();
       updateStarterBadge();
+      $('teacherNameQuick').value = state.childName;
+      $('teacherAgeQuick').value = state.childAgeWord;
+      renderTeacherLessonStrip();
+      renderTeacherLesson();
       renderAbcFocus(false);
       renderAbcGrid();
       renderNumFocus(false);
