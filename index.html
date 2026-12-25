@@ -2994,7 +2994,7 @@
           <button class="btn btn-blue btn-sm" id="btnTestWordThirteen" type="button">🔊 thirteen (thớt tin)</button>
         </div>
         <p style="margin:8px 0 0;font-size:12px;line-height:1.5;">
-          💡 <strong>Gợi ý đọc tiếng Việt dễ hiểu cho bé:</strong> vd <em>this = thít s</em>, <em>is = i s</em>, <em>your = do</em>, <em>which = wích</em>, <em>yesterday = diết s tơ đây</em>, <em>best = bét</em>, <em>I'm = ai am</em>, <em>what's = goát s</em>, <em>ball = bô ồ</em>, <em>bear = be ơ</em>, <em>sixteen = sích tin</em>. Chữ <code>s</code> = xì gió nhẹ!
+          💡 <strong>Gợi ý đọc tiếng Việt dễ hiểu cho bé:</strong> vd <em>this = thít s</em>, <em>is = i s</em>, <em>your = gio</em>, <em>which = wích</em>, <em>yesterday = diết s tơ đây</em>, <em>best = bét</em>, <em>I'm = ai am</em>, <em>what's = goát s</em>, <em>ball = bô ồ</em>, <em>bear = be ơ</em>, <em>sixteen = sích tin</em>. Chữ <code>s</code> = xì gió nhẹ!
         </p>
       </div>
 
@@ -3504,8 +3504,8 @@
 
     // 100% pure Vietnamese syllables (Grade 1-2 spellable — ZERO z/f/j/w, ZERO unspellable clusters like io/yo/guo, ONLY trailing "s" for light sibilant)
     const WORD_VIET_READ = {
-      i: 'ai', "i'm": 'ai am', you: 'diu', "you're": 'do ơ', he: 'hi', "he's": 'hi s', she: 'si', "she's": 'si s', we: 'wi', "we're": 'wi ơ', they: 'dây', it: 'ít', "it's": 'ít s',
-      me: 'mi', us: 'ơ s', my: 'mai', your: 'do', his: 'hít s', her: 'hơ',
+      i: 'ai', "i'm": 'ai am', you: 'diu', "you're": 'gio ơ', he: 'hi', "he's": 'hi s', she: 'si', "she's": 'si s', we: 'wi', "we're": 'wi ơ', they: 'dây', it: 'ít', "it's": 'ít s',
+      me: 'mi', us: 'ơ s', my: 'mai', your: 'gio', his: 'hít s', her: 'hơ',
       am: 'am', is: 'i s', are: 'a', do: 'đu', "don't": 'đôn', does: 'đơ s', can: 'ken', "can't": 'can', may: 'mây',
       a: 'ơ', an: 'en', the: 'dơ', this: 'thít s', that: 'thát', "that's": 'thát s', these: 'di s', here: 'hia', there: 'de ơ',
       some: 'săm', and: 'en', or: 'o', in: 'in', on: 'on', at: 'át', with: 'wít', to: 'tu',
@@ -3513,7 +3513,7 @@
       hello: 'hơ lâu', hi: 'hai', bye: 'bai', goodbye: 'gút bai', good: 'gút', morning: 'mo ning',
       night: 'nai tờ', afternoon: 'áp tơ nun', welcome: 'weo căm', thank: 'thanh cờ', thanks: 'thanh s',
       sorry: 'so ri', please: 'pờ li s', excuse: 'ích kiu s', yes: 'diết s', no: 'nâu', not: 'nót',
-      okay: 'âu kây', ok: 'âu kây', sure: 'sua', yay: 'dây', wow: 'wao', yum: 'dăm', yummy: 'dăm mi', yo: 'dâu', wheee: 'wi',
+      okay: 'âu kây', ok: 'âu kây', sure: 'sua', yay: 'giây', wow: 'wao', yum: 'giăm', yummy: 'giăm mi', yo: 'giâu', wheee: 'wi',
       what: 'goát', "what's": 'goát s', who: 'hu', where: 'we ơ', "where's": 'we ơ s', how: 'hao', many: 'me ni', else: 'eo s', which: 'wích',
       have: 'he vờ', has: 'he s', like: 'lai cờ', love: 'lơ vờ', loves: 'lơ vờ s', want: 'goăn', need: 'nít', see: 'si',
       look: 'lúc', play: 'pờ lây', playing: 'pờ lây ing', eat: 'ít', drink: 'đờ rinh cờ', drinking: 'đờ rinh king',
@@ -3530,12 +3530,12 @@
       new: 'niu', old: 'âu đờ', hot: 'hót', cold: 'câu đờ', cool: 'cu ồ', warm: 'wam', sunny: 'săn ni',
       rainy: 'rây ni', windy: 'win đi', cloudy: 'cờ lao đi', bright: 'bờ rai', fun: 'phăn', super: 'su pơ',
       favorite: 'phây vơ rít', active: 'ác típ', glad: 'gờ lát', ready: 're đi', full: 'phu ồ',
-      color: 'cơ lơ', red: 'rét', blue: 'bờ lu', green: 'gờ rin', yellow: 'de lâu', pink: 'pinh cờ',
-      orange: 'o rin chờ', white: 'goai', black: 'bờ lách', brown: 'bờ rao', purple: 'pơ pồ',
+      color: 'cơ lơ', red: 'rét', blue: 'bờ lu', green: 'gờ rin', yellow: 'gie lâu', pink: 'pinh cờ',
+      orange: 'o rin chờ', white: 'goai tờ', black: 'bờ lách', brown: 'bờ rao', purple: 'pơ pồ',
       star: 'sờ ta', stars: 'sờ ta s', circle: 'sơ cồ', square: 'sờ que ơ', cube: 'kiu bờ',
       time: 'tai mờ', "o'clock": 'ơ cờ lóc', oclock: 'ơ cờ lóc', half: 'háp phờ', past: 'pát s', quarter: 'quo tơ',
       oh: 'âu', today: 'tơ đây', tomorrow: 'tơ mo râu', day: 'đây', every: 'e vơ ri', now: 'nao',
-      after: 'áp tơ', summer: 'săm mơ', sunday: 'săn đây', years: 'dia s', grade: 'gờ rây đờ',
+      after: 'áp tơ', summer: 'săm mơ', sunday: 'săn đây', years: 'gia s', grade: 'gờ rây đờ',
       together: 'tơ ge dơ', breakfast: 'bờ réc phớt s', lunch: 'lăn chờ', dinner: 'đin nơ', bed: 'bét',
       dreams: 'đờ rim s', right: 'rai tờ', away: 'ơ wây', out: 'ao', outside: 'ao sai đờ', weather: 'we dơ',
       name: 'nêm', school: 'sờ cu ồ', classroom: 'cờ lát s rum', teacher: 'ti chơ', student: 'sờ tiu đừn',
@@ -3573,11 +3573,11 @@
       usually: 'diu giu ơ li', always: 'o wây s', astronaut: 'át s trơ nót', museum: 'miu di ằm', pilot: 'pai lợt', scientist: 'sai ờn tít s',
       eating: 'i ting', reading: 'ri đing', drawing: 'đờ ro ing', sleeping: 'sờ líp ping', running: 'răn ning', jumping: 'giăm ping',
       because: 'bi có s', been: 'bin', by: 'bai', class: 'cờ lát s', clouds: 'cờ lao s', cook: 'cúc',
-      did: 'đít', doing: 'đu ing', drives: 'đờ rai s', ever: 'e vơ', experiments: 'ích s pe ri mừn s',
+      did: 'đi đờ', doing: 'đu ing', drives: 'đờ rai vờ s', ever: 'e vơ', experiments: 'ích s pe ri mừn s',
       flies: 'phờ lai s', fruit: 'phờ rút', grow: 'gờ râu', healthy: 'heo thi', into: 'in tu', learning: 'lơ ning',
       meow: 'mi ao', necks: 'néc s', our: 'ao ơ', remember: 'ri mem bơ', road: 'râu đờ', science: 'sai ờn s',
       sky: 'sờ cai', so: 'sâu', soon: 'sun', space: 'sờ pây s', sport: 'sờ pót', such: 'sắt chờ',
-      take: 'tây cờ', talk: 'tóc', talking: 'tóc king', tall: 'to ồ', than: 'đen', them: 'đem',
+      take: 'tây cờ', talk: 'toóc', talking: 'toóc king', tall: 'to ồ', than: 'den', them: 'dem',
       things: 'thinh s', useful: 'diu s phồ', when: 'wen', why: 'goai', will: 'wiu ồ', wonderful: 'wăn đơ phồ', woof: 'wúp', would: 'wút'
     };
 
@@ -5974,8 +5974,8 @@
       const name = state.childName || 'Lita';
       const rules = [
         { re: /tên.*(là|của)|gọi.*là/, en: `Hello Pika! My name is ${name}.`, tip: `Nhớ đọc "name" là "nêm" và "is" là "i s" nhé!`, chunks: ['Hello Pika!', `My name is ${name}.`], followEn: 'Lovely name! How old are you?', followVi: 'Tên đẹp quá! Bạn mấy tuổi rồi?' },
-        { re: /(6|sáu)\s*tuổi/, en: 'I am six years old.', tip: 'Đọc "six" là "sích s" và "years" là "dia s" nhé!', chunks: ['I am six', 'years old.'], followEn: 'Great! What is your favourite colour?', followVi: 'Giỏi quá! Màu yêu thích của bạn là gì?' },
-        { re: /(7|bảy|bẩy)\s*tuổi/, en: 'I am seven years old.', tip: 'Đọc "seven" là "se vừn" và "years" là "dia s" nhé!', chunks: ['I am seven', 'years old.'], followEn: 'Wonderful! Have you got a pet?', followVi: 'Tuyệt vời! Bạn có nuôi thú cưng không?' },
+        { re: /(6|sáu)\s*tuổi/, en: 'I am six years old.', tip: 'Đọc "six" là "sích s" và "years" là "gia s" nhé!', chunks: ['I am six', 'years old.'], followEn: 'Great! What is your favourite colour?', followVi: 'Giỏi quá! Màu yêu thích của bạn là gì?' },
+        { re: /(7|bảy|bẩy)\s*tuổi/, en: 'I am seven years old.', tip: 'Đọc "seven" là "se vừn" và "years" là "gia s" nhé!', chunks: ['I am seven', 'years old.'], followEn: 'Wonderful! Have you got a pet?', followVi: 'Tuyệt vời! Bạn có nuôi thú cưng không?' },
         { re: /(8|tám)\s*tuổi/, en: 'I am eight years old.', tip: 'Đọc "eight" là "ây tờ", không đọc là "ết" nhé!', chunks: ['I am eight', 'years old.'], followEn: 'Awesome! What is your favourite animal?', followVi: 'Tuyệt vời! Con vật yêu thích của bạn là gì?' },
         { re: /chào buổi sáng/, en: 'Good morning, Pika!', tip: 'Đọc "morning" là "mo ning" rõ ràng nhé!', chunks: ['Good morning,', 'Pika!'], followEn: 'Good morning! How are you today?', followVi: 'Chào buổi sáng! Hôm nay bạn có khỏe không?' },
         { re: /chúc ngủ ngon|đi ngủ/, en: 'Good night, Pika!', tip: 'Đọc "night" là "nai tờ" bật nhẹ âm cuối nhé!', chunks: ['Good night,', 'Pika!'], followEn: 'Good night! Sweet dreams!', followVi: 'Chúc ngủ ngon! Mơ đẹp nhé!' },
@@ -5987,7 +5987,7 @@
         { re: /chó|cún/, en: 'I like cute dogs.', tip: 'Đọc "dogs" là "đóc s" có âm xì nhẹ cuối nhé!', chunks: ['I like', 'cute dogs.'], followEn: 'Woof! Have you got a dog at home?', followVi: 'Gâu gâu! Ở nhà bạn có nuôi chú chó nào không?' },
         { re: /gấu trúc/, en: 'I like pandas.', tip: 'Đọc "panda" là "pen đơ" nhé!', chunks: ['I like', 'pandas.'], followEn: 'Pandas are black and white! Do you like the zoo?', followVi: 'Gấu trúc màu đen và trắng! Bạn có thích đi sở thú không?' },
         { re: /gấu/, en: 'I like my teddy bear.', tip: 'Chú ý "bear" đọc là "be ơ", không đọc là "be" nhé!', chunks: ['I like', 'my teddy bear.'], followEn: 'So cute! What colour is your teddy bear?', followVi: 'Dễ thương quá! Gấu bông của bạn màu gì?' },
-        { re: /thỏ/, en: 'I like white rabbits.', tip: 'Đọc "white" là "goai" và "rabbits" là "re bít s" nhé!', chunks: ['I like', 'white rabbits.'], followEn: 'Rabbits can jump very fast! What else do you like?', followVi: 'Thỏ nhảy nhanh lắm! Bạn còn thích con gì nữa?' },
+        { re: /thỏ/, en: 'I like white rabbits.', tip: 'Đọc "white" là "goai tờ" và "rabbits" là "re bít s" nhé!', chunks: ['I like', 'white rabbits.'], followEn: 'Rabbits can jump very fast! What else do you like?', followVi: 'Thỏ nhảy nhanh lắm! Bạn còn thích con gì nữa?' },
         { re: /hươu cao cổ/, en: 'I can see a tall giraffe.', tip: 'Đọc "giraffe" là "giơ ráp phờ" nhé!', chunks: ['I can see', 'a tall giraffe.'], followEn: 'Giraffes have got very long necks!', followVi: 'Hươu cao cổ có chiếc cổ dài thật đấy!' },
         { re: /voi/, en: 'It is a big elephant.', tip: 'Đọc "elephant" là "e li phần" nhé!', chunks: ['It is', 'a big elephant.'], followEn: 'Elephants have got big ears! Do you like them?', followVi: 'Voi có đôi tai to lắm! Bạn có thích voi không?' },
         { re: /kem/, en: 'I like eating ice cream.', tip: 'Đọc "ice" là "ai s" và "cream" là "cờ rim" nhé!', chunks: ['I like eating', 'ice cream.'], followEn: 'Yummy! Do you like strawberry or mango ice cream?', followVi: 'Ngon quá! Bạn thích kem dâu hay kem xoài?' },
@@ -5997,7 +5997,7 @@
         { re: /đói|muốn ăn/, en: 'I am hungry. I want to eat food.', tip: 'Đọc "hungry" là "hăng gờ ri" nhé!', chunks: ['I am hungry.', 'I want to eat food.'], followEn: 'What would you like to eat today?', followVi: 'Hôm nay bạn muốn ăn món gì nào?' },
         { re: /màu hồng/, en: 'My favourite colour is pink.', tip: 'Đọc "favourite" là "phây vơ rít" và "pink" là "pinh cờ" nhé!', chunks: ['My favourite colour', 'is pink.'], followEn: 'Pink is such a pretty colour! What else do you like?', followVi: 'Màu hồng xinh lắm! Bạn còn thích màu nào nữa?' },
         { re: /màu xanh/, en: 'My favourite colour is blue.', tip: 'Đọc "blue" là "bờ lu" tròn môi nhé!', chunks: ['My favourite colour', 'is blue.'], followEn: 'Blue like the sky! What is in your school bag?', followVi: 'Xanh như bầu trời vậy! Trong cặp đi học của bạn có gì?' },
-        { re: /màu vàng/, en: 'My favourite colour is yellow.', tip: 'Đọc "yellow" là "de lâu" nhé!', chunks: ['My favourite colour', 'is yellow.'], followEn: 'Yellow is Pika\'s colour too! Yay!', followVi: 'Màu vàng cũng là màu của Pika đấy! Thích quá!' },
+        { re: /màu vàng/, en: 'My favourite colour is yellow.', tip: 'Đọc "yellow" là "gie lâu" nhé!', chunks: ['My favourite colour', 'is yellow.'], followEn: 'Yellow is Pika\'s colour too! Yay!', followVi: 'Màu vàng cũng là màu của Pika đấy! Thích quá!' },
         { re: /màu đỏ/, en: 'My favourite colour is red.', tip: 'Đọc "red" là "rét" rõ ràng nhé!', chunks: ['My favourite colour', 'is red.'], followEn: 'Red is super bright! Have you got a red pencil?', followVi: 'Màu đỏ rực rỡ lắm! Bạn có bút chì đỏ không?' },
         { re: /bóng đá|đá bóng/, en: 'I like playing football.', tip: 'Chú ý "football" đọc là "phút bô ồ" (uốn lưỡi cuối, không đọc là bon nhé)!', chunks: ['I like', 'playing football.'], followEn: 'Great sport! Can you swim too?', followVi: 'Môn thể thao tuyệt vời! Bạn có biết bơi không?' },
         { re: /quả bóng|chơi bóng/, en: 'Can I play with the ball?', tip: 'Chú ý "ball" đọc là "bô ồ" (uốn đầu lưỡi lên chân răng), không đọc là "bon" nhé!', chunks: ['Can I play', 'with the ball?'], followEn: 'Yes, let us play together!', followVi: 'Được chứ, chúng mình cùng chơi nào!' },
@@ -6031,7 +6031,7 @@ The child just spoke in Vietnamese: "${viText}"
 Task:
 1. Translate her Vietnamese sentence into natural, simple, kid-friendly Cambridge British English (${camLvl} level, using UK spelling like colour/favourite/mum/have got when natural).
 2. Break the English sentence into 2-3 short practice chunks.
-3. Give accurate British English IPA for the sentence and a natural easy-to-read Vietnamese pronunciation guide for a 7-year-old child (e.g. "this" -> "thít s", "is" -> "i s", "your" -> "do", "you" -> "diu", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). NEVER use z, f, j or unspellable clusters like io/yo/guo. Use trailing "s" for light sibilants. NEVER write "đít xờ" or "bon".
+3. Give accurate British English IPA for the sentence and a natural easy-to-read Vietnamese pronunciation guide for a 7-year-old child (e.g. "this" -> "thít s", "is" -> "i s", "your" -> "gio", "you" -> "diu", "yellow" -> "gie lâu", "years" -> "gia s", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). NEVER use z, f, j or unspellable clusters like io/yo/guo. Use trailing "s" for light sibilants. NEVER write "đít" or "bon".
 4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use nhé/đấy/nào, NEVER Southern nha/nè) pointing out 1-2 key sounds/ending sounds to watch.
 5. Also add a warm short Cambridge-style follow-up reply + question from Pika so the conversation continues naturally.
 Return ONLY valid JSON:
