@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google" content="notranslate" />
   <title>Pika - Học Tiếng Anh Lớp 2 Cùng Pika ⚡</title>
   <meta name="description" content="Ứng dụng học tiếng Anh phản xạ giao tiếp, Phonics và Nghe – Viết (Dictation) cho bé lớp 2 (7–8 tuổi)." />
   <meta name="theme-color" content="#FFD93D" />
@@ -352,10 +353,10 @@
       font-weight: 700;
     }
 
-    /* TABS (4 tabs) */
+    /* TABS (5 tabs) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin: 14px 0;
     }
@@ -1236,6 +1237,263 @@
       color: var(--brown);
     }
 
+    /* TAB 0: STARTER (VỠ LÒNG: ABC, SỐ, ĐỜI THƯỜNG) */
+    .starter-subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .starter-focus-card {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF8DC 100%);
+      border: 2px solid #FFE082;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .abc-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin: 6px 0 10px;
+    }
+
+    .abc-big-letter {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--orange-dark);
+      text-shadow: 0 4px 0 #FFE082;
+      min-width: 110px;
+    }
+
+    .abc-word-pair {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .abc-word-card {
+      background: #FFF;
+      border: 2px solid #FFE082;
+      border-radius: 16px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--brown);
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .abc-word-card:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .abc-word-card .w-ico { font-size: 30px; }
+
+    .abc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 8px;
+    }
+
+    .abc-tile {
+      position: relative;
+      border: 2px solid #FFE082;
+      background: #FFFDF5;
+      border-radius: 16px;
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--brown);
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+    .abc-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(244, 180, 0, 0.2); }
+    .abc-tile.active {
+      background: linear-gradient(135deg, #FFE15D, #FFB300);
+      border-color: var(--orange-dark);
+      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+    }
+    .abc-tile.speaking-now {
+      background: linear-gradient(135deg, #FF7043, #FF5252);
+      color: #FFF;
+      border-color: #C62828;
+      transform: scale(1.08);
+    }
+    .abc-tile .t-main { font-size: 23px; font-weight: 700; line-height: 1.1; }
+    .abc-tile .t-sub { font-size: 11px; font-family: 'Nunito', sans-serif; font-weight: 800; opacity: 0.85; }
+    .abc-tile .t-star {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 11px;
+    }
+
+    /* TRACE CANVAS (Duolingo ABC style) */
+    .trace-wrap {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #FFF;
+      border: 2px dashed #FFB300;
+      border-radius: 18px;
+    }
+    .trace-wrap.open { display: block; animation: fadeIn 0.2s ease; }
+
+    .trace-canvas {
+      width: 100%;
+      max-width: 340px;
+      height: 180px;
+      background: #FFFDF7;
+      border: 2px solid #FFE082;
+      border-radius: 16px;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .color-dots {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #FFF;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.16);
+      cursor: pointer;
+    }
+    .color-dot.active { transform: scale(1.18); box-shadow: 0 0 0 3px var(--brown); }
+
+    /* NUMBER COUNTING VISUAL */
+    .num-visual-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px auto;
+      max-width: 440px;
+      min-height: 44px;
+      padding: 10px 14px;
+      background: #FFF;
+      border: 2px solid #FFE082;
+      border-radius: 16px;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+    }
+
+    /* MINI QUIZ BOX (ABC & COUNTING) */
+    .mini-quiz-box {
+      display: none;
+      background: linear-gradient(135deg, #E8F8F0 0%, #FFFDF2 100%);
+      border: 3px solid var(--green);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .mini-quiz-box.open { display: block; animation: fadeIn 0.2s ease; }
+
+    .quiz-objects {
+      font-size: 36px;
+      letter-spacing: 4px;
+      line-height: 1.4;
+      margin: 10px auto;
+      max-width: 420px;
+      background: #FFF;
+      border: 2px solid #A3E4C1;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 420px;
+      margin: 12px auto 6px;
+    }
+
+    .quiz-opt-btn {
+      border: 3px solid #FFE082;
+      background: #FFF;
+      border-radius: 16px;
+      padding: 12px 10px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--brown);
+      cursor: pointer;
+      transition: transform 0.14s;
+    }
+    .quiz-opt-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .quiz-opt-btn.ok { background: #E8F8F0; border-color: var(--green); color: #1B7A43; }
+    .quiz-opt-btn.wrong { background: #FFEBEE; border-color: var(--red); color: #C62828; }
+
+    /* DAILY STARTER CARDS */
+    .daily-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .daily-card {
+      background: #FFFDF5;
+      border: 2px solid #FFE082;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .daily-card.done {
+      border-color: #A3E4C1;
+      background: #F6FEF9;
+    }
+
+    .daily-en {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brown);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .daily-reply {
+      font-size: 13px;
+      font-weight: 800;
+      color: #8D4E00;
+      background: #FFF3CD;
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
     /* CONFETTI */
     .confetti-piece {
       position: fixed;
@@ -1258,7 +1516,9 @@
 
     @media (max-width: 680px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+      .daily-list { grid-template-columns: 1fr; }
+      .abc-big-letter { font-size: 56px; min-width: 84px; }
       .target-sentence { font-size: 22px; }
       .header { position: static; padding: 12px; }
       .pika-avatar-wrap { width: 96px; height: 96px; }
@@ -1379,7 +1639,11 @@
 
     <!-- NAVIGATION TABS -->
     <nav class="tabs" aria-label="Chế độ học">
-      <button class="tab-btn active" data-tab="speak" type="button">
+      <button class="tab-btn active" data-tab="starter" type="button">
+        <span class="tab-ico">🔤</span>
+        <span>Vỡ Lòng</span>
+      </button>
+      <button class="tab-btn" data-tab="speak" type="button">
         <span class="tab-ico">🎤</span>
         <span>Luyện Nói</span>
       </button>
@@ -1419,8 +1683,115 @@
       </div>
     </div>
 
+    <!-- TAB 0: STARTER (VỠ LÒNG: A-Z, ĐẾM SỐ, ĐỜI THƯỜNG) -->
+    <section class="panel active" id="panel-starter">
+      <div class="starter-subtabs">
+        <div class="level-tabs" id="starterSubTabs">
+          <button class="pill-btn active" data-sub="abc" type="button">🔤 Bảng A–Z</button>
+          <button class="pill-btn" data-sub="numbers" type="button">🔢 Đếm Số</button>
+          <button class="pill-btn" data-sub="daily" type="button">💬 Đời Thường</button>
+        </div>
+        <span class="stat-badge" id="starterProgressBadge">⭐ Vỡ lòng: 0 bài</span>
+      </div>
+
+      <!-- SUB 1: ALPHABET A-Z -->
+      <div id="starter-abc">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" id="btnAbcSong" type="button">🎵 Đọc cả bảng A–Z</button>
+          <button class="btn btn-green btn-sm" id="btnAbcQuizToggle" type="button">🎮 Đố tìm chữ (+⭐)</button>
+        </div>
+
+        <div class="mini-quiz-box" id="abcQuizBox">
+          <div style="font-size:15px;font-weight:900;color:#1B7A43;" id="abcQuizPrompt">Nghe Pika đọc rồi chọn đúng chữ cái nhé!</div>
+          <div style="margin-top:8px;">
+            <button class="btn btn-blue btn-sm" id="btnAbcQuizHear" type="button">🔊 Nghe lại câu đố</button>
+          </div>
+          <div class="quiz-options" id="abcQuizOptions"></div>
+          <div style="font-size:14px;font-weight:800;color:#8D4E00;min-height:20px;" id="abcQuizFeedback"></div>
+        </div>
+
+        <div class="starter-focus-card" id="abcFocusCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="stat-badge" id="abcPhonicsBadge">Oxford Phonics • /æ/</span>
+            <span style="font-size:13px;font-weight:800;color:var(--muted);" id="abcViLabel">Quả táo • Con kiến</span>
+          </div>
+
+          <div class="abc-hero-row">
+            <div class="abc-big-letter" id="abcBigLetter">Aa</div>
+            <div class="abc-word-pair" id="abcWordPair"></div>
+          </div>
+
+          <div class="voice-btn-row" style="margin:10px 0 4px;">
+            <button class="btn btn-blue btn-sm" id="btnAbcHear" type="button">🔊 Nghe chữ &amp; từ</button>
+            <button class="btn btn-mic btn-sm" id="btnAbcSpeak" type="button">🎤 Bé đọc theo (+⭐)</button>
+            <button class="btn btn-soft btn-sm" id="btnAbcTraceToggle" type="button">✏️ Tập tô chữ</button>
+          </div>
+
+          <div class="trace-wrap" id="abcTraceWrap">
+            <div style="font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px;">
+              👆 Bé dùng ngón tay hoặc chuột tô theo nét mờ bên dưới nhé!
+            </div>
+            <canvas class="trace-canvas" id="traceCanvas" width="340" height="180"></canvas>
+            <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="color-dots" id="traceColors">
+                <button class="color-dot active" data-color="#FF5252" style="background:#FF5252" type="button" aria-label="Màu đỏ"></button>
+                <button class="color-dot" data-color="#FF9800" style="background:#FF9800" type="button" aria-label="Màu cam"></button>
+                <button class="color-dot" data-color="#2ECC71" style="background:#2ECC71" type="button" aria-label="Màu xanh lá"></button>
+                <button class="color-dot" data-color="#3B82F6" style="background:#3B82F6" type="button" aria-label="Màu xanh dương"></button>
+              </div>
+              <button class="btn btn-soft btn-sm" id="btnTraceClear" type="button">🧹 Xóa tô lại</button>
+              <button class="btn btn-green btn-sm" id="btnTraceDone" type="button">⭐ Tô xong rồi!</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="abc-grid" id="abcGrid"></div>
+      </div>
+
+      <!-- SUB 2: NUMBERS 0-20 & 10-100 -->
+      <div id="starter-numbers" style="display:none;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="pill-btn active" id="btnNumMode20" type="button">🔢 Số 0 – 20</button>
+          <button class="pill-btn" id="btnNumMode100" type="button">🔟 Tròn chục 10 – 100</button>
+          <button class="btn btn-primary btn-sm" id="btnNumCount10" type="button">🎵 Đếm 1 → 10</button>
+          <button class="btn btn-green btn-sm" id="btnCountQuizToggle" type="button">🧮 Đố đếm hình (+⭐)</button>
+        </div>
+
+        <div class="mini-quiz-box" id="countQuizBox">
+          <div style="font-size:16px;font-weight:900;color:#1B7A43;" id="countQuizPrompt">How many? Bé đếm xem có bao nhiêu hình nhé!</div>
+          <div class="quiz-objects" id="countQuizObjects"></div>
+          <button class="btn btn-blue btn-sm" id="btnCountQuizHear" type="button">🔊 Nghe câu hỏi</button>
+          <div class="quiz-options" id="countQuizOptions"></div>
+          <div style="font-size:14px;font-weight:800;color:#8D4E00;min-height:20px;" id="countQuizFeedback"></div>
+        </div>
+
+        <div class="starter-focus-card" id="numFocusCard">
+          <div class="abc-hero-row">
+            <div class="abc-big-letter" id="numBigVal">1</div>
+            <div style="text-align:left;">
+              <div style="font-family:'Fredoka',sans-serif;font-size:32px;font-weight:700;color:var(--brown);" id="numWord">one</div>
+              <div style="font-size:15px;font-weight:800;color:var(--muted);" id="numVi">Số một</div>
+            </div>
+          </div>
+          <div class="num-visual-box" id="numVisualBox">🍎</div>
+          <div class="voice-btn-row" style="margin:8px 0 2px;">
+            <button class="btn btn-blue btn-sm" id="btnNumHear" type="button">🔊 Nghe đọc số</button>
+            <button class="btn btn-mic btn-sm" id="btnNumSpeak" type="button">🎤 Bé đếm số này (+⭐)</button>
+          </div>
+        </div>
+
+        <div class="num-grid" id="numGrid"></div>
+      </div>
+
+      <!-- SUB 3: EVERYDAY CONVERSATION PHRASES -->
+      <div id="starter-daily" style="display:none;">
+        <div class="unit-strip" id="dailyGroupStrip"></div>
+        <div class="daily-list" id="dailyPhraseList"></div>
+      </div>
+    </section>
+
     <!-- TAB 1: SPEAKING & SCORING -->
-    <section class="panel active" id="panel-speak">
+    <section class="panel" id="panel-speak">
       <div class="unit-strip" id="speakUnitStrip"></div>
 
       <div class="speak-card">
@@ -1781,6 +2152,38 @@
       }
     };
 
+    let STARTER_DATA = {
+      alphabet: [
+        { letter: 'A', lower: 'a', phonics: '/æ/', word: 'apple', word2: 'ant', emoji: '🍎', emoji2: '🐜', vi: 'Quả táo • Con kiến' },
+        { letter: 'B', lower: 'b', phonics: '/b/', word: 'ball', word2: 'bear', emoji: '⚽', emoji2: '🐻', vi: 'Quả bóng • Con gấu' },
+        { letter: 'C', lower: 'c', phonics: '/k/', word: 'cat', word2: 'cup', emoji: '🐱', emoji2: '🥤', vi: 'Con mèo • Cái cốc' },
+        { letter: 'D', lower: 'd', phonics: '/d/', word: 'dog', word2: 'duck', emoji: '🐶', emoji2: '🦆', vi: 'Con chó • Con vịt' }
+      ],
+      numbers: [
+        { num: 1, word: 'one', vi: 'Số một', icon: '🍎' },
+        { num: 2, word: 'two', vi: 'Số hai', icon: '🐶' },
+        { num: 3, word: 'three', vi: 'Số ba', icon: '⭐' },
+        { num: 4, word: 'four', vi: 'Số bốn', icon: '🚗' },
+        { num: 5, word: 'five', vi: 'Số năm', icon: '🎈' }
+      ],
+      tens: [
+        { num: 10, word: 'ten', vi: 'Mười' },
+        { num: 20, word: 'twenty', vi: 'Hai mươi' },
+        { num: 30, word: 'thirty', vi: 'Ba mươi' },
+        { num: 100, word: 'one hundred', vi: 'Một trăm' }
+      ],
+      dailyGroups: [
+        {
+          id: 'greet',
+          label: '👋 Chào hỏi',
+          items: [
+            { id: 'd1', emoji: '👋', en: 'Hello!', vi: 'Xin chào!', reply: 'Hi! Nice to meet you!' },
+            { id: 'd4', emoji: '🙏', en: 'Thank you!', vi: 'Cảm ơn bạn!', reply: 'You are welcome!' }
+          ]
+        }
+      ]
+    };
+
     let UNITS = [...FALLBACK_LESSONS.units];
     let SPEAK_ITEMS = [...FALLBACK_LESSONS.speakItems];
     let CHAT_TOPICS = [...FALLBACK_LESSONS.chatTopics];
@@ -1812,7 +2215,18 @@
     }
 
     const state = {
-      activeTab: 'speak',
+      activeTab: 'starter',
+      starterSub: 'abc',
+      abcIdx: 0,
+      abcTraceOpen: false,
+      abcQuizOpen: false,
+      numMode: '20',
+      numIdx: 1,
+      countQuizOpen: false,
+      dailyGroupIdx: 0,
+      completedAbc: loadJSON('pika_done_abc', []),
+      completedNum: loadJSON('pika_done_num', []),
+      completedDaily: loadJSON('pika_done_daily', []),
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
       handsFree: false,
@@ -1847,6 +2261,9 @@
         localStorage.setItem('pika_mistakes', JSON.stringify(state.mistakes));
         localStorage.setItem('pika_done_speak', JSON.stringify(state.completedSpeak));
         localStorage.setItem('pika_done_dict', JSON.stringify(state.completedDict));
+        localStorage.setItem('pika_done_abc', JSON.stringify(state.completedAbc));
+        localStorage.setItem('pika_done_num', JSON.stringify(state.completedNum));
+        localStorage.setItem('pika_done_daily', JSON.stringify(state.completedDaily));
         localStorage.setItem('pika_daily_log', JSON.stringify(state.dailyLog));
       } catch (e) {
         console.warn('localStorage full or unavailable:', e);
@@ -2394,7 +2811,11 @@
     // =========================================================
     const NUM_MAP = {
       '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
-      '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten'
+      '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+      '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen',
+      '15': 'fifteen', '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen',
+      '20': 'twenty', '30': 'thirty', '40': 'forty', '50': 'fifty', '60': 'sixty',
+      '70': 'seventy', '80': 'eighty', '90': 'ninety', '100': 'one hundred'
     };
 
     const CONTRACTIONS = [
@@ -3252,7 +3673,7 @@ Return JSON:
       $('revAvg').textContent = state.scores.length
         ? `${Math.round(state.scores.reduce((a, b) => a + b, 0) / state.scores.length)}/100`
         : '--/100';
-      const totalDone = state.completedSpeak.length + state.completedDict.length;
+      const totalDone = state.completedSpeak.length + state.completedDict.length + state.completedAbc.length + state.completedNum.length + state.completedDaily.length;
       $('revDone').textContent = String(totalDone);
 
       // 7-day chart
@@ -3381,11 +3802,575 @@ Return JSON:
     });
 
     // =========================================================
+    // 11B. TAB 0: STARTER MODULE (ABC, TRACING, NUMBERS, DAILY)
+    // =========================================================
+    let starterAutoId = 0;
+    let traceColor = '#FF5252';
+    let traceDrawing = false;
+    let traceStrokes = 0;
+
+    function stopStarterAuto() {
+      starterAutoId++;
+      $('btnAbcSong').textContent = '🎵 Đọc cả bảng A–Z';
+      $('btnNumCount10').textContent = '🎵 Đếm 1 → 10';
+      document.querySelectorAll('.abc-tile.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+    }
+
+    function updateStarterBadge() {
+      const cnt = state.completedAbc.length + state.completedNum.length + state.completedDaily.length;
+      $('starterProgressBadge').textContent = `⭐ Vỡ lòng: ${cnt} bài đã luyện`;
+    }
+
+    function renderAbcGrid() {
+      const doneSet = new Set(state.completedAbc);
+      $('abcGrid').innerHTML = STARTER_DATA.alphabet.map((item, idx) => `
+        <button class="abc-tile ${idx === state.abcIdx ? 'active' : ''}" data-idx="${idx}" type="button">
+          ${doneSet.has(item.letter) ? '<span class="t-star">⭐</span>' : ''}
+          <span class="t-main">${item.letter}${item.lower}</span>
+          <span class="t-sub">${item.emoji} ${item.word}</span>
+        </button>
+      `).join('');
+      $('abcGrid').querySelectorAll('.abc-tile').forEach(btn => {
+        btn.onclick = () => {
+          stopStarterAuto();
+          state.abcIdx = Number(btn.dataset.idx);
+          renderAbcFocus(true);
+          renderAbcGrid();
+        };
+      });
+    }
+
+    function renderAbcFocus(autoSpeak = false) {
+      const item = STARTER_DATA.alphabet[state.abcIdx] || STARTER_DATA.alphabet[0];
+      if (!item) return;
+      $('abcPhonicsBadge').textContent = `Oxford Phonics • Âm ${item.phonics}`;
+      $('abcViLabel').textContent = item.vi;
+      $('abcBigLetter').textContent = `${item.letter}${item.lower}`;
+      $('abcWordPair').innerHTML = `
+        <button class="abc-word-card js-abc-w1" type="button"><span class="w-ico">${item.emoji}</span><span>${escapeHtml(item.word)}</span></button>
+        <button class="abc-word-card js-abc-w2" type="button"><span class="w-ico">${item.emoji2}</span><span>${escapeHtml(item.word2)}</span></button>
+      `;
+      $('abcWordPair').querySelector('.js-abc-w1').onclick = () => speakText(item.word, null, 0.78);
+      $('abcWordPair').querySelector('.js-abc-w2').onclick = () => speakText(item.word2, null, 0.78);
+
+      if (state.abcTraceOpen) drawTraceGuide();
+      if (autoSpeak) {
+        SFX.play('pop');
+        speakText(`${item.letter}. ${item.letter} is for ${item.word}.`);
+      }
+    }
+
+    // Tracing Canvas (high-DPI & touch safe)
+    function drawTraceGuide() {
+      const canvas = $('traceCanvas');
+      if (!canvas) return;
+      const item = STARTER_DATA.alphabet[state.abcIdx] || STARTER_DATA.alphabet[0];
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = 340, cssH = 180;
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      // Notebook guide lines
+      ctx.strokeStyle = '#FFE8A3';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      [40, 95, 148].forEach(y => {
+        ctx.beginPath();
+        ctx.moveTo(16, y);
+        ctx.lineTo(cssW - 16, y);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Faint letter guide
+      ctx.font = '700 124px Fredoka, Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(244, 180, 0, 0.22)';
+      ctx.fillText(`${item.letter} ${item.lower}`, cssW / 2, cssH / 2 + 8);
+      ctx.strokeStyle = 'rgba(230, 81, 0, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.strokeText(`${item.letter} ${item.lower}`, cssW / 2, cssH / 2 + 8);
+      ctx.setLineDash([]);
+      traceStrokes = 0;
+    }
+
+    (function setupTraceCanvas() {
+      const canvas = $('traceCanvas');
+      if (!canvas) return;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - r.left) / r.width) * 340,
+          y: ((e.clientY - r.top) / r.height) * 180
+        };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        traceDrawing = true;
+        traceStrokes++;
+        const ctx = canvas.getContext('2d');
+        const p = getPos(e);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = traceColor;
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!traceDrawing) return;
+        e.preventDefault();
+        const ctx = canvas.getContext('2d');
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      const stopDraw = () => { traceDrawing = false; };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+    })();
+
+    $('traceColors').querySelectorAll('.color-dot').forEach(btn => {
+      btn.onclick = () => {
+        $('traceColors').querySelectorAll('.color-dot').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        traceColor = btn.dataset.color;
+      };
+    });
+
+    $('btnAbcTraceToggle').onclick = () => {
+      state.abcTraceOpen = !state.abcTraceOpen;
+      $('abcTraceWrap').classList.toggle('open', state.abcTraceOpen);
+      $('btnAbcTraceToggle').classList.toggle('active', state.abcTraceOpen);
+      if (state.abcTraceOpen) drawTraceGuide();
+    };
+    $('btnTraceClear').onclick = () => { SFX.play('pop'); drawTraceGuide(); };
+    $('btnTraceDone').onclick = () => {
+      const item = STARTER_DATA.alphabet[state.abcIdx];
+      if (traceStrokes === 0) {
+        setPikaState('idle', '✏️ Tô thử trước nhé!', `Bé hãy dùng ngón tay tô theo nét chữ "${item.letter} ${item.lower}" trước rồi bấm xong nhé!`);
+        return;
+      }
+      if (!state.completedAbc.includes(item.letter)) state.completedAbc.push(item.letter);
+      addStars(1, true);
+      updateStarterBadge();
+      renderAbcGrid();
+      setPikaState('celebrating', '⭐ Tô chữ siêu đẹp!', `Pika khen ${childGreetingName()} tô chữ "${item.letter}${item.lower}" đẹp quá! Tặng 1 sao ⭐`);
+      speakText(`Great job! ${item.letter} is for ${item.word}!`);
+    };
+
+    $('btnAbcHear').onclick = () => {
+      stopStarterAuto();
+      const item = STARTER_DATA.alphabet[state.abcIdx];
+      speakText(`${item.letter}. ${item.word}. ${item.word2}.`);
+    };
+
+    $('btnAbcSpeak').onclick = () => {
+      stopStarterAuto();
+      const item = STARTER_DATA.alphabet[state.abcIdx];
+      VoiceEngine.start((transcript) => {
+        const target = `${item.letter} ${item.word}`;
+        const r1 = scoreSentence(item.word, transcript);
+        const r2 = scoreSentence(target, transcript);
+        const best = Math.max(r1.score, r2.score);
+        if (best >= 65 || cleanText(transcript) === item.lower) {
+          if (!state.completedAbc.includes(item.letter)) state.completedAbc.push(item.letter);
+          addStars(2, true);
+          recordScore(Math.max(85, best));
+          updateStarterBadge();
+          renderAbcGrid();
+          setPikaState('celebrating', '🎉 Đọc chuẩn quá!', `Xuất sắc! Bé đọc "${item.letter} — ${item.word}" cực rõ luôn! +2 ⭐`);
+        } else {
+          setPikaState('idle', '🎤 Thử lại nhé!', `Pika nghe được "${transcript || '...'}". Bé bấm 🔊 Nghe rồi đọc to "${item.word}" nhé!`);
+          SFX.play('tryagain');
+        }
+      });
+    };
+
+    $('btnAbcSong').onclick = () => {
+      if ($('btnAbcSong').textContent.includes('Dừng')) {
+        stopStarterAuto();
+        stopSpeaking();
+        return;
+      }
+      stopStarterAuto();
+      const runId = starterAutoId;
+      $('btnAbcSong').textContent = '⏹️ Dừng đọc A–Z';
+      let i = 0;
+      const step = () => {
+        if (runId !== starterAutoId || state.activeTab !== 'starter' || state.starterSub !== 'abc') return;
+        if (i >= STARTER_DATA.alphabet.length) {
+          stopStarterAuto();
+          setPikaState('celebrating', '🎵 Xong bảng A–Z!', 'Giỏi quá! Mình vừa ôn hết 26 chữ cái A đến Z rồi!');
+          return;
+        }
+        const item = STARTER_DATA.alphabet[i];
+        state.abcIdx = i;
+        renderAbcFocus(false);
+        renderAbcGrid();
+        const tile = $('abcGrid').querySelector(`.abc-tile[data-idx="${i}"]`);
+        if (tile) tile.classList.add('speaking-now');
+        i++;
+        speakText(item.letter, () => {
+          if (runId === starterAutoId) setTimeout(step, 260);
+        }, 0.9);
+      };
+      step();
+    };
+
+    // Mini-game 1: ABC Listening Quiz
+    let currentAbcQuiz = null;
+    function nextAbcQuiz() {
+      const pool = [...STARTER_DATA.alphabet].sort(() => Math.random() - 0.5);
+      const ans = pool[0];
+      const opts = pool.slice(0, 4).sort(() => Math.random() - 0.5);
+      currentAbcQuiz = { ans, opts, locked: false };
+      $('abcQuizPrompt').textContent = `🔍 Nghe Pika đọc rồi chạm đúng chữ cái nhé! (${ans.emoji})`;
+      $('abcQuizFeedback').textContent = '';
+      $('abcQuizOptions').innerHTML = opts.map(o =>
+        `<button class="quiz-opt-btn" data-letter="${o.letter}" type="button">${o.letter}${o.lower}</button>`
+      ).join('');
+      $('abcQuizOptions').querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (currentAbcQuiz.locked) return;
+          if (btn.dataset.letter === ans.letter) {
+            currentAbcQuiz.locked = true;
+            btn.classList.add('ok');
+            if (!state.completedAbc.includes(ans.letter)) state.completedAbc.push(ans.letter);
+            addStars(1, true);
+            updateStarterBadge();
+            renderAbcGrid();
+            $('abcQuizFeedback').textContent = `🎉 Chuẩn 100%! ${ans.letter} is for ${ans.word}! (+1 ⭐)`;
+            setPikaState('celebrating', '🎉 Đúng rồi!', `Giỏi quá! ${ans.letter} — ${ans.word} (${ans.vi})`);
+            setTimeout(() => { if (state.abcQuizOpen) nextAbcQuiz(); }, 1350);
+          } else {
+            btn.classList.add('wrong');
+            SFX.play('tryagain');
+            $('abcQuizFeedback').textContent = '💛 Chưa phải chữ này, bé nghe lại rồi chọn lại nhé!';
+          }
+        };
+      });
+      speakText(`Find letter ${ans.letter}. ${ans.letter} is for ${ans.word}.`);
+    }
+
+    $('btnAbcQuizToggle').onclick = () => {
+      stopStarterAuto();
+      state.abcQuizOpen = !state.abcQuizOpen;
+      $('abcQuizBox').classList.toggle('open', state.abcQuizOpen);
+      $('btnAbcQuizToggle').textContent = state.abcQuizOpen ? '❌ Đóng trò chơi' : '🎮 Đố tìm chữ (+⭐)';
+      if (state.abcQuizOpen) {
+        nextAbcQuiz();
+        $('abcQuizBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+    $('btnAbcQuizHear').onclick = () => {
+      if (currentAbcQuiz) {
+        const a = currentAbcQuiz.ans;
+        speakText(`Find letter ${a.letter}. ${a.letter} is for ${a.word}.`);
+      }
+    };
+
+    // SUB 2: NUMBERS
+    function currentNumList() {
+      return state.numMode === '20' ? STARTER_DATA.numbers : STARTER_DATA.tens;
+    }
+
+    function renderNumGrid() {
+      const list = currentNumList();
+      const doneSet = new Set(state.completedNum);
+      $('numGrid').innerHTML = list.map((item, idx) => `
+        <button class="abc-tile ${idx === state.numIdx ? 'active' : ''}" data-idx="${idx}" type="button">
+          ${doneSet.has(item.num) ? '<span class="t-star">⭐</span>' : ''}
+          <span class="t-main">${item.num}</span>
+          <span class="t-sub">${item.word}</span>
+        </button>
+      `).join('');
+      $('numGrid').querySelectorAll('.abc-tile').forEach(btn => {
+        btn.onclick = () => {
+          stopStarterAuto();
+          state.numIdx = Number(btn.dataset.idx);
+          renderNumFocus(true);
+          renderNumGrid();
+        };
+      });
+    }
+
+    function renderNumFocus(autoSpeak = false) {
+      const list = currentNumList();
+      if (state.numIdx >= list.length) state.numIdx = 0;
+      const item = list[state.numIdx];
+      if (!item) return;
+      $('numBigVal').textContent = String(item.num);
+      $('numWord').textContent = item.word;
+      $('numVi').textContent = item.vi;
+
+      if (item.num === 0) {
+        $('numVisualBox').innerHTML = '<span style="font-size:15px;font-weight:800;color:var(--muted);">⭕ Không có đồ vật nào (Zero)</span>';
+      } else if (item.num <= 20) {
+        const ico = item.icon || '⭐';
+        $('numVisualBox').textContent = ico.repeat(item.num);
+      } else {
+        const bundles = Math.floor(item.num / 10);
+        $('numVisualBox').innerHTML = `${'🔟'.repeat(bundles)} <span style="font-size:14px;font-weight:800;color:var(--muted);width:100%;">(${bundles} bó chục = ${item.num})</span>`;
+      }
+
+      if (autoSpeak) {
+        SFX.play('pop');
+        speakText(item.word);
+      }
+    }
+
+    $('btnNumMode20').onclick = () => {
+      stopStarterAuto();
+      state.numMode = '20';
+      state.numIdx = 1;
+      $('btnNumMode20').classList.add('active');
+      $('btnNumMode100').classList.remove('active');
+      renderNumFocus(false);
+      renderNumGrid();
+    };
+    $('btnNumMode100').onclick = () => {
+      stopStarterAuto();
+      state.numMode = '100';
+      state.numIdx = 0;
+      $('btnNumMode100').classList.add('active');
+      $('btnNumMode20').classList.remove('active');
+      renderNumFocus(false);
+      renderNumGrid();
+    };
+
+    $('btnNumHear').onclick = () => {
+      stopStarterAuto();
+      const item = currentNumList()[state.numIdx];
+      if (item) speakText(item.word);
+    };
+
+    $('btnNumSpeak').onclick = () => {
+      stopStarterAuto();
+      const item = currentNumList()[state.numIdx];
+      if (!item) return;
+      VoiceEngine.start((transcript) => {
+        const res = scoreSentence(item.word, transcript);
+        if (res.score >= 70) {
+          if (!state.completedNum.includes(item.num)) state.completedNum.push(item.num);
+          addStars(2, true);
+          recordScore(res.score);
+          updateStarterBadge();
+          renderNumGrid();
+          setPikaState('celebrating', '🎉 Đếm chuẩn quá!', `Tuyệt vời! Bé đọc số ${item.num} (${item.word}) chuẩn ${res.score}/100! +2 ⭐`);
+        } else {
+          setPikaState('idle', '🎤 Cố lên nào!', `Pika nghe được "${transcript || '...'}". Bé bấm 🔊 Nghe rồi đọc rõ "${item.word}" nhé!`);
+          SFX.play('tryagain');
+        }
+      });
+    };
+
+    $('btnNumCount10').onclick = () => {
+      if ($('btnNumCount10').textContent.includes('Dừng')) {
+        stopStarterAuto();
+        stopSpeaking();
+        return;
+      }
+      stopStarterAuto();
+      if (state.numMode !== '20') $('btnNumMode20').click();
+      const runId = starterAutoId;
+      $('btnNumCount10').textContent = '⏹️ Dừng đếm';
+      let i = 1; // 1 to 10
+      const step = () => {
+        if (runId !== starterAutoId || state.activeTab !== 'starter' || state.starterSub !== 'numbers') return;
+        if (i > 10 || i >= STARTER_DATA.numbers.length) {
+          stopStarterAuto();
+          setPikaState('celebrating', '🎉 Đếm xong 1 → 10!', 'Giỏi quá! Bé vừa đếm tiếng Anh từ 1 đến 10 cùng Pika rồi!');
+          return;
+        }
+        const item = STARTER_DATA.numbers[i];
+        state.numIdx = i;
+        renderNumFocus(false);
+        renderNumGrid();
+        const tile = $('numGrid').querySelector(`.abc-tile[data-idx="${i}"]`);
+        if (tile) tile.classList.add('speaking-now');
+        i++;
+        speakText(item.word, () => {
+          if (runId === starterAutoId) setTimeout(step, 260);
+        }, 0.85);
+      };
+      step();
+    };
+
+    // Mini-game 2: Counting Objects Quiz (Khan Academy Kids style)
+    const COUNT_ANIMALS = [
+      { icon: '🍎', name: 'apples', single: 'apple' },
+      { icon: '🐶', name: 'dogs', single: 'dog' },
+      { icon: '⭐', name: 'stars', single: 'star' },
+      { icon: '🎈', name: 'balloons', single: 'balloon' },
+      { icon: '🐱', name: 'cats', single: 'cat' },
+      { icon: '🚗', name: 'cars', single: 'car' },
+      { icon: '🦋', name: 'butterflies', single: 'butterfly' }
+    ];
+    let currentCountQuiz = null;
+
+    function nextCountQuiz() {
+      const target = 1 + Math.floor(Math.random() * 10);
+      const obj = COUNT_ANIMALS[Math.floor(Math.random() * COUNT_ANIMALS.length)];
+      const numItem = STARTER_DATA.numbers.find(x => x.num === target) || { num: target, word: NUM_MAP[String(target)] || String(target) };
+      const choices = new Set([target]);
+      while (choices.size < 4) {
+        choices.add(1 + Math.floor(Math.random() * 10));
+      }
+      const opts = [...choices].sort(() => Math.random() - 0.5).map(n =>
+        STARTER_DATA.numbers.find(x => x.num === n) || { num: n, word: NUM_MAP[String(n)] || String(n) }
+      );
+      const qText = `How many ${obj.name}?`;
+      currentCountQuiz = { target, obj, qText, numItem, locked: false };
+
+      $('countQuizPrompt').textContent = `🧮 ${qText} Bé đếm thật kỹ nhé!`;
+      $('countQuizObjects').textContent = obj.icon.repeat(target);
+      $('countQuizFeedback').textContent = '';
+      $('countQuizOptions').innerHTML = opts.map(o =>
+        `<button class="quiz-opt-btn" data-num="${o.num}" type="button">${o.num} <span style="font-size:15px;font-weight:800;">${o.word}</span></button>`
+      ).join('');
+      $('countQuizOptions').querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (currentCountQuiz.locked) return;
+          const picked = Number(btn.dataset.num);
+          if (picked === target) {
+            currentCountQuiz.locked = true;
+            btn.classList.add('ok');
+            if (!state.completedNum.includes(target)) state.completedNum.push(target);
+            addStars(1, true);
+            updateStarterBadge();
+            renderNumGrid();
+            const phrase = `${numItem.word} ${target === 1 ? obj.single : obj.name}`;
+            $('countQuizFeedback').textContent = `🎉 Chính xác! ${target} — ${phrase}! (+1 ⭐)`;
+            setPikaState('celebrating', '🎉 Đếm siêu chuẩn!', `Giỏi quá! Có ${target} (${phrase})!`);
+            speakText(`Yes! ${phrase}!`);
+            setTimeout(() => { if (state.countQuizOpen) nextCountQuiz(); }, 1600);
+          } else {
+            btn.classList.add('wrong');
+            SFX.play('tryagain');
+            $('countQuizFeedback').textContent = '💛 Chưa đúng rồi, bé thử đếm lại từng hình một nhé!';
+          }
+        };
+      });
+      speakText(qText);
+    }
+
+    $('btnCountQuizToggle').onclick = () => {
+      stopStarterAuto();
+      state.countQuizOpen = !state.countQuizOpen;
+      $('countQuizBox').classList.toggle('open', state.countQuizOpen);
+      $('btnCountQuizToggle').textContent = state.countQuizOpen ? '❌ Đóng trò chơi' : '🧮 Đố đếm hình (+⭐)';
+      if (state.countQuizOpen) {
+        nextCountQuiz();
+        $('countQuizBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+    $('btnCountQuizHear').onclick = () => {
+      if (currentCountQuiz) speakText(currentCountQuiz.qText);
+    };
+
+    // SUB 3: DAILY EVERYDAY CONVERSATION PHRASES
+    function renderDailyGroups() {
+      const doneSet = new Set(state.completedDaily);
+      $('dailyGroupStrip').innerHTML = STARTER_DATA.dailyGroups.map((g, idx) => {
+        const dCnt = g.items.filter(x => doneSet.has(x.id)).length;
+        return `<button class="unit-chip ${idx === state.dailyGroupIdx ? 'active' : ''}" data-idx="${idx}" type="button">${g.label} (${dCnt}/${g.items.length})</button>`;
+      }).join('');
+      $('dailyGroupStrip').querySelectorAll('.unit-chip').forEach(btn => {
+        btn.onclick = () => {
+          state.dailyGroupIdx = Number(btn.dataset.idx);
+          renderDailyGroups();
+          renderDailyPhrases();
+        };
+      });
+    }
+
+    function renderDailyPhrases() {
+      const group = STARTER_DATA.dailyGroups[state.dailyGroupIdx] || STARTER_DATA.dailyGroups[0];
+      if (!group) return;
+      const doneSet = new Set(state.completedDaily);
+      $('dailyPhraseList').innerHTML = group.items.map(item => {
+        const isDone = doneSet.has(item.id);
+        const wordSpans = item.en.split(/\s+/).map(w =>
+          `<span class="tap-word" data-word="${escapeHtml(w)}">${escapeHtml(w)}</span>`
+        ).join('');
+        return `
+          <div class="daily-card ${isDone ? 'done' : ''}" data-id="${item.id}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:28px;">${item.emoji}</span>
+              <span style="font-size:12px;font-weight:900;color:${isDone ? '#1B7A43' : '#9A7B56'};">${isDone ? '✅ Đã thuộc' : 'Mẫu câu hàng ngày'}</span>
+            </div>
+            <div class="daily-en">${wordSpans}</div>
+            <div style="font-size:14px;font-weight:800;color:var(--muted);">${escapeHtml(item.vi)}</div>
+            ${item.reply ? `<div class="daily-reply">⚡ Pika đáp: "${escapeHtml(item.reply)}"</div>` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              <button class="btn btn-blue btn-sm js-d-hear" type="button">🔊 Nghe</button>
+              ${item.reply ? `<button class="btn btn-soft btn-sm js-d-dialog" type="button">💬 Nghe 2 câu</button>` : ''}
+              <button class="btn btn-mic btn-sm js-d-speak" type="button">🎤 Bé nói theo</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      $('dailyPhraseList').querySelectorAll('.daily-card').forEach((card, i) => {
+        const item = group.items[i];
+        card.querySelectorAll('.tap-word').forEach(w => {
+          w.onclick = () => speakText(w.dataset.word, null, 0.76);
+        });
+        card.querySelector('.js-d-hear').onclick = () => speakText(item.en);
+        const dlgBtn = card.querySelector('.js-d-dialog');
+        if (dlgBtn && item.reply) {
+          dlgBtn.onclick = () => speakText(item.en, () => setTimeout(() => speakText(item.reply), 380));
+        }
+        card.querySelector('.js-d-speak').onclick = () => {
+          VoiceEngine.start((transcript) => {
+            const res = scoreSentence(item.en, transcript);
+            if (res.score >= 75) {
+              if (!state.completedDaily.includes(item.id)) state.completedDaily.push(item.id);
+              addStars(2, true);
+              recordScore(res.score);
+              updateStarterBadge();
+              renderDailyGroups();
+              renderDailyPhrases();
+              setPikaState('celebrating', `🎉 ${res.score}/100!`, `Tuyệt vời! Bé nói "${item.en}" rất tự nhiên! Pika đáp: "${item.reply}"`);
+              if (item.reply) speakText(item.reply);
+            } else {
+              setPikaState('idle', '🎤 Cố lên nào!', `Pika nghe được "${transcript || '...'}". Bé bấm 🔊 Nghe rồi nói lại "${item.en}" nhé!`);
+              SFX.play('tryagain');
+            }
+          });
+        };
+      });
+    }
+
+    $('starterSubTabs').querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        stopStarterAuto();
+        stopSpeaking();
+        $('starterSubTabs').querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.starterSub = btn.dataset.sub;
+        $('starter-abc').style.display = state.starterSub === 'abc' ? 'block' : 'none';
+        $('starter-numbers').style.display = state.starterSub === 'numbers' ? 'block' : 'none';
+        $('starter-daily').style.display = state.starterSub === 'daily' ? 'block' : 'none';
+        if (state.starterSub === 'numbers') { renderNumFocus(false); renderNumGrid(); }
+        if (state.starterSub === 'daily') { renderDailyGroups(); renderDailyPhrases(); }
+      };
+    });
+
+    // =========================================================
     // 12. GLOBAL CONTROLS, SETTINGS, BACKUP & INITIALIZATION
     // =========================================================
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => {
         if (VoiceEngine.active) VoiceEngine.cancel();
+        stopStarterAuto();
         stopSpeaking();
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -3506,6 +4491,9 @@ Return JSON:
         mistakes: state.mistakes,
         completedSpeak: state.completedSpeak,
         completedDict: state.completedDict,
+        completedAbc: state.completedAbc,
+        completedNum: state.completedNum,
+        completedDaily: state.completedDaily,
         dailyLog: state.dailyLog
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -3531,10 +4519,17 @@ Return JSON:
         state.mistakes = Array.isArray(data.mistakes) ? data.mistakes : [];
         state.completedSpeak = Array.isArray(data.completedSpeak) ? data.completedSpeak : [];
         state.completedDict = Array.isArray(data.completedDict) ? data.completedDict : [];
+        state.completedAbc = Array.isArray(data.completedAbc) ? data.completedAbc : [];
+        state.completedNum = Array.isArray(data.completedNum) ? data.completedNum : [];
+        state.completedDaily = Array.isArray(data.completedDaily) ? data.completedDaily : [];
         state.dailyLog = data.dailyLog && typeof data.dailyLog === 'object' ? data.dailyLog : {};
         savePrefs();
         saveProgress();
         renderStats();
+        updateStarterBadge();
+        renderAbcGrid();
+        renderNumGrid();
+        renderDailyGroups();
         renderSpeakUnits();
         renderDictUnits();
         renderReviewPanel();
@@ -3554,9 +4549,17 @@ Return JSON:
       state.mistakes = [];
       state.completedSpeak = [];
       state.completedDict = [];
+      state.completedAbc = [];
+      state.completedNum = [];
+      state.completedDaily = [];
       state.dailyLog = {};
       saveProgress();
       renderStats();
+      updateStarterBadge();
+      renderAbcGrid();
+      renderNumGrid();
+      renderDailyGroups();
+      renderDailyPhrases();
       renderSpeakUnits();
       renderDictUnits();
       renderReviewPanel();
@@ -3588,6 +4591,7 @@ Return JSON:
         const res = await fetch('./data/lessons.json', { cache: 'no-cache' });
         if (res.ok) {
           const json = await res.json();
+          if (json.starter && Array.isArray(json.starter.alphabet)) STARTER_DATA = json.starter;
           if (Array.isArray(json.units) && json.units.length) UNITS = json.units;
           if (Array.isArray(json.speakItems) && json.speakItems.length) SPEAK_ITEMS = json.speakItems;
           if (Array.isArray(json.chatTopics) && json.chatTopics.length) CHAT_TOPICS = json.chatTopics;
@@ -3600,6 +4604,13 @@ Return JSON:
       checkCompatBanner();
       renderHeaderControls();
       renderStats();
+      updateStarterBadge();
+      renderAbcFocus(false);
+      renderAbcGrid();
+      renderNumFocus(false);
+      renderNumGrid();
+      renderDailyGroups();
+      renderDailyPhrases();
       renderSpeakUnits();
       renderSpeakCard();
       renderChatTopics();

@@ -3,6 +3,10 @@
 Ứng dụng web tương tác giúp bé lớp 2 luyện **Phản xạ Giao tiếp**, **Phát âm chuẩn (ending sounds)**, **Ghép vần (Phonics)** và **Nghe – Viết (Dictation)** theo khung kết hợp **Oxford Phonics World (Level 2–3)** và **Everybody Up (Level 1–2)**.
 
 ## Tính năng chính
+0. **🔤 Chương trình Vỡ Lòng (Mới — theo *Oxford Phonics World 1* + *Everybody Up Starter* + *Duolingo ABC* + *Khan Academy Kids*):**
+   - **Bảng chữ cái A–Z (26 chữ):** phát âm chữ + âm Phonics + 2 từ minh họa, nút đọc tự động cả bảng A–Z, **bảng tập tô chữ cảm ứng** bằng ngón tay/chuột, và mini-game **Đố tìm chữ**.
+   - **Đếm số 0–20 & tròn chục 10–100:** hình minh họa đếm trực quan theo đúng số lượng, nút đếm tự động `1 → 10`, luyện nói số bằng mic, và mini-game **Đố đếm hình**.
+   - **Giao tiếp đời thường vỡ lòng (36 mẫu câu / 6 tình huống):** Chào hỏi, Cảm xúc, Ở nhà, Ở lớp, Màu & Cơ thể, Ăn uống & Xin phép — có sẵn câu đáp lại của Pika và chấm điểm nói theo.
 1. **🎤 Luyện Nói & Chấm Điểm (48 câu / 8 Unit):**
    - Nghe giọng mẫu (`0.8x` nghe rõ âm cuối hoặc `1.0x`), thu âm, nghe lại giọng của bé.
    - Chấm điểm tự động thang 100 + 1–3 sao, tô màu từng từ (xanh / vàng / đỏ), chạm từng từ để nghe đọc riêng, phát hiện lỗi thiếu âm cuối (`-s`, `-d`, `-t`, `-k`, `-p`).
