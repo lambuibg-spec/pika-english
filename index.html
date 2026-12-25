@@ -3464,7 +3464,7 @@
       purple: 'màu tím', star: 'ngôi sao', stars: 'ngôi sao', circle: 'hình tròn', square: 'hình vuông',
       // Time & Daily
       time: 'giờ', "o'clock": 'giờ đúng', oclock: 'giờ đúng', half: 'rưỡi', past: 'hơn', quarter: '15 phút',
-      oh: 'lẻ', today: 'hôm nay', tomorrow: 'ngày mai', day: 'ngày', every: 'mỗi', now: 'bây giờ',
+      oh: 'ồ', today: 'hôm nay', tomorrow: 'ngày mai', day: 'ngày', every: 'mỗi', now: 'bây giờ',
       after: 'sau', summer: 'mùa hè', sunday: 'chủ nhật', years: 'tuổi', grade: 'lớp', together: 'cùng nhau',
       breakfast: 'bữa sáng', lunch: 'bữa trưa', dinner: 'bữa tối', bed: 'giường/ngủ', dreams: 'giấc mơ',
       right: 'ngay', away: 'lập tức', out: 'ngoài',
@@ -3856,6 +3856,18 @@
       }
       if (low.endsWith('s') && WORD_VIET_READ[low.slice(0, -1)]) return WORD_VIET_READ[low.slice(0, -1)] + ' s';
       return '';
+    }
+
+    function buildCleanVietReadLine(enText, fallback = '') {
+      const tokens = String(enText || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return fallback;
+      let hit = 0;
+      const parts = tokens.map(tok => {
+        const r = getWordVietRead(tok);
+        if (r) { hit++; return r; }
+        return tok.replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, '');
+      }).filter(Boolean);
+      return (hit >= Math.ceil(tokens.length * 0.5)) ? parts.join(' • ') : (fallback || parts.join(' • '));
     }
 
     // Render any English phrase as clickable tap-to-speak chips with accurate IPA + Vietnamese reading + meaning right underneath!
@@ -7545,15 +7557,16 @@ Return ONLY valid JSON:
       const div = document.createElement('div');
       div.className = 'msg bot';
       const hasEcho = !!(userEcho && userEcho.en);
+      const cleanEchoRead = hasEcho ? buildCleanVietReadLine(userEcho.en, userEcho.phoneticVi || '') : '';
       div.innerHTML = `
         ${hasEcho ? `
-          <div class="msg-user-echo" style="margin-top:0;margin-bottom:9px;">
+          <div class="msg-user-echo" style="margin-top:0;margin-bottom:8px;">
             <div class="msg-user-echo-head">🎓 Dịch câu bạn vừa nói sang Tiếng Anh:</div>
             <div class="gloss-line js-echo-line" style="gap:3px;">${renderGlossHtml(userEcho.en, true)}</div>
-            ${userEcho.phoneticVi ? `<div style="font-size:12px;font-weight:800;color:#1565C0;margin-top:4px;">🗣️ Cách đọc: ${escapeHtml(userEcho.phoneticVi)}</div>` : ''}
-            <div class="msg-meta" style="margin-top:5px;">
-              <button class="pill-btn btn-sm js-echo-speak" type="button">🔊 Nghe câu dịch</button>
-              <button class="btn btn-mic btn-sm js-echo-repeat" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🎤 Tập đọc lại</button>
+            ${cleanEchoRead ? `<div style="font-size:11.5px;font-weight:800;color:#1565C0;margin-top:3px;">🗣️ Đọc: ${escapeHtml(cleanEchoRead)}</div>` : ''}
+            <div class="msg-meta" style="margin-top:5px;gap:5px;">
+              <button class="pill-btn btn-sm js-echo-speak" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🔊 Nghe dịch</button>
+              <button class="btn btn-mic btn-sm js-echo-repeat" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🎤 Tập đọc</button>
             </div>
             <div class="coach-practice-result js-echo-res" style="display:none;"></div>
           </div>
@@ -7562,9 +7575,9 @@ Return ONLY valid JSON:
         <div class="gloss-line js-bot-line">${renderGlossHtml(en, true)}</div>
         ${vi ? `<div class="msg-vi">🇻🇳 ${escapeHtml(vi)}</div>` : ''}
         ${tip ? `<div class="msg-tip">💡 Mẹo nhỏ: ${escapeHtml(tip)}</div>` : ''}
-        <div class="msg-meta">
-          <button class="pill-btn btn-sm js-speak" type="button">🔊 Nghe Pika đáp</button>
-          ${vi ? `<button class="pill-btn btn-sm js-vi" type="button">👁️ Ẩn/Hiện dịch</button>` : ''}
+        <div class="msg-meta" style="gap:5px;">
+          <button class="pill-btn btn-sm js-speak" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🔊 Nghe đáp</button>
+          ${vi ? `<button class="pill-btn btn-sm js-vi" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">👁️ Ẩn/Hiện dịch</button>` : ''}
         </div>
       `;
       const botLineEl = div.querySelector('.js-bot-line');
@@ -7608,12 +7621,13 @@ Return ONLY valid JSON:
 
       const chatBox = $('chatBox');
       chatBox.appendChild(div);
-      // Scroll right to the TOP of the new card so the English translation at the top is ALWAYS immediately visible on iPhone!
+      // Scroll accurately to the exact TOP of the new card using bounding rects so "🎓 Dịch câu bạn vừa nói" is NEVER clipped!
       requestAnimationFrame(() => {
         if (isRestoring) {
           chatBox.scrollTop = chatBox.scrollHeight;
         } else {
-          chatBox.scrollTop = Math.max(0, div.offsetTop - 10);
+          const delta = div.getBoundingClientRect().top - chatBox.getBoundingClientRect().top;
+          chatBox.scrollTop = Math.max(0, chatBox.scrollTop + delta - 6);
         }
       });
 
