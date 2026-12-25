@@ -4630,13 +4630,7 @@
     }
 
     function buildCloudAudioUrl(chunkText, lang) {
-      if (!lang.startsWith('vi')) {
-        const bare = String(chunkText || '').trim().replace(/[.!?]+$/, '');
-        if (/^[A-Za-z]{2,20}$/.test(bare)) {
-          const dictUrl = NativeAudioEngine.getCachedUrl(bare, lang);
-          if (dictUrl) return dictUrl;
-        }
-      }
+      // Always use Google Cloud TTS (HTTP 200 audio/mpeg, zero ORB block, instant UK/US English & crisp Northern Vietnamese)
       const tl = lang.startsWith('vi') ? 'vi' : (lang === 'en-GB' ? 'en-GB' : 'en-US');
       return `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=gtx&q=${encodeURIComponent(chunkText)}`;
     }
