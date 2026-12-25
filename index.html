@@ -2993,6 +2993,7 @@
         <span class="field-label">🎛️ Điều khiển nhanh chế độ học</span>
         <div class="quick-controls-grid">
           <button class="pill-btn active" id="btnTeacherMode" type="button">⚡ Pika dạy: BẬT</button>
+          <button class="pill-btn active" id="btnLoudMode" type="button" title="Bật giọng hệ thống siêu to (+8dB) hoặc giọng mạng chuẩn MAX loa ngoài">📢 Loa: MAX</button>
           <button class="pill-btn" id="btnBgm" type="button">🎵 Nhạc: TẮT</button>
           <button class="pill-btn" id="btnSpeed" type="button">🐢 0.8x</button>
           <button class="pill-btn active" id="btnMicMode" type="button">🐢 Chờ 4s</button>
@@ -3158,12 +3159,13 @@
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const tone = (freq, start, dur, wave = 'sine', gainVal = 0.14) => {
+          const boosted = Math.min(0.45, gainVal * 2.15);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = wave;
           osc.frequency.setValueAtTime(freq, now + start);
           gain.gain.setValueAtTime(0.001, now + start);
-          gain.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(boosted, now + start + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -4664,6 +4666,7 @@
         utter.lang = lang;
         utter.rate = Math.min(1.4, Math.max(0.7, rate));
         utter.pitch = 1.0;
+        utter.volume = 1.0;
         const v = pickVoiceForLang(lang);
         if (v) utter.voice = v;
 
@@ -4716,11 +4719,28 @@
         if (onAllEnd) onAllEnd();
       };
 
+      // CRITICAL iOS / iPadOS MAX-VOLUME FIX:
+      // Ensure any active microphone MediaStream is FULLY stopped (turns off orange Dynamic Island dot)
+      // so Apple CoreAudio switches immediately from tiny earpiece PlayAndRecord (~25% vol) to FULL LOUDSTEREO Speaker (100% MAX vol)!
+      if (typeof VoiceEngine !== 'undefined' && !VoiceEngine.active && VoiceEngine.mediaStream) {
+        try { VoiceEngine._stopStream(true); } catch (_) {}
+      }
+
       const audioEl = $('nativeDictAudio');
       const useCloud = state.nativeAudioEnabled && navigator.onLine && !!audioEl;
 
       if (!useCloud) {
-        speakQueueWebSpeech(list, myRun, finishAll);
+        const startWebSpeech = () => {
+          if (myRun !== ttsRunId || finished) return;
+          speakQueueWebSpeech(list, myRun, finishAll);
+        };
+        const sinceMic = (typeof VoiceEngine !== 'undefined' && VoiceEngine.lastMicReleaseTs)
+          ? (Date.now() - VoiceEngine.lastMicReleaseTs) : 9999;
+        if (Platform.isIOS && sinceMic < 220) {
+          setTimeout(startWebSpeech, 160);
+        } else {
+          startWebSpeech();
+        }
         return;
       }
 
@@ -4776,6 +4796,8 @@
 
         const applySpeed = () => {
           try {
+            audioEl.muted = false;
+            audioEl.volume = 1.0;
             audioEl.defaultPlaybackRate = it.rate;
             audioEl.playbackRate = it.rate;
           } catch (_) {}
@@ -4831,7 +4853,41 @@
       };
 
       ttsWatchdog = setTimeout(finishAll, Math.min(60000, totalEstMs + 4500));
-      playItem(0);
+      const sinceMic = (typeof VoiceEngine !== 'undefined' && VoiceEngine.lastMicReleaseTs)
+        ? (Date.now() - VoiceEngine.lastMicReleaseTs) : 9999;
+      if (Platform.isIOS && sinceMic < 220) {
+        // Give iOS CoreAudio 160ms after track.stop() to finish routing back to full-volume main loudspeaker!
+        setTimeout(() => { if (myRun === ttsRunId && !finished) playItem(0); }, 160);
+      } else {
+        playItem(0);
+      }
+    }
+
+    // Play recorded child audio (same-origin blob:) at boosted loud volume (+7dB via Web Audio Compressor + Gain)
+    function playLoudBlobUrl(url) {
+      if (!url) return;
+      try {
+        const a = new Audio(url);
+        a.volume = 1.0;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && String(url).startsWith('blob:')) {
+          try {
+            const ctx = new AC();
+            const src = ctx.createMediaElementSource(a);
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -16;
+            comp.ratio.value = 4;
+            const gain = ctx.createGain();
+            gain.gain.value = 2.4;
+            src.connect(comp);
+            comp.connect(gain);
+            gain.connect(ctx.destination);
+            a.onended = () => { try { ctx.close(); } catch (_) {} };
+            a.onerror = () => { try { ctx.close(); } catch (_) {} };
+          } catch (_) {}
+        }
+        a.play().catch(() => {});
+      } catch (_) {}
     }
 
     function speakLetter(letter, onEnd, customRate, highlightEl = null) {
@@ -4956,8 +5012,8 @@
         const a = samples[i] < 0 ? -samples[i] : samples[i];
         if (a > maxAbs) maxAbs = a;
       }
-      // Gently boost quiet child/distant mic speech so Gemini transcribes crisply
-      const gain = (maxAbs > 0.004 && maxAbs < 0.45) ? Math.min(8.0, 0.72 / maxAbs) : 1.0;
+      // Boost speech cleanly up to loud 94% peak so playback & transcription are super clear
+      const gain = (maxAbs > 0.004 && maxAbs < 0.7) ? Math.min(10.0, 0.94 / maxAbs) : 1.0;
 
       const buffer = new ArrayBuffer(44 + len * 2);
       const view = new DataView(buffer);
@@ -5157,6 +5213,7 @@
       mode: 'stt', // 'stt' | 'gemini-audio' | 'whisper'
       langMode: 'en', // 'en' | 'vi' | 'auto'
       lastDetectedLang: '',
+      lastMicReleaseTs: 0,
       lastOpts: null,
       recognition: null,
       mediaRecorder: null,
@@ -5872,17 +5929,14 @@
         }, 100);
       },
 
-      _stopStream(forceRelease = false) {
+      _stopStream(forceRelease = true) {
         this._stopVolumeMeter();
         this._stopPcmGraph(true);
         if (this.mediaStream) {
-          if (forceRelease) {
-            this.mediaStream.getTracks().forEach(t => t.stop());
-            this.mediaStream = null;
-          } else {
-            // Soft-mute tracks & keep stream alive so iOS Safari never asks Mic permission again in this session!
-            this.mediaStream.getTracks().forEach(t => { t.enabled = false; });
-          }
+          // Always fully stop tracks when done recording so iOS/iPadOS immediately exits low-volume earpiece mode (PlayAndRecord) back to FULL-VOLUME Loudspeaker!
+          try { this.mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+          this.mediaStream = null;
+          this.lastMicReleaseTs = Date.now();
         }
       },
 
@@ -5974,11 +6028,8 @@
           backupBlob = new Blob(this.pcmBackupChunks, { type: backupMime });
         }
 
-        // Release PCM graph & close temporary AudioContext while keeping mediaStream soft-muted so iOS Safari never re-prompts
-        this._stopPcmGraph(true);
-        if (this.mediaStream) {
-          this.mediaStream.getTracks().forEach(t => { t.enabled = false; });
-        }
+        // Release PCM graph, close AudioContext & FULLY stop mic tracks so iOS/iPadOS immediately restores 100% MAX loudspeaker volume!
+        this._stopStream(true);
 
         const samples16k = downsampleTo16k(chunksCopy, srcRate);
         const pcmDurSec = samples16k.length / 16000;
@@ -6067,7 +6118,7 @@
             : (isVi ? '⚠️ Pika chưa nghe rõ câu Tiếng Việt' : '⚠️ AI chưa nghe rõ từ tiếng Anh');
           $('liveTranscript').innerHTML = `<span class="interim">Đã thu ${durSec}s (mức sóng Mic: ${peakPct}%) nhưng chưa nhận ra lời nói rõ ràng.</span>`;
           this._showDiag(
-            `${isAuto ? '🌐 Bé hãy nói to và rõ (Tiếng Anh hay Tiếng Việt đều được)' : (isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ gần micro hơn chút')} rồi bấm <strong>🔄 Thử lại</strong> (hoặc gõ ngay bên dưới) nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="new Audio(\'' + audioUrl + '\').play()">▶️ Nghe lại đoạn vừa thu</button>' : ''}`
+            `${isAuto ? '🌐 Bé hãy nói to và rõ (Tiếng Anh hay Tiếng Việt đều được)' : (isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ gần micro hơn chút')} rồi bấm <strong>🔄 Thử lại</strong> (hoặc gõ ngay bên dưới) nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="playLoudBlobUrl(\'' + audioUrl + '\')">▶️ Nghe lại đoạn vừa thu</button>' : ''}`
           );
           return;
         }
@@ -6450,10 +6501,7 @@
     };
 
     $('btnSpeakPlayback').onclick = () => {
-      if (state.lastSpeakBlobUrl) {
-        const audio = new Audio(state.lastSpeakBlobUrl);
-        audio.play().catch(() => {});
-      }
+      if (state.lastSpeakBlobUrl) playLoudBlobUrl(state.lastSpeakBlobUrl);
     };
 
     $('btnSpeakRecord').onclick = () => {
@@ -6743,7 +6791,7 @@ Return ONLY valid JSON:
         ${audioUrl ? `<div class="msg-meta"><button class="pill-btn btn-sm js-play" type="button">▶️ Nghe lại</button></div>` : ''}
       `;
       const playBtn = div.querySelector('.js-play');
-      if (playBtn && audioUrl) playBtn.onclick = () => new Audio(audioUrl).play().catch(() => {});
+      if (playBtn && audioUrl) playBtn.onclick = () => playLoudBlobUrl(audioUrl);
       $('chatBox').appendChild(div);
       $('chatBox').scrollTop = $('chatBox').scrollHeight;
     }
@@ -6912,7 +6960,7 @@ Return ONLY valid JSON:
         </div>
       `;
       const playBtn = div.querySelector('.js-play');
-      if (playBtn && audioUrl) playBtn.onclick = () => new Audio(audioUrl).play().catch(() => {});
+      if (playBtn && audioUrl) playBtn.onclick = () => playLoudBlobUrl(audioUrl);
       $('chatBox').appendChild(div);
       $('chatBox').scrollTop = $('chatBox').scrollHeight;
     }
@@ -7870,7 +7918,7 @@ Return JSON:
     };
 
     $('btnTeacherPlayback').onclick = () => {
-      if (state.lastTeacherBlobUrl) new Audio(state.lastTeacherBlobUrl).play().catch(() => {});
+      if (state.lastTeacherBlobUrl) playLoudBlobUrl(state.lastTeacherBlobUrl);
     };
 
     $('btnTeacherSpeak').onclick = () => {
@@ -9821,11 +9869,25 @@ Return JSON:
     function renderHeaderControls() {
       $('btnTeacherMode').textContent = state.teacherMode ? '⚡ Pika dạy: BẬT' : '⚡ Pika dạy: TẮT';
       $('btnTeacherMode').classList.toggle('active', state.teacherMode);
+      const loudBtn = $('btnLoudMode');
+      if (loudBtn) {
+        loudBtn.textContent = state.nativeAudioEnabled ? '🔊 Loa: MAX (Giọng mạng)' : '📢 Loa: SIÊU TO (+8dB)';
+        loudBtn.classList.toggle('active', !state.nativeAudioEnabled);
+      }
       $('btnAccent').textContent = state.accent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US';
       $('btnSpeed').textContent = state.rate === 0.8 ? '🐢 0.8x' : '🐇 1.0x';
       $('btnMicMode').textContent = state.micMode === 'auto4s' ? '🐢 Chờ 4s' : '✋ Tự bấm dừng';
       $('btnMicMode').classList.toggle('active', state.micMode === 'auto4s');
     }
+
+    $('btnLoudMode').onclick = () => {
+      state.nativeAudioEnabled = !state.nativeAudioEnabled;
+      savePrefs();
+      renderHeaderControls();
+      if ($('chkNativeAudio')) $('chkNativeAudio').checked = state.nativeAudioEnabled;
+      renderVoiceDiagInfo();
+      speakText('Hello Lita! Can you hear me loud and clear?');
+    };
 
     $('btnAccent').onclick = () => {
       state.accent = state.accent === 'en-GB' ? 'en-US' : 'en-GB';
