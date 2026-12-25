@@ -2898,7 +2898,7 @@
           <input type="checkbox" id="chkIosRecord" style="width:20px;height:20px;" />
         </label>
         <p style="margin-bottom:0;">
-          📱 <strong>iPhone/iPad:</strong> Mở bằng <strong>Safari</strong> (bật <em>Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả</em>). <strong>Android:</strong> Mở bằng <strong>Chrome</strong> (tránh mở trong Zalo/Facebook).
+          📱 <strong>iPhone/iPad (không bị hỏi Micro nữa):</strong> Mở bằng <strong>Safari</strong> → bấm biểu tượng bên trái thanh địa chỉ (<em>aA / 2 gạch</em>) → <strong>Cài đặt trang web</strong> → <strong>Micrô → Cho phép</strong> (chỉ chỉnh 1 lần duy nhất!). Trong cùng buổi học, app đã tự giữ quyền Micro để không hỏi lại.
         </p>
       </div>
 
@@ -4707,11 +4707,12 @@
           WhisperLocal.load().catch(() => {});
         }
 
-        // CRITICAL iOS Safari fix: create & unlock AudioContext SYNCHRONOUSLY inside tap gesture
-        // BEFORE awaiting getUserMedia(), otherwise iOS Safari may keep AudioContext suspended!
+        // Reuse persistent AudioContext & MediaStream across sentences so Safari iOS NEVER prompts for Mic permission again during a session!
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
-          this.pcmCtx = new AC();
+          if (!this.pcmCtx || this.pcmCtx.state === 'closed') {
+            this.pcmCtx = new AC();
+          }
           if (this.pcmCtx.state === 'suspended') {
             this.pcmCtx.resume().catch(() => {});
           }
@@ -4721,10 +4722,18 @@
         }
 
         try {
-          this.mediaStream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-          });
-          if (!this.active) { this._stopStream(); return; }
+          const hasLiveMic = this.mediaStream
+            && this.mediaStream.active
+            && this.mediaStream.getAudioTracks().some(t => t.readyState === 'live');
+          if (hasLiveMic) {
+            this.mediaStream.getAudioTracks().forEach(t => { t.enabled = true; });
+          } else {
+            this._stopStream(true);
+            this.mediaStream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            });
+          }
+          if (!this.active) { this._stopStream(false); return; }
 
           if (this.pcmCtx && this.pcmCtx.state === 'suspended') {
             await this.pcmCtx.resume().catch(() => {});
@@ -4806,15 +4815,23 @@
         }
       },
 
-      _stopPcmGraph() {
+      _stopPcmGraph(closeCtx = false) {
         try { if (this.pcmProcessor) { this.pcmProcessor.onaudioprocess = null; this.pcmProcessor.disconnect(); } } catch (_) {}
         try { if (this.pcmSource) this.pcmSource.disconnect(); } catch (_) {}
         try { if (this.pcmGain) this.pcmGain.disconnect(); } catch (_) {}
-        try { if (this.pcmCtx) this.pcmCtx.close(); } catch (_) {}
         this.pcmProcessor = null;
         this.pcmSource = null;
         this.pcmGain = null;
-        this.pcmCtx = null;
+        if (this.pcmCtx) {
+          try {
+            if (closeCtx) {
+              this.pcmCtx.close();
+              this.pcmCtx = null;
+            } else if (this.pcmCtx.state === 'running') {
+              this.pcmCtx.suspend().catch(() => {});
+            }
+          } catch (_) {}
+        }
       },
 
       _startVolumeMeter(stream, wrapId, barId) {
@@ -5044,12 +5061,17 @@
         }, 100);
       },
 
-      _stopStream() {
+      _stopStream(forceRelease = false) {
         this._stopVolumeMeter();
-        this._stopPcmGraph();
+        this._stopPcmGraph(forceRelease);
         if (this.mediaStream) {
-          this.mediaStream.getTracks().forEach(t => t.stop());
-          this.mediaStream = null;
+          if (forceRelease) {
+            this.mediaStream.getTracks().forEach(t => t.stop());
+            this.mediaStream = null;
+          } else {
+            // Soft-mute tracks & keep stream alive so iOS Safari never asks Mic permission again in this session!
+            this.mediaStream.getTracks().forEach(t => { t.enabled = false; });
+          }
         }
       },
 
@@ -8569,6 +8591,10 @@ Return JSON:
         setPikaState('idle', '⚡ Pika & Lita sẵn sàng rồi!', `Pika Pika! ${greet.vi}`);
       }
     }
+
+    window.addEventListener('pagehide', () => {
+      try { VoiceEngine._stopStream(true); } catch (_) {}
+    });
 
     initApp();
   </script>
