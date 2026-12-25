@@ -1985,6 +1985,132 @@
       color: #1B7A43;
     }
 
+    /* CAMBRIDGE YLE MODULE & VI->EN COACH CARD */
+    .cam-card {
+      background: linear-gradient(180deg, #FFFDF5 0%, #F3F8FF 100%);
+      border: 2px solid #90CAF9;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+    .cam-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .cam-shield-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #EDE7F6;
+      border: 1.5px solid #B39DDB;
+      color: #4527A0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .cam-visual {
+      font-size: 56px;
+      line-height: 1.15;
+      margin: 6px 0 8px;
+    }
+    .cam-tf-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 340px;
+      margin: 12px auto 6px;
+    }
+    .cam-abc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 6px;
+    }
+    .cam-abc-btn {
+      border: 2.5px solid #FFE082;
+      background: #FFF;
+      border-radius: 16px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-weight: 800;
+      color: var(--brown);
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .cam-abc-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .cam-abc-btn.ok { background: #E8F8F0; border-color: var(--green); color: #1B7A43; }
+    .cam-abc-btn.wrong { background: #FFEBEE; border-color: var(--red); color: #C62828; }
+    .cam-abc-btn .cam-opt-ico { font-size: 34px; line-height: 1.1; }
+    .cam-abc-btn .cam-opt-lbl { font-size: 12px; }
+    .cam-letter-bank, .cam-letter-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .cam-l-slot {
+      min-width: 38px;
+      height: 42px;
+      border: 2.5px dashed #FFB300;
+      border-radius: 11px;
+      background: #FFF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--orange-dark);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .cam-l-slot.filled { border-style: solid; border-color: var(--orange); background: #FFF8DC; }
+    .cam-l-tile {
+      min-width: 38px;
+      height: 40px;
+      border: 2px solid #90CAF9;
+      border-radius: 11px;
+      background: #E3F2FD;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1565C0;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+    .cam-l-tile.used { opacity: 0.3; pointer-events: none; }
+    .coach-translate-card {
+      background: linear-gradient(135deg, #E8F8F0 0%, #FFFDF2 100%);
+      border: 2px solid #2ECC71 !important;
+    }
+    .coach-phonetic-line {
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: #E3F2FD;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0D47A1;
+      line-height: 1.45;
+    }
+    .coach-practice-result {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #FFF;
+      border: 2px solid #FFE082;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
     /* CONFETTI */
     .confetti-piece {
       position: fixed;
@@ -2231,6 +2357,7 @@
       <div class="starter-subtabs">
         <div class="level-tabs" id="starterSubTabs">
           <button class="pill-btn active" data-sub="teacher" type="button">⚡ Dạy Lita</button>
+          <button class="pill-btn" data-sub="cambridge" type="button">🎓 Cambridge</button>
           <button class="pill-btn" data-sub="abc" type="button">🔤 A–Z</button>
           <button class="pill-btn" data-sub="numbers" type="button">🔢 Số 1–100</button>
           <button class="pill-btn" data-sub="clock" type="button">🕒 Giờ</button>
@@ -2589,6 +2716,37 @@
           </div>
         </div>
       </div>
+
+      <!-- SUB 6: CAMBRIDGE YOUNG LEARNERS (PRE-A1 STARTERS -> A1 MOVERS -> A2 FLYERS) -->
+      <div id="starter-cambridge" style="display:none;">
+        <div class="unit-strip" id="camLevelStrip" style="margin-bottom:6px;">
+          <button class="unit-chip active" data-clevel="starters" type="button">🏅 Pre-A1 Starters (7–8t)</button>
+          <button class="unit-chip" data-clevel="movers" type="button">🥈 A1 Movers (8–10t)</button>
+          <button class="unit-chip" data-clevel="flyers" type="button">🥇 A2 Flyers (10–12t)</button>
+        </div>
+
+        <div class="unit-strip" id="camSkillStrip">
+          <button class="unit-chip active" data-cskill="tf" type="button">📖 Đọc Đúng ✓ / Sai ✗</button>
+          <button class="unit-chip" data-cskill="unscramble" type="button">🧩 Xếp Chữ (Part 3)</button>
+          <button class="unit-chip" data-cskill="listen" type="button">🎧 Nghe Chọn A/B/C</button>
+          <button class="unit-chip" data-cskill="speaking" type="button">🗣️ Giám Khảo Hỏi Nói</button>
+        </div>
+
+        <div class="cam-card" id="camStageCard">
+          <div class="cam-badge-row">
+            <span class="stat-badge" id="camItemBadge">🏅 Starters • Câu 1 / 12</span>
+            <span class="cam-shield-bar" id="camShields">🛡️ 0/5 Khiên</span>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-soft btn-sm" id="btnCamPrev" type="button">⬅️</button>
+              <button class="btn btn-soft btn-sm" id="btnCamNext" type="button">➡️</button>
+              <button class="btn btn-primary btn-sm" id="btnCamAI" type="button" title="Tạo thêm bài chuẩn Cambridge bằng AI">✨ AI</button>
+            </div>
+          </div>
+
+          <div id="camExerciseBody"></div>
+          <div id="camFeedback" style="margin-top:10px;font-size:13.5px;font-weight:800;color:#8D4E00;min-height:20px;line-height:1.45;"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 1: SPEAKING & SCORING -->
@@ -2637,8 +2795,11 @@
       <div class="topic-bar">
         <div class="topic-chips" id="chatTopics"></div>
         <div class="chat-mini-actions">
-          <button class="pill-btn" id="btnHandsFree" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">🔄 Rảnh tay: TẮT</button>
-          <button class="pill-btn" id="btnChatReset" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;" title="Bắt đầu lại cuộc trò chuyện">🔁 Mới</button>
+          <button class="pill-btn active" id="btnChatViMode" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;" title="Bé nói Tiếng Việt, Pika dịch ngược sang Tiếng Anh chuẩn Cambridge và dạy phát âm">🇻🇳 Bé nói Việt → Pika dạy Anh</button>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="pill-btn" id="btnHandsFree" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;">🔄 Rảnh tay</button>
+            <button class="pill-btn" id="btnChatReset" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Bắt đầu lại cuộc trò chuyện">🔁 Mới</button>
+          </div>
         </div>
       </div>
 
@@ -2810,8 +2971,8 @@
       <div class="field-group">
         <label class="field-label" for="accentSelect">🔊 Chuẩn Phát Âm Tiếng Anh &amp; Giọng Bản Xứ</label>
         <select id="accentSelect">
-          <option value="en-US">🇺🇸 Anh – Mỹ (US — chuẩn Oxford Phonics World &amp; Everybody Up)</option>
-          <option value="en-GB">🇬🇧 Anh – Anh (UK — chuẩn Cambridge Starters)</option>
+          <option value="en-GB">🇬🇧 Anh – Anh (UK — Chuẩn Hệ Cambridge Starters → Flyers)</option>
+          <option value="en-US">🇺🇸 Anh – Mỹ (US — Chuẩn Oxford Phonics &amp; Everybody Up)</option>
         </select>
         <label class="toggle-row" style="margin-top:8px;">
           <span>Giọng đọc trực tuyến chất lượng cao (Việt chuẩn Hà Nội + Anh bản xứ MP3)</span>
@@ -3152,7 +3313,18 @@
       song: 'bài hát', songs: 'bài hát', picture: 'bức tranh', pictures: 'tranh', hobby: 'sở thích',
       idea: 'ý kiến', energy: 'năng lượng', game: 'trò chơi', games: 'trò chơi', queen: 'nữ hoàng',
       king: 'nhà vua', violin: 'đàn vĩ cầm', igloo: 'lều tuyết', pika: 'Pika',
-      lita: 'Tuệ Nhi (Lita)', tue: 'Tuệ', nhi: 'Nhi', real: 'thật', nickname: 'biệt danh', best: 'thân nhất'
+      lita: 'Tuệ Nhi (Lita)', tue: 'Tuệ', nhi: 'Nhi', real: 'thật', nickname: 'biệt danh', best: 'thân nhất',
+      // Cambridge YLE (Starters -> Movers -> Flyers) vocabulary
+      colour: 'màu sắc', favourite: 'yêu thích', mum: 'mẹ', got: 'có', pet: 'thú cưng',
+      giraffe: 'hươu cao cổ', hippo: 'hà mã', crocodile: 'cá sấu', horse: 'con ngựa', sheep: 'con cừu', cow: 'con bò', chicken: 'con gà',
+      mango: 'quả xoài', pineapple: 'quả dứa', watermelon: 'dưa hấu', coconut: 'quả dừa', burger: 'bánh burger', chips: 'khoai chiên', sausage: 'xúc xích',
+      football: 'bóng đá', swimming: 'bơi lội', tennis: 'quần vợt', basketball: 'bóng rổ', badminton: 'cầu lông',
+      bedroom: 'phòng ngủ', kitchen: 'nhà bếp', living: 'phòng khách', sofa: 'ghế sô-pha', desk: 'bàn học', rubber: 'cục tẩy', crayon: 'bút sáp màu',
+      dress: 'chiếc váy', skirt: 'chân váy', trousers: 'quần dài', socks: 'đôi tất', glasses: 'cặp kính',
+      train: 'tàu hỏa', bus: 'xe buýt', plane: 'máy bay', helicopter: 'trực thăng', lorry: 'xe tải', motorbike: 'xe máy',
+      yesterday: 'hôm qua', went: 'đã đi', bigger: 'to hơn', taller: 'cao hơn', faster: 'nhanh hơn',
+      usually: 'thường xuyên', always: 'luôn luôn', astronaut: 'phi hành gia', museum: 'bảo tàng', pilot: 'phi công', scientist: 'nhà khoa học',
+      eating: 'đang ăn', reading: 'đang đọc', drawing: 'đang vẽ', sleeping: 'đang ngủ', running: 'đang chạy', jumping: 'đang nhảy'
     };
 
     function getWordGlossVi(rawTok) {
@@ -3291,7 +3463,17 @@
       hobby: '/ˈhɑː.bi/', idea: '/aɪˈdiː.ə/', energy: '/ˈen.ər.dʒi/', game: '/ɡeɪm/', games: '/ɡeɪmz/',
       queen: '/kwiːn/', king: '/kɪŋ/', violin: '/ˌvaɪ.əˈlɪn/', igloo: '/ˈɪɡ.luː/', pika: '/ˈpiː.kə/',
       lita: '/ˈliː.tə/', tue: '/tweɪ/', nhi: '/niː/', real: '/riːl/', nickname: '/ˈnɪk.neɪm/', best: '/best/',
-      hundred: '/ˈhʌn.drəd/', pop: '/pɑːp/', letter: '/ˈlet.ər/', english: '/ˈɪŋ.ɡlɪʃ/', word: '/wɜːrd/'
+      hundred: '/ˈhʌn.drəd/', pop: '/pɑːp/', letter: '/ˈlet.ər/', english: '/ˈɪŋ.ɡlɪʃ/', word: '/wɜːrd/',
+      colour: '/ˈkʌl.ər/', favourite: '/ˈfeɪ.vər.ɪt/', mum: '/mʌm/', got: '/ɡɒt/', pet: '/pet/',
+      giraffe: '/dʒəˈrɑːf/', hippo: '/ˈhɪp.oʊ/', crocodile: '/ˈkrɒk.ə.daɪl/', horse: '/hɔːrs/', sheep: '/ʃiːp/', cow: '/kaʊ/', chicken: '/ˈtʃɪk.ɪn/',
+      mango: '/ˈmæŋ.ɡoʊ/', pineapple: '/ˈpaɪn.æp.əl/', watermelon: '/ˈwɔː.tər.mel.ən/', coconut: '/ˈkoʊ.kə.nʌt/', burger: '/ˈbɜːr.ɡər/', chips: '/tʃɪps/', sausage: '/ˈsɒs.ɪdʒ/',
+      football: '/ˈfʊt.bɔːl/', swimming: '/ˈswɪm.ɪŋ/', tennis: '/ˈten.ɪs/', basketball: '/ˈbɑːs.kɪt.bɔːl/', badminton: '/ˈbæd.mɪn.tən/',
+      bedroom: '/ˈbed.ruːm/', kitchen: '/ˈkɪtʃ.ɪn/', sofa: '/ˈsoʊ.fə/', desk: '/desk/', rubber: '/ˈrʌb.ər/', crayon: '/ˈkreɪ.ən/',
+      dress: '/dres/', skirt: '/skɜːrt/', trousers: '/ˈtraʊ.zərz/', socks: '/sɒks/', glasses: '/ˈɡlɑː.sɪz/',
+      train: '/treɪn/', bus: '/bʌs/', plane: '/pleɪn/', helicopter: '/ˈhel.ɪ.kɒp.tər/', lorry: '/ˈlɒr.i/', motorbike: '/ˈmoʊ.tər.baɪk/',
+      yesterday: '/ˈjes.tər.deɪ/', went: '/went/', bigger: '/ˈbɪɡ.ər/', taller: '/ˈtɔː.lər/', faster: '/ˈfɑːs.tər/',
+      usually: '/ˈjuː.ʒu.ə.li/', always: '/ˈɔːl.weɪz/', astronaut: '/ˈæs.trə.nɔːt/', museum: '/mjuːˈziː.əm/', pilot: '/ˈpaɪ.lət/', scientist: '/ˈsaɪ.ən.tɪst/',
+      eating: '/ˈiː.tɪŋ/', reading: '/ˈriː.dɪŋ/', drawing: '/ˈdrɔː.ɪŋ/', sleeping: '/ˈsliː.pɪŋ/', running: '/ˈrʌn.ɪŋ/', jumping: '/ˈdʒʌm.pɪŋ/'
     };
 
     const WORD_IPA_UK_OVERRIDES = {
@@ -3301,7 +3483,10 @@
       bird: '/bɜːd/', girl: '/ɡɜːl/', shirt: '/ʃɜːt/', short: '/ʃɔːt/', word: '/wɜːd/',
       dog: '/dɒɡ/', doll: '/dɒl/', hot: '/hɒt/', not: '/nɒt/', clock: '/klɒk/', what: '/wɒt/', want: '/wɒnt/',
       bath: '/bɑːθ/', fast: '/fɑːst/', past: '/pɑːst/', half: '/hɑːf/', after: '/ˈɑːf.tə/',
-      zebra: '/ˈzeb.rə/', banana: '/bəˈnɑː.nə/', new: '/njuː/', hello: '/həˈləʊ/', go: '/ɡəʊ/', home: '/həʊm/'
+      zebra: '/ˈzeb.rə/', banana: '/bəˈnɑː.nə/', new: '/njuː/', hello: '/həˈləʊ/', go: '/ɡəʊ/', home: '/həʊm/',
+      colour: '/ˈkʌl.ə/', favourite: '/ˈfeɪ.vər.ɪt/', horse: '/hɔːs/', burger: '/ˈbɜː.ɡə/', skirt: '/skɜːt/',
+      trousers: '/ˈtraʊ.zəz/', rubber: '/ˈrʌb.ə/', helicopter: '/ˈhel.ɪ.kɒp.tə/', motorbike: '/ˈməʊ.tə.baɪk/',
+      yesterday: '/ˈjes.tə.deɪ/', bigger: '/ˈbɪɡ.ə/', taller: '/ˈtɔː.lə/', faster: '/ˈfɑːs.tə/', watermelon: '/ˈwɔː.tə.mel.ən/'
     };
 
     // Strict IPA-aligned Vietnamese reading hints (NEVER turn final -l into -n, NEVER cut bear into "be")
@@ -3363,7 +3548,17 @@
       hobby: 'HÓP-bi', idea: 'Ai-ĐIA', energy: 'E-nơ-gi', game: 'Gây-mờ', games: 'Gây-mờ-dờ',
       queen: 'Quin', king: 'Kinh', violin: 'Vai-ơ-LIN', igloo: 'ÍG-lu', pika: 'PI-ka',
       lita: 'LI-ta', tue: 'Tuệ', nhi: 'Nhi', real: 'Ria-ồ', nickname: 'NÍCH-nây-mờ', best: 'Bét-xờ-tờ',
-      hundred: 'HĂN-đờ-rợt', pop: 'Po-pờ', letter: 'LÉT-tơ', english: 'ING-lít-shờ', word: 'Uơ(r)-đờ'
+      hundred: 'HĂN-đờ-rợt', pop: 'Po-pờ', letter: 'LÉT-tơ', english: 'ING-lít-shờ', word: 'Uơ(r)-đờ',
+      colour: 'CƠ-lơ', favourite: 'PHÂY-vơ-rít', mum: 'Măm', got: 'Gót-tờ', pet: 'Pét-tờ',
+      giraffe: 'Giơ-RÁP-phờ', hippo: 'HÍP-pâu', crocodile: 'CRO-cơ-đai-ồ', horse: 'Ho(r)-xờ', sheep: 'Shi-pờ', cow: 'Cao', chicken: 'CHÍ-kìn',
+      mango: 'MÉNG-gâu', pineapple: 'PAI-nép-pồ', watermelon: 'UO-tơ-ME-lừn', coconut: 'CÂU-cơ-nắt', burger: 'BƠ(r)-gơ', chips: 'Chíp-xờ', sausage: 'XO-xít-giờ',
+      football: 'PHÚT-bo-ồ', swimming: 'Xờ-UIM-ming', tennis: 'TE-nít-xờ', basketball: 'BÁT-xờ-kít-bo-ồ', badminton: 'BÉT-min-từn',
+      bedroom: 'BÉT-đờ-rum', kitchen: 'KÍT-chừn', sofa: 'XÂU-phơ', desk: 'Đét-xờ-kờ', rubber: 'RĂ-bơ', crayon: 'Cờ-RÂY-ờn',
+      dress: 'Đờ-rét-xờ', skirt: 'Xờ-KƠ(r)-tờ', trousers: 'TRAO-dơ-dờ', socks: 'Xo-kờ-xờ', glasses: 'Gờ-LA-xì-dờ',
+      train: 'Trây-nờ', bus: 'Bắt-xờ', plane: 'Pờ-lây-nờ', helicopter: 'HE-li-cóp-tơ', lorry: 'LO-ri', motorbike: 'MÂU-tơ-bai-kờ',
+      yesterday: 'YÉT-xờ-tơ-đây', went: 'Uen-tờ', bigger: 'BI-gơ', taller: 'TO-lơ', faster: 'PHA-xờ-tơ',
+      usually: 'YIU-giu-ơ-li', always: 'O-ồ-uây-dờ', astronaut: 'ÁT-xờ-trơ-nót', museum: 'Miu-DI-ằm', pilot: 'PAI-lợt', scientist: 'XAI-ờn-tít-xờ-tờ',
+      eating: 'I-ting', reading: 'RI-đing', drawing: 'Đờ-RO-ing', sleeping: 'Xờ-LÍP-ping', running: 'RĂN-ning', jumping: 'GIĂM-ping'
     };
 
     function getWordIpa(rawTok) {
@@ -3597,9 +3792,14 @@
       completedNum: loadJSON('pika_done_num', []),
       completedClock: loadJSON('pika_done_clock', []),
       completedDaily: loadJSON('pika_done_daily', []),
+      completedCam: loadJSON('pika_done_cam', []),
+      camLevel: localStorage.getItem('pika_cam_level') || 'starters',
+      camSkill: 'tf',
+      camIdx: 0,
+      chatViMode: localStorage.getItem('pika_chat_vi_mode') !== '0',
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
       viRate: Number(localStorage.getItem('pika_vi_rate') || 1.18),
-      accent: localStorage.getItem('pika_accent') === 'en-GB' ? 'en-GB' : 'en-US',
+      accent: localStorage.getItem('pika_accent') === 'en-US' ? 'en-US' : 'en-GB',
       nativeAudioEnabled: localStorage.getItem('pika_native_audio') !== '0',
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
       voiceEnginePref: localStorage.getItem('pika_voice_engine') || 'auto',
@@ -3645,6 +3845,7 @@
         localStorage.setItem('pika_done_num', JSON.stringify(state.completedNum));
         localStorage.setItem('pika_done_clock', JSON.stringify(state.completedClock));
         localStorage.setItem('pika_done_daily', JSON.stringify(state.completedDaily));
+        localStorage.setItem('pika_done_cam', JSON.stringify(state.completedCam));
         localStorage.setItem('pika_daily_log', JSON.stringify(state.dailyLog));
       } catch (e) {
         console.warn('localStorage full or unavailable:', e);
@@ -3656,6 +3857,8 @@
         localStorage.setItem('pika_rate', String(state.rate));
         localStorage.setItem('pika_vi_rate', String(state.viRate));
         localStorage.setItem('pika_accent', state.accent);
+        localStorage.setItem('pika_cam_level', state.camLevel);
+        localStorage.setItem('pika_chat_vi_mode', state.chatViMode ? '1' : '0');
         localStorage.setItem('pika_native_audio', state.nativeAudioEnabled ? '1' : '0');
         localStorage.setItem('pika_mic_mode', state.micMode);
         localStorage.setItem('pika_voice_engine', state.voiceEnginePref);
@@ -3818,8 +4021,8 @@
       $('statStreak').textContent = '🔥 ' + streak;
       $('pikaRankTag').textContent = rank.label;
       $('brandSubtitle').textContent = state.childName && state.childName.toLowerCase() !== 'lita'
-        ? `Bạn Pika dạy tiếng Anh cho ${state.childName} ⚡`
-        : 'Bạn Pika dạy tiếng Anh cho Tuệ Nhi (Lita) ⚡';
+        ? `Tiếng Anh Hệ Cambridge cùng Pika cho ${state.childName} ⚡`
+        : 'Tiếng Anh Hệ Cambridge (Starters → Flyers) cho Tuệ Nhi (Lita) ⚡';
       renderDailyGoals();
 
       if (state.scores.length) {
@@ -4459,11 +4662,16 @@
       return [p, ...defaults.filter(m => m !== p)];
     }
 
-    async function transcribeWithGeminiAudio(blob, mime) {
+    async function transcribeWithGeminiAudio(blob, mime, langMode = 'en') {
       if (!state.apiKey || !blob || blob.size < 200) return '';
       const b64 = await blobToBase64(blob);
       const cleanMime = (mime || 'audio/wav').split(';')[0];
       const models = getGeminiModelChain(state.aiModel);
+      const promptTxt = langMode === 'vi'
+        ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child or parent). If they speak Vietnamese, transcribe exact Northern Vietnamese with proper diacritics. If they speak English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text"}. Do NOT output timestamps. If only silence/noise, return {"text": ""}.'
+        : (langMode === 'auto'
+          ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child practicing English). They may speak EITHER Vietnamese OR English. Transcribe EXACTLY in the language spoken (with full Vietnamese diacritics if Vietnamese, or exact English if English). Return ONLY JSON: {"text": "exact spoken text"}. If only silence/noise, return {"text": ""}.'
+          : 'Listen carefully to the English speech in this audio (spoken by a Vietnamese child or parent practicing English). Return ONLY JSON: {"text": "exact spoken english words"}. Do NOT output timestamps. If only silence/noise, return {"text": ""}.');
       for (const model of models) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
@@ -4474,7 +4682,7 @@
               contents: [{
                 parts: [
                   { inline_data: { mime_type: cleanMime, data: b64 } },
-                  { text: 'Listen carefully to the English speech in this audio (spoken by a Vietnamese child or parent practicing English). Return ONLY JSON: {"text": "exact spoken english words"}. Do NOT output timestamps. If only silence/noise, return {"text": ""}.' }
+                  { text: promptTxt }
                 ]
               }],
               generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
@@ -4494,6 +4702,8 @@
       active: false,
       finishing: false,
       mode: 'stt', // 'stt' | 'gemini-audio' | 'whisper'
+      langMode: 'en', // 'en' | 'vi' | 'auto'
+      lastOpts: null,
       recognition: null,
       mediaRecorder: null,
       mediaStream: null,
@@ -4557,11 +4767,13 @@
         $('liveMeterWrap').classList.remove('show');
       },
 
-      start(onComplete) {
+      start(onComplete, opts = {}) {
         if (this.active) this.cancel();
         stopSpeaking();
 
         this.lastCallback = onComplete;
+        this.lastOpts = opts || {};
+        this.langMode = (opts && opts.langMode) ? opts.langMode : 'en';
         this.active = true;
         this.finishing = false;
         this.cancelled = false;
@@ -4578,9 +4790,11 @@
 
         this._clearDiag();
         $('liveVoicePanel').classList.add('active');
-        $('liveStatusText').textContent = '🟡 Đang bật micro...';
-        $('liveTranscript').innerHTML = '<span class="interim">Đang kết nối micro, chờ 1 chút nhé...</span>';
-        setPikaState('listening', '🎙️ Đang mở micro...', `Pika đang lắng nghe ${childGreetingName()} đây! 👂`);
+        $('liveStatusText').textContent = this.langMode === 'vi' ? '🟡 Đang bật micro nghe Tiếng Việt...' : '🟡 Đang bật micro...';
+        $('liveTranscript').innerHTML = this.langMode === 'vi'
+          ? '<span class="interim">🇻🇳 Bé cứ nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh &amp; dạy đọc nhé!</span>'
+          : '<span class="interim">Đang kết nối micro, chờ 1 chút nhé...</span>';
+        setPikaState('listening', this.langMode === 'vi' ? '🇻🇳 Pika đang nghe Tiếng Việt...' : '🎙️ Đang mở micro...', `Pika đang lắng nghe ${childGreetingName()} đây! 👂`);
 
         // 1. Check insecure HTTP context
         if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
@@ -4589,6 +4803,26 @@
         }
 
         const pref = state.voiceEnginePref || 'auto';
+
+        // If listening for Vietnamese: prefer Gemini Audio (best on iPhone!) or browser vi-VN STT (Whisper tiny.en is English-only!)
+        if (this.langMode === 'vi') {
+          if (state.apiKey && this.canRecordAudio() && (pref === 'gemini-audio' || pref === 'auto' || Platform.isIOS)) {
+            this._startPcmMode('gemini-audio');
+            return;
+          }
+          if (this.isSupported()) {
+            this.mode = 'stt';
+            this._spawnRecognition();
+            if (state.micMode === 'auto4s') {
+              $('countdownWrap').style.display = 'block';
+              this._resetTimer(8000, 'Chờ bé nói tiếng Việt');
+            } else {
+              $('countdownWrap').style.display = 'none';
+              $('liveTimerLabel').textContent = '✋ Tự bấm dừng khi nói xong';
+            }
+            return;
+          }
+        }
 
         // 2. Explicit Gemini AI Audio mode
         if (pref === 'gemini-audio') {
@@ -4873,7 +5107,7 @@
       _spawnRecognition() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         const rec = new SR();
-        rec.lang = 'en-US';
+        rec.lang = this.langMode === 'vi' ? 'vi-VN' : (state.accent || 'en-GB');
         rec.continuous = !Platform.isMobile;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
@@ -5152,7 +5386,7 @@
           if (currentMode === 'gemini-audio') {
             $('liveStatusText').textContent = '🤖 Gemini AI đang nghe & chấm điểm...';
             $('liveTranscript').innerHTML = `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`;
-            text = await transcribeWithGeminiAudio(wavBlob, 'audio/wav');
+            text = await transcribeWithGeminiAudio(wavBlob, 'audio/wav', this.langMode);
           } else {
             if (!WhisperLocal.pipe) {
               $('liveStatusText').textContent = `🧠 Đang tải AI nghe lần đầu (${WhisperLocal.lastPct || 10}%)...`;
@@ -5261,7 +5495,7 @@
             if (!wasCancelled && !isManualText && currentMode === 'gemini-audio') {
               $('liveStatusText').textContent = '🤖 Pika AI đang nghe & chấm điểm...';
               $('liveTranscript').innerHTML = '<span class="interim">⏳ Đang phân tích giọng bé...</span>';
-              const aiText = await transcribeWithGeminiAudio(blob, mime);
+              const aiText = await transcribeWithGeminiAudio(blob, mime, this.langMode);
               closeAndDeliver(aiText, url);
             } else {
               closeAndDeliver(transcript, url);
@@ -5286,8 +5520,9 @@
     $('btnVoiceCancel').onclick = () => VoiceEngine.cancel();
     $('btnVoiceRetry').onclick = () => {
       const cb = VoiceEngine.lastCallback;
+      const opts = VoiceEngine.lastOpts || {};
       VoiceEngine.cancel();
-      if (cb) VoiceEngine.start(cb);
+      if (cb) VoiceEngine.start(cb, opts);
     };
     $('btnVoiceTypeToggle').onclick = () => {
       $('liveFallbackRow').classList.toggle('show');
@@ -5668,11 +5903,220 @@
     };
 
     // =========================================================
-    // 9. TAB 2: DAILY CONVERSATION WITH PIKA
+    // 9. TAB 2: CAMBRIDGE CONVERSATION + VIETNAMESE -> ENGLISH PRONUNCIATION COACH
     // =========================================================
     function formatChildPlaceholder(str) {
       const name = state.childName || 'Lita';
       return String(str || '').replace(/\{childName\}/g, name);
+    }
+
+    function updateChatModeUI() {
+      const btn = $('btnChatViMode');
+      if (btn) {
+        btn.classList.toggle('active', state.chatViMode);
+        btn.textContent = state.chatViMode ? '🇻🇳 Bé nói Việt → Pika dạy Anh' : '🇬🇧 Bé nói Tiếng Anh';
+      }
+      const vBtn = $('btnChatVoice');
+      if (vBtn) vBtn.textContent = state.chatViMode ? '🎤 Nói Việt' : '🎤 Nói Anh';
+      const inp = $('chatInput');
+      if (inp) inp.placeholder = state.chatViMode ? 'Nói hoặc gõ tiếng Việt (vd: Con thích mèo)...' : 'Gõ tiếng Anh trả lời Pika...';
+    }
+
+    $('btnChatViMode').onclick = () => {
+      state.chatViMode = !state.chatViMode;
+      savePrefs();
+      updateChatModeUI();
+      setPikaState('idle',
+        state.chatViMode ? '🇻🇳 Chế độ: Bé nói Việt → Pika dạy Anh' : '🇬🇧 Chế độ: Trò chuyện Tiếng Anh Cambridge',
+        state.chatViMode
+          ? `${childGreetingName()} cứ nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy từng từ nhé!`
+          : `Bây giờ ${childGreetingName()} nói trực tiếp bằng Tiếng Anh để Pika chấm điểm chuẩn Cambridge nhé!`
+      );
+    };
+
+    function isVietnameseInput(text) {
+      const s = String(text || '').trim();
+      if (!s) return false;
+      // Contains Vietnamese diacritics
+      if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(s)) return true;
+      // Clearly common unaccented Vietnamese words
+      const low = s.toLowerCase();
+      if (/\b(con|toi|minh|thich|muon|ten|tuoi|meo|cho|ban|chao|khong|uong|nha|hoc|mau|dep|vui|doi|khat|bo|me|di|choi|qua|cam on|xin loi|tam biet)\b/.test(low) && !/\b(i am|my name|i like|it is|hello|good|what|how|yes|thank|have)\b/.test(low)) return true;
+      return false;
+    }
+
+    function offlineTranslateViToEn(viText) {
+      const low = String(viText || '').toLowerCase();
+      const name = state.childName || 'Lita';
+      const rules = [
+        { re: /tên.*(là|của)|gọi.*là/, en: `Hello Pika! My name is ${name}.`, tip: `Nhớ đọc "name" là Nây-mờ và bật nhẹ âm cuối nhé!`, chunks: ['Hello Pika!', `My name is ${name}.`], followEn: 'Lovely name! How old are you?', followVi: 'Tên đẹp quá! Bạn mấy tuổi rồi?' },
+        { re: /(6|sáu)\s*tuổi/, en: 'I am six years old.', tip: 'Đọc "six" có âm xì nhẹ ở cuối (Sích-xờ) và "years" có âm -dờ nhé!', chunks: ['I am six', 'years old.'], followEn: 'Great! What is your favourite colour?', followVi: 'Giỏi quá! Màu yêu thích của bạn là gì?' },
+        { re: /(7|bảy|bẩy)\s*tuổi/, en: 'I am seven years old.', tip: 'Đọc "seven" là XE-vừn (2 âm rõ ràng) và "years" có âm -z nhẹ cuối nhé!', chunks: ['I am seven', 'years old.'], followEn: 'Wonderful! Have you got a pet?', followVi: 'Tuyệt vời! Bạn có nuôi thú cưng không?' },
+        { re: /(8|tám)\s*tuổi/, en: 'I am eight years old.', tip: 'Đọc "eight" là Ây-tờ (âm đôi ây + bật t nhẹ), không đọc là ết nhé!', chunks: ['I am eight', 'years old.'], followEn: 'Awesome! What is your favourite animal?', followVi: 'Tuyệt vời! Con vật yêu thích của bạn là gì?' },
+        { re: /chào buổi sáng/, en: 'Good morning, Pika!', tip: 'Đọc "morning" nhấn âm đầu MO-ning nhé!', chunks: ['Good morning,', 'Pika!'], followEn: 'Good morning! How are you today?', followVi: 'Chào buổi sáng! Hôm nay bạn có khỏe không?' },
+        { re: /chúc ngủ ngon|đi ngủ/, en: 'Good night, Pika!', tip: 'Nhớ bật nhẹ âm -t ở cuối từ "night" (Nai-tờ) nhé!', chunks: ['Good night,', 'Pika!'], followEn: 'Good night! Sweet dreams!', followVi: 'Chúc ngủ ngon! Mơ đẹp nhé!' },
+        { re: /tạm biệt/, en: 'Goodbye, Pika! See you tomorrow!', tip: 'Đọc "goodbye" nhấn âm hai Gút-BAI nhé!', chunks: ['Goodbye, Pika!', 'See you tomorrow!'], followEn: 'Bye! See you soon!', followVi: 'Tạm biệt! Hẹn sớm gặp lại nhé!' },
+        { re: /cảm ơn/, en: 'Thank you very much!', tip: 'Chữ "Th" trong "Thank" thè nhẹ đầu lưỡi giữa hai răng nhé!', chunks: ['Thank you', 'very much!'], followEn: 'You are welcome!', followVi: 'Không có gì đâu nhé!' },
+        { re: /xin lỗi/, en: 'I am sorry!', tip: 'Đọc "sorry" nhấn âm đầu XO-ri nhẹ nhàng nhé!', chunks: ['I am', 'sorry!'], followEn: 'That is okay, my friend!', followVi: 'Không sao đâu bạn thân ơi!' },
+        { re: /khỏe|tốt lắm|rất vui/, en: 'I am fine, thank you! And you?', tip: 'Bật rõ âm -n ở "fine" (Phai-nờ) và thè lưỡi ở "thank" nhé!', chunks: ['I am fine,', 'thank you!', 'And you?'], followEn: 'I am very happy today! What do you like doing?', followVi: 'Hôm nay mình vui lắm! Bạn thích làm gì nào?' },
+        { re: /mèo/, en: 'I like cute cats.', tip: 'Đọc "cats" có âm -t-s nhẹ ở cuối (Cét-xờ) nhé!', chunks: ['I like', 'cute cats.'], followEn: 'Meow! What colour is the cat?', followVi: 'Meo meo! Con mèo màu gì thế?' },
+        { re: /chó|cún/, en: 'I like cute dogs.', tip: 'Đọc "dogs" nhớ âm gờ + dờ cuối (Đo-gờ-dờ) nhé!', chunks: ['I like', 'cute dogs.'], followEn: 'Woof! Have you got a dog at home?', followVi: 'Gâu gâu! Ở nhà bạn có nuôi chú chó nào không?' },
+        { re: /gấu trúc/, en: 'I like pandas.', tip: 'Đọc "panda" nhấn âm đầu PÉN-đơ nhé!', chunks: ['I like', 'pandas.'], followEn: 'Pandas are black and white! Do you like the zoo?', followVi: 'Gấu trúc màu đen và trắng! Bạn có thích đi sở thú không?' },
+        { re: /gấu/, en: 'I like my teddy bear.', tip: 'Chú ý "bear" đọc là Be-ơ (trượt nhẹ âm ơ), không đọc là "be" nhé!', chunks: ['I like', 'my teddy bear.'], followEn: 'So cute! What colour is your teddy bear?', followVi: 'Dễ thương quá! Gấu bông của bạn màu gì?' },
+        { re: /thỏ/, en: 'I like white rabbits.', tip: 'Đọc "white" tròn môi Uai-tờ và "rabbits" là RÉ-bít-xờ nhé!', chunks: ['I like', 'white rabbits.'], followEn: 'Rabbits can jump very fast! What else do you like?', followVi: 'Thỏ nhảy nhanh lắm! Bạn còn thích con gì nữa?' },
+        { re: /hươu cao cổ/, en: 'I can see a tall giraffe.', tip: 'Đọc "giraffe" nhấn âm hai Giơ-RÁP-phờ nhé!', chunks: ['I can see', 'a tall giraffe.'], followEn: 'Giraffes have got very long necks!', followVi: 'Hươu cao cổ có chiếc cổ dài thật đấy!' },
+        { re: /voi/, en: 'It is a big elephant.', tip: 'Đọc "elephant" là E-li-phần-tờ, bật nhẹ âm cuối nhé!', chunks: ['It is', 'a big elephant.'], followEn: 'Elephants have got big ears! Do you like them?', followVi: 'Voi có đôi tai to lắm! Bạn có thích voi không?' },
+        { re: /kem/, en: 'I like eating ice cream.', tip: 'Đọc "ice" có âm xì (Ai-xờ) và "cream" là Cờ-rim nhé!', chunks: ['I like eating', 'ice cream.'], followEn: 'Yummy! Do you like strawberry or mango ice cream?', followVi: 'Ngon quá! Bạn thích kem dâu hay kem xoài?' },
+        { re: /uống nước|khát/, en: 'I am thirsty. Can I have some water, please?', tip: 'Đọc "water" là UO-tơ và "please" là Pờ-li-dờ rất lịch sự nhé!', chunks: ['I am thirsty.', 'Can I have some water, please?'], followEn: 'Here you are! Drink some cool water!', followVi: 'Của bạn đây! Uống chút nước mát nhé!' },
+        { re: /sữa/, en: 'I like drinking milk.', tip: 'Chú ý "milk" uốn lưỡi và bật nhẹ âm -k (Miu-kờ) nhé!', chunks: ['I like', 'drinking milk.'], followEn: 'Milk helps you grow tall! What food do you like?', followVi: 'Sữa giúp bé mau cao lớn! Bạn thích ăn món gì?' },
+        { re: /táo/, en: 'I like red apples.', tip: 'Đọc "apple" là ÉP-pồ (nhấn âm ÉP, uốn lưỡi -l) nhé!', chunks: ['I like', 'red apples.'], followEn: 'Apples are sweet and healthy! Do you like bananas too?', followVi: 'Táo ngọt và bổ lắm! Bạn có thích chuối nữa không?' },
+        { re: /đói|muốn ăn/, en: 'I am hungry. I want to eat food.', tip: 'Đọc "hungry" nhấn âm đầu HĂNG-gờ-ri nhé!', chunks: ['I am hungry.', 'I want to eat food.'], followEn: 'What would you like to eat today?', followVi: 'Hôm nay bạn muốn ăn món gì nào?' },
+        { re: /màu hồng/, en: 'My favourite colour is pink.', tip: 'Đọc "favourite" là PHÂY-vơ-rít và bật âm -k ở "pink" nhé!', chunks: ['My favourite colour', 'is pink.'], followEn: 'Pink is such a pretty colour! What else do you like?', followVi: 'Màu hồng xinh lắm! Bạn còn thích màu nào nữa?' },
+        { re: /màu xanh/, en: 'My favourite colour is blue.', tip: 'Đọc "blue" là Bờ-lu tròn môi nhé!', chunks: ['My favourite colour', 'is blue.'], followEn: 'Blue like the sky! What is in your school bag?', followVi: 'Xanh như bầu trời vậy! Trong cặp đi học của bạn có gì?' },
+        { re: /màu vàng/, en: 'My favourite colour is yellow.', tip: 'Đọc "yellow" là YE-lâu (nhấn âm đầu YE) nhé!', chunks: ['My favourite colour', 'is yellow.'], followEn: 'Yellow is Pika\'s colour too! Yay!', followVi: 'Màu vàng cũng là màu của Pika đấy! Thích quá!' },
+        { re: /màu đỏ/, en: 'My favourite colour is red.', tip: 'Đọc "red" nhớ bật âm -d ở cuối (Re-đờ) nhé!', chunks: ['My favourite colour', 'is red.'], followEn: 'Red is super bright! Have you got a red pencil?', followVi: 'Màu đỏ rực rỡ lắm! Bạn có bút chì đỏ không?' },
+        { re: /bóng đá|đá bóng/, en: 'I like playing football.', tip: 'Chú ý "football" đọc là PHÚT-bo-ồ (uốn lưỡi -l, không đọc là bon nhé)!', chunks: ['I like', 'playing football.'], followEn: 'Great sport! Can you swim too?', followVi: 'Môn thể thao tuyệt vời! Bạn có biết bơi không?' },
+        { re: /quả bóng|chơi bóng/, en: 'Can I play with the ball?', tip: 'Chú ý "ball" đọc là Bo-ồ (uốn đầu lưỡi lên chân răng), không đọc là Bon nhé!', chunks: ['Can I play', 'with the ball?'], followEn: 'Yes, let us play together!', followVi: 'Được chứ, chúng mình cùng chơi nào!' },
+        { re: /yêu bố mẹ|yêu gia đình|bố và mẹ/, en: 'I love my mum and dad.', tip: 'Trong tiếng Anh Cambridge, mẹ gọi thân mật là "mum" (Măm) và "love" có âm -v nhẹ cuối nhé!', chunks: ['I love', 'my mum and dad.'], followEn: 'What a happy family! Do you have a brother or sister?', followVi: 'Gia đình thật hạnh phúc! Bạn có anh chị em không?' },
+        { re: /đi học|trường/, en: 'I like going to school.', tip: 'Chú ý "school" đọc là Xờ-cu-ồ (uốn lưỡi âm -l cuối, không đọc là cun nhé)!', chunks: ['I like', 'going to school.'], followEn: 'What is in your school bag today?', followVi: 'Hôm nay trong cặp đi học của bạn có gì thế?' },
+        { re: /nắng|đẹp trời/, en: 'It is sunny today.', tip: 'Đọc "sunny" là XĂN-ni và "today" nhấn âm hai Tơ-ĐÂY nhé!', chunks: ['It is sunny', 'today.'], followEn: 'Let us go to the park!', followVi: 'Chúng mình ra công viên chơi nhé!' },
+        { re: /mưa/, en: 'It is rainy today.', tip: 'Đọc "rainy" là RÂY-ni nhé!', chunks: ['It is rainy', 'today.'], followEn: 'Remember to take your umbrella!', followVi: 'Nhớ mang theo chiếc ô nhé!' }
+      ];
+      for (const r of rules) {
+        if (r.re.test(low)) return { ...r, ipa: '', phoneticVi: '' };
+      }
+      return {
+        en: 'I want to talk with you, Pika!',
+        tip: 'Bố mẹ bật Gemini AI trong ⚙️ Cài đặt để Pika dịch chuẩn mọi câu tiếng Việt bất kỳ của bé nhé!',
+        chunks: ['I want to talk', 'with you, Pika!'],
+        followEn: 'I love talking with you! What is your favourite animal?',
+        followVi: 'Mình thích nói chuyện với bạn lắm! Con vật yêu thích của bạn là gì?',
+        ipa: '',
+        phoneticVi: ''
+      };
+    }
+
+    async function translateAndCoachViToEn(viText) {
+      const name = state.childName || 'Lita';
+      const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
+      if (state.apiKey) {
+        try {
+          const res = await callGemini(
+            `You are Pika, a warm Cambridge Young Learners (${camLvl}) English coach and best friend of a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
+The child just spoke in Vietnamese: "${viText}"
+Task:
+1. Translate her Vietnamese sentence into natural, simple, kid-friendly Cambridge British English (${camLvl} level, using UK spelling like colour/favourite/mum/have got when natural).
+2. Break the English sentence into 2-3 short practice chunks.
+3. Give accurate British English IPA for the sentence and an easy Vietnamese pronunciation guide using UPPERCASE for stressed syllables, "-ồ" for dark L (ball = Bo-ồ, NEVER Bon), "-ơ" for /eə/ (bear = Be-ơ), and light endings (-tờ/-đờ/-gờ/-kờ/-xờ/-vờ).
+4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use nhé/đấy/nào, NEVER Southern nha/nè) pointing out 1-2 key sounds/ending sounds to watch.
+5. Also add a warm short Cambridge-style follow-up reply + question from Pika so the conversation continues naturally.
+Return ONLY valid JSON:
+{
+  "en": "Natural Cambridge English translation (short, accurate)",
+  "ipa": "/accurate UK IPA/",
+  "phoneticVi": "Accurate Vietnamese reading guide with UPPERCASE stress",
+  "chunks": ["chunk 1", "chunk 2"],
+  "tip": "Short Northern Vietnamese pronunciation tip (1-2 sentences)",
+  "followEn": "Pika's short friendly Cambridge English response + simple question",
+  "followVi": "Natural Northern Vietnamese translation of followEn",
+  "suggestions": ["3 very short English reply ideas for next turn"]
+}`
+          );
+          if (res && res.en) return res;
+        } catch (e) {
+          console.warn('Gemini Vi->En coach fallback:', e);
+        }
+      }
+      return offlineTranslateViToEn(viText);
+    }
+
+    function appendUserViMessage(viText, audioUrl) {
+      state.chatHistory.push({ role: 'user', text: `[VI] ${viText}` });
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.innerHTML = `
+        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#1565C0;">👧 ${escapeHtml(state.childName || 'Lita')} nói Tiếng Việt:</div>
+        <div style="font-size:15.5px;font-weight:800;color:var(--brown);">"${escapeHtml(viText)}"</div>
+        ${audioUrl ? `<div class="msg-meta"><button class="pill-btn btn-sm js-play" type="button">▶️ Nghe lại</button></div>` : ''}
+      `;
+      const playBtn = div.querySelector('.js-play');
+      if (playBtn && audioUrl) playBtn.onclick = () => new Audio(audioUrl).play().catch(() => {});
+      $('chatBox').appendChild(div);
+      $('chatBox').scrollTop = $('chatBox').scrollHeight;
+    }
+
+    function appendCoachTranslationMessage(viOrig, coach) {
+      state.chatHistory.push({ role: 'bot', text: coach.en });
+      const chunks = (Array.isArray(coach.chunks) && coach.chunks.length) ? coach.chunks : [coach.en];
+      const div = document.createElement('div');
+      div.className = 'msg bot coach-translate-card';
+      div.innerHTML = `
+        <div style="margin-bottom:5px;font-size:12.5px;font-weight:900;color:#1B7A43;">🎓 Pika dịch sang Tiếng Anh (Chuẩn Cambridge):</div>
+        <div class="gloss-line">${renderGlossHtml(coach.en, false)}</div>
+        ${(coach.ipa || coach.phoneticVi) ? `<div class="coach-phonetic-line">🗣️ ${coach.ipa ? `<strong>${escapeHtml(coach.ipa)}</strong>` : ''}${coach.ipa && coach.phoneticVi ? ' • ' : ''}${coach.phoneticVi ? escapeHtml(coach.phoneticVi) : ''}</div>` : ''}
+        ${coach.tip ? `<div class="msg-tip">👄 <strong>Mẹo phát âm:</strong> ${escapeHtml(coach.tip)}</div>` : ''}
+        <div class="msg-meta">
+          <button class="pill-btn btn-sm js-slow-chunks" type="button">🔊 Đọc chậm từng cụm</button>
+          <button class="btn btn-mic btn-sm js-repeat-en" type="button" style="min-height:32px;padding:4px 11px;font-size:12.5px;">🎤 Lita đọc lại câu này!</button>
+        </div>
+        <div class="coach-practice-result js-practice-res" style="display:none;"></div>
+      `;
+
+      div.querySelector('.js-slow-chunks').onclick = () => {
+        const segs = [
+          { text: 'Lita nghe rồi nhẩm chậm từng cụm theo Pika nhé!', lang: 'vi-VN' },
+          ...chunks.map(c => ({ text: c, lang: state.accent, rate: 0.76 })),
+          { text: 'Cả câu đọc là:', lang: 'vi-VN' },
+          { text: coach.en, lang: state.accent, rate: 0.85 }
+        ];
+        speakQueue(segs);
+      };
+
+      div.querySelector('.js-repeat-en').onclick = () => {
+        const resBox = div.querySelector('.js-practice-res');
+        VoiceEngine.start((spokenEn) => {
+          const sc = scoreSentence(coach.en, spokenEn);
+          const stars = sc.stars ? '⭐'.repeat(sc.stars) : '💪';
+          const chips = sc.words.map(w => `<span class="word-chip ${w.status} tap-word" data-word="${escapeHtml(w.word)}">🔊 ${escapeHtml(w.word)}</span>`).join('');
+          resBox.style.display = 'block';
+          resBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span>🎯 Điểm đọc của ${escapeHtml(childGreetingName())}: <strong style="color:#1B7A43;">${sc.score}/100</strong></span>
+              <span>${stars}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin:3px 0;">Pika nghe: "${escapeHtml(spokenEn || '...')}"</div>
+            <div class="word-chips" style="margin-top:4px;">${chips}</div>
+          `;
+          $('chatBox').scrollTop = $('chatBox').scrollHeight;
+          recordScore(sc.score);
+          if (sc.score >= 70) {
+            addStars(3, true);
+            setPikaState('celebrating', '🎉 Đọc siêu chuẩn!', `Xuất sắc ${childGreetingName()} ơi! Bé nói "${coach.en}" đạt ${sc.score}/100! +3 ⭐`);
+            if (coach.followEn) {
+              appendBotMessage(coach.followEn, coach.followVi || '', '', coach.suggestions || []);
+              speakQueue([
+                { text: `Giỏi quá ${childGreetingName()} ơi! Đọc chuẩn lắm!`, lang: 'vi-VN' },
+                { text: coach.followEn, lang: state.accent, rate: state.rate },
+                ...(coach.followVi ? [{ text: coach.followVi, lang: 'vi-VN' }] : [])
+              ]);
+            } else {
+              speakVi(`Giỏi quá ${childGreetingName()} ơi! Bé đọc câu tiếng Anh đó siêu chuẩn luôn! Pika tặng 3 sao nhé!`);
+            }
+          } else {
+            SFX.play('tryagain');
+            speakQueue([
+              { text: `Gần đúng rồi ${childGreetingName()} cố lên! Nghe Pika đọc mẫu lại rồi thử nhé:`, lang: 'vi-VN' },
+              { text: coach.en, lang: state.accent, rate: 0.78 }
+            ]);
+          }
+        }, { langMode: 'en' });
+      };
+
+      $('chatBox').appendChild(div);
+      $('chatBox').scrollTop = $('chatBox').scrollHeight;
+      if (coach.suggestions && coach.suggestions.length) {
+        renderSuggestions(coach.suggestions.map(formatChildPlaceholder));
+      }
     }
 
     function renderChatTopics() {
@@ -5689,6 +6133,7 @@
 
     function startChatTopic() {
       renderChatTopics();
+      updateChatModeUI();
       const t = CHAT_TOPICS[state.chatTopicIdx];
       state.chatHistory = [];
       $('chatBox').innerHTML = '';
@@ -5699,15 +6144,15 @@
         ? `Chào ${state.childName}! Mình là Pika. Hôm nay bạn có khỏe không?`
         : t.openerVi;
       const suggs = (t.suggestions || []).map(formatChildPlaceholder);
-      appendBotMessage(opener, openerVi, '', suggs);
+      appendBotMessage(opener, openerVi, state.chatViMode ? `Lita có thể bấm "🎤 Nói Việt" nói bất kỳ câu nào bằng Tiếng Việt, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy Lita đọc nhé!` : '', suggs);
       if (state.teacherMode) {
         const firstSug = suggs[0] || '';
         speakQueue([
-          { text: opener, lang: 'en-US' },
+          { text: opener, lang: state.accent },
           { text: openerVi, lang: 'vi-VN' },
-          ...(firstSug ? [
+          ...(firstSug && !state.chatViMode ? [
             { text: 'Bé có thể trả lời là:', lang: 'vi-VN' },
-            { text: firstSug, lang: 'en-US', rate: 0.8 }
+            { text: firstSug, lang: state.accent, rate: 0.8 }
           ] : [])
         ], () => {
           if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
@@ -5748,7 +6193,7 @@
       div.className = 'msg user';
       const stars = score >= 85 ? '⭐⭐⭐' : (score >= 60 ? '⭐⭐' : '⭐');
       div.innerHTML = `
-        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#1565C0;">👧 ${escapeHtml(state.childName || 'Bé')}:</div>
+        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#1565C0;">👧 ${escapeHtml(state.childName || 'Lita')}:</div>
         <div class="gloss-line">${renderGlossHtml(text, true)}</div>
         <div class="msg-meta">
           ${audioUrl ? `<button class="pill-btn btn-sm js-play" type="button">▶️ Nghe giọng bé</button>` : ''}
@@ -5771,13 +6216,31 @@
       `).join('');
       $('chatSuggestions').querySelectorAll('.sugg-item').forEach((el, i) => {
         el.querySelector('.js-listen').onclick = () => speakText(list[i]);
-        el.querySelector('.js-use').onclick = () => handleUserChat(list[i], null, 95);
+        el.querySelector('.js-use').onclick = () => handleUserChat(list[i], null, 95, true);
       });
     }
 
-    async function handleUserChat(text, audioUrl, forcedScore) {
+    async function handleUserChat(text, audioUrl, forcedScore, forceEnglish = false) {
       const clean = (text || '').trim();
       if (!clean) return;
+
+      // Check if child spoke/typed Vietnamese -> Reverse translate to Cambridge English & teach pronunciation!
+      const treatAsVietnamese = !forceEnglish && (isVietnameseInput(clean) || (state.chatViMode && !/^(hi|hello|yes|no|i |my |it |she |he |we |they |what|how|can |do |good|thank|bye|please|sorry)/i.test(clean)));
+      if (treatAsVietnamese) {
+        appendUserViMessage(clean, audioUrl);
+        setPikaState('listening', '🎓 Pika đang dịch sang Tiếng Anh Cambridge...', `Chờ 1 giây nhé ${childGreetingName()}, Pika đang soạn cách đọc thật dễ cho bé!`);
+        const coach = await translateAndCoachViToEn(clean);
+        appendCoachTranslationMessage(clean, coach);
+        addStars(1, false);
+        setPikaState('speaking', '🎓 Pika dạy bé đọc câu vừa dịch!', `Bé nghe rồi bấm nút "🎤 Lita đọc lại câu này" nhé!`);
+        speakQueue([
+          { text: 'Câu này tiếng Anh nói là:', lang: 'vi-VN' },
+          { text: coach.en, lang: state.accent, rate: 0.82 },
+          ...(coach.tip ? [{ text: coach.tip, lang: 'vi-VN' }] : []),
+          { text: `${childGreetingName()} bấm nút micro màu đỏ để đọc lại theo Pika nhé!`, lang: 'vi-VN' }
+        ]);
+        return;
+      }
 
       const words = clean.split(/\s+/).filter(Boolean);
       const score = forcedScore ?? Math.min(100, Math.max(68, 66 + words.length * 7));
@@ -5799,11 +6262,11 @@
       if (state.teacherMode && reply.vi) {
         const firstSug = reply.suggestions && reply.suggestions[0] ? formatChildPlaceholder(reply.suggestions[0]) : '';
         speakQueue([
-          { text: reply.reply, lang: 'en-US' },
+          { text: reply.reply, lang: state.accent },
           { text: reply.vi, lang: 'vi-VN' },
           ...(firstSug ? [
             { text: 'Gợi ý bé trả lời:', lang: 'vi-VN' },
-            { text: firstSug, lang: 'en-US', rate: 0.8 }
+            { text: firstSug, lang: state.accent, rate: 0.8 }
           ] : [])
         ], afterSpeak);
       } else {
@@ -5813,22 +6276,23 @@
 
     async function getPikaReply(userText) {
       const topic = CHAT_TOPICS[state.chatTopicIdx].label;
+      const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
       if (state.apiKey) {
         try {
           const hist = state.chatHistory.slice(-6).map(h => `${h.role}: ${h.text}`).join('\n');
           const res = await callGemini(
-            `You are Pika (a cute friendly Pikachu and best friend / daily English buddy) teaching English every day to a 7-8 year old Vietnamese girl named Tuệ Nhi (nickname at home: ${state.childName || 'Lita'}).
+            `You are Pika (a cute friendly Pikachu and Cambridge Young Learners ${camLvl} English buddy) teaching English every day to a 7-8 year old Vietnamese girl named Tuệ Nhi (nickname at home: ${state.childName || 'Lita'}).
 Topic: ${topic}
 Recent chat:\n${hist}
 ${state.childName || 'Lita'} just said: "${userText}"
-Understand even if grammar/pronunciation is imperfect. Warmly call her ${state.childName || 'Lita'}, reply in 1-2 very short Grade-2 English sentences, gently encourage her, and always ask a simple follow-up question.
-Use natural Northern Vietnamese (nhé, đấy, nào, nhé Lita ơi - never use Southern slang like nha/nè).
+Use Cambridge British English style (${camLvl} level: colour, favourite, mum, have got). Warmly call her ${state.childName || 'Lita'}, reply in 1-2 very short sentences, gently praise her, and always ask a simple Cambridge-style follow-up question.
+Use natural Northern Vietnamese (nhé, đấy, nào — NEVER Southern nha/nè).
 Return JSON:
 {
-  "reply": "English reply (1-2 short sentences)",
+  "reply": "Cambridge English reply (1-2 short sentences)",
   "vi": "Natural Northern Vietnamese translation of reply",
-  "tip": "Optional gentle Northern Vietnamese tip from friend Pika to help Lita speak even better (empty string if already great)",
-  "suggestions": ["3 very short English reply ideas for Lita"]
+  "tip": "Optional gentle Northern Vietnamese tip on pronunciation or Cambridge grammar (empty string if great)",
+  "suggestions": ["3 very short Cambridge English reply ideas for Lita"]
 }`
           );
           if (res && res.reply) return res;
@@ -5940,9 +6404,9 @@ Return JSON:
         if (transcript) {
           handleUserChat(transcript, audioUrl);
         } else {
-          setPikaState('idle', '⚡ Chưa nghe rõ', 'Pika chưa nghe rõ bé nói, bé bấm 🎤 Nói voice thử lại nhé!');
+          setPikaState('idle', '⚡ Chưa nghe rõ', state.chatViMode ? 'Pika chưa nghe rõ, bé bấm 🎤 Nói Việt nói to hơn chút nhé!' : 'Pika chưa nghe rõ bé nói, bé bấm 🎤 Nói Anh thử lại nhé!');
         }
-      });
+      }, { langMode: state.chatViMode ? 'vi' : 'en' });
     }
 
     $('btnChatVoice').onclick = triggerChatVoice;
@@ -6369,7 +6833,7 @@ Return JSON:
     }
 
     function updateStarterBadge() {
-      const cnt = state.completedTeacher.length + state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
+      const cnt = state.completedTeacher.length + state.completedCam.length + state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
       $('starterProgressBadge').textContent = `⭐ ${childGreetingName()} đã học: ${cnt} bài`;
     }
 
@@ -8060,6 +8524,501 @@ Return JSON:
       };
     });
 
+    // =========================================================
+    // 11G. CAMBRIDGE YOUNG LEARNERS ENGINE (PRE-A1 STARTERS -> A1 MOVERS -> A2 FLYERS)
+    // =========================================================
+    const CAMBRIDGE_DATA = {
+      starters: {
+        label: '🏅 Pre-A1 Starters',
+        tf: [
+          { id: 'cs_tf1', emoji: '⚽', en: 'This is a ball.', vi: 'Đây là một quả bóng.', ok: true, why: 'Đúng rồi! "ball" (/bɔːl/ · Bo-ồ) là quả bóng.' },
+          { id: 'cs_tf2', emoji: '🐻', en: 'This is a bee.', vi: 'Đây là một con ong.', ok: false, why: 'Sai rồi! Đây là con gấu — "This is a bear" (/beə/ · Be-ơ), không phải con ong (bee)!' },
+          { id: 'cs_tf3', emoji: '🦒', en: 'This is a giraffe.', vi: 'Đây là một chú hươu cao cổ.', ok: true, why: 'Chuẩn xác! "giraffe" (Giơ-RÁP-phờ) là hươu cao cổ.' },
+          { id: 'cs_tf4', emoji: '🍉', en: 'This is a pineapple.', vi: 'Đây là một quả dứa.', ok: false, why: 'Sai nhé! Đây là quả dưa hấu — "This is a watermelon" (UO-tơ-ME-lừn)!' },
+          { id: 'cs_tf5', emoji: '🚚', en: 'This is a lorry.', vi: 'Đây là một chiếc xe tải.', ok: true, why: 'Đúng chuẩn Cambridge UK! Người Anh gọi xe tải là "lorry" (LO-ri).' },
+          { id: 'cs_tf6', emoji: '🐊', en: 'This is a hippo.', vi: 'Đây là một con hà mã.', ok: false, why: 'Không phải hà mã đâu! Đây là con cá sấu — "This is a crocodile" (CRO-cơ-đai-ồ)!' },
+          { id: 'cs_tf7', emoji: '🚁', en: 'This is a helicopter.', vi: 'Đây là một chiếc trực thăng.', ok: true, why: 'Tuyệt vời! "helicopter" (HE-li-cóp-tơ) là máy bay trực thăng.' },
+          { id: 'cs_tf8', emoji: '👗', en: 'This is a dress.', vi: 'Đây là một chiếc váy.', ok: true, why: 'Đúng rồi! "dress" (Đờ-rét-xờ) là chiếc váy liền.' },
+          { id: 'cs_tf9', emoji: '🥥', en: 'This is a coconut.', vi: 'Đây là một quả dừa.', ok: true, why: 'Giỏi lắm! "coconut" (CÂU-cơ-nắt) là quả dừa.' },
+          { id: 'cs_tf10', emoji: '🦆', en: 'This is a frog.', vi: 'Đây là một con ếch.', ok: false, why: 'Sai rồi! Đây là con vịt — "This is a duck" (Đă-kờ) nhé!' },
+          { id: 'cs_tf11', emoji: '🚆', en: 'This is a train.', vi: 'Đây là một đoàn tàu hỏa.', ok: true, why: 'Chính xác! "train" (Trây-nờ) là tàu hỏa.' },
+          { id: 'cs_tf12', emoji: '🐘', en: 'This is an elephant.', vi: 'Đây là một chú voi.', ok: true, why: 'Chuẩn Starters luôn! "elephant" (E-li-phần-tờ) là con voi.' }
+        ],
+        unscramble: [
+          { id: 'cs_u1', emoji: '⚽', word: 'ball', vi: 'Quả bóng' },
+          { id: 'cs_u2', emoji: '🐻', word: 'bear', vi: 'Con gấu' },
+          { id: 'cs_u3', emoji: '🥭', word: 'mango', vi: 'Quả xoài' },
+          { id: 'cs_u4', emoji: '🚆', word: 'train', vi: 'Tàu hỏa' },
+          { id: 'cs_u5', emoji: '🦛', word: 'hippo', vi: 'Con hà mã' },
+          { id: 'cs_u6', emoji: '🐴', word: 'horse', vi: 'Con ngựa' },
+          { id: 'cs_u7', emoji: '👗', word: 'dress', vi: 'Chiếc váy' },
+          { id: 'cs_u8', emoji: '🕒', word: 'clock', vi: 'Đồng hồ' },
+          { id: 'cs_u9', emoji: '🦒', word: 'giraffe', vi: 'Hươu cao cổ' },
+          { id: 'cs_u10', emoji: '🍎', word: 'apple', vi: 'Quả táo' }
+        ],
+        listen: [
+          {
+            id: 'cs_l1',
+            promptVi: 'Nghe Pika nói xem bạn ấy thích quả gì nhất (chú ý câu đánh lừa chuẩn Starters nhé!)',
+            scriptEn: 'Do you like bananas? No, I do not. My favourite fruit is mango!',
+            scriptVi: 'Bạn có thích chuối không? Không, mình không thích. Quả yêu thích của mình là xoài!',
+            options: [{ ico: '🍌', lbl: 'Banana', ok: false }, { ico: '🥭', lbl: 'Mango', ok: true }, { ico: '🍎', lbl: 'Apple', ok: false }]
+          },
+          {
+            id: 'cs_l2',
+            promptVi: 'Nghe xem bạn nhỏ nuôi con vật nào ở nhà?',
+            scriptEn: 'Have you got a dog? No, I have got a small white rabbit at home.',
+            scriptVi: 'Bạn có nuôi chó không? Không, mình nuôi một chú thỏ trắng nhỏ ở nhà.',
+            options: [{ ico: '🐶', lbl: 'Dog', ok: false }, { ico: '🐱', lbl: 'Cat', ok: false }, { ico: '🐰', lbl: 'Rabbit', ok: true }]
+          },
+          {
+            id: 'cs_l3',
+            promptVi: 'Nghe xem bạn nhỏ đi học bằng phương tiện gì?',
+            scriptEn: 'Do you go to school by bus? No, I ride my bike with my dad!',
+            scriptVi: 'Bạn đi học bằng xe buýt à? Không, mình đạp xe đạp cùng bố!',
+            options: [{ ico: '🚌', lbl: 'Bus', ok: false }, { ico: '🚲', lbl: 'Bike', ok: true }, { ico: '🚗', lbl: 'Car', ok: false }]
+          },
+          {
+            id: 'cs_l4',
+            promptVi: 'Nghe xem bạn nhỏ muốn chơi môn thể thao nào?',
+            scriptEn: 'Can you play tennis? No, I like playing football in the park.',
+            scriptVi: 'Bạn có biết chơi quần vợt không? Không, mình thích đá bóng ở công viên.',
+            options: [{ ico: '⚽', lbl: 'Football', ok: true }, { ico: '🎾', lbl: 'Tennis', ok: false }, { ico: '🏊', lbl: 'Swimming', ok: false }]
+          },
+          {
+            id: 'cs_l5',
+            promptVi: 'Nghe xem món đồ nào đang ở trong cặp sách?',
+            scriptEn: 'What is in your bag? I have got a yellow pencil and a rubber.',
+            scriptVi: 'Trong cặp bạn có gì? Mình có một chiếc bút chì vàng và cục tẩy.',
+            options: [{ ico: '✏️', lbl: 'Pencil', ok: true }, { ico: '🧸', lbl: 'Teddy bear', ok: false }, { ico: '🍕', lbl: 'Pizza', ok: false }]
+          },
+          {
+            id: 'cs_l6',
+            promptVi: 'Nghe xem con vật nào rất cao ở sở thú?',
+            scriptEn: 'Look at the zoo! That animal is very tall and yellow. It is a giraffe!',
+            scriptVi: 'Nhìn sở thú kìa! Con vật đó rất cao và màu vàng. Đó là hươu cao cổ!',
+            options: [{ ico: '🐘', lbl: 'Elephant', ok: false }, { ico: '🦒', lbl: 'Giraffe', ok: true }, { ico: '🐊', lbl: 'Crocodile', ok: false }]
+          }
+        ],
+        speaking: [
+          { id: 'cs_s1', qEn: 'Hello! What is your name?', qVi: 'Xin chào! Tên con là gì?', aEn: 'Hello! My name is Lita.', aVi: 'Xin chào! Tên con là Lita.' },
+          { id: 'cs_s2', qEn: 'How old are you, Lita?', qVi: 'Lita mấy tuổi rồi?', aEn: 'I am seven years old.', aVi: 'Con bảy tuổi rồi ạ.' },
+          { id: 'cs_s3', qEn: 'What is your favourite colour?', qVi: 'Màu sắc yêu thích của con là gì?', aEn: 'My favourite colour is pink.', aVi: 'Màu yêu thích của con là màu hồng.' },
+          { id: 'cs_s4', qEn: 'Have you got a pet at home?', qVi: 'Ở nhà con có nuôi thú cưng không?', aEn: 'Yes, I have got a cute cat.', aVi: 'Có ạ, con nuôi một chú mèo dễ thương.' },
+          { id: 'cs_s5', qEn: 'What is your favourite animal?', qVi: 'Con vật yêu thích của con là gì?', aEn: 'My favourite animal is a rabbit.', aVi: 'Con vật yêu thích của con là con thỏ.' },
+          { id: 'cs_s6', qEn: 'What do you eat for breakfast?', qVi: 'Bữa sáng con hay ăn gì?', aEn: 'I eat bread and drink milk.', aVi: 'Con ăn bánh mì và uống sữa.' },
+          { id: 'cs_s7', qEn: 'Can you swim or ride a bike?', qVi: 'Con có biết bơi hay đạp xe không?', aEn: 'Yes, I can ride a bike.', aVi: 'Có ạ, con biết đạp xe đạp.' },
+          { id: 'cs_s8', qEn: 'Who do you live with?', qVi: 'Con sống cùng với những ai?', aEn: 'I live with my mum and dad.', aVi: 'Con sống cùng bố và mẹ ạ.' }
+        ]
+      },
+      movers: {
+        label: '🥈 A1 Movers',
+        tf: [
+          { id: 'cm_tf1', emoji: '🐘🐭', en: 'An elephant is bigger than a rabbit.', vi: 'Con voi to hơn con thỏ.', ok: true, why: 'Đúng chuẩn so sánh hơn A1 Movers ("bigger than" = to hơn)!' },
+          { id: 'cm_tf2', emoji: '🦒🐶', en: 'A dog is taller than a giraffe.', vi: 'Con chó cao hơn hươu cao cổ.', ok: false, why: 'Sai rồi! Hươu cao cổ mới cao hơn chó ("A giraffe is taller than a dog")!' },
+          { id: 'cm_tf3', emoji: '🌧️☂️', en: 'It is rainy today, so take your umbrella.', vi: 'Hôm nay trời mưa, nên hãy mang theo ô.', ok: true, why: 'Chuẩn ngữ pháp Movers!' },
+          { id: 'cm_tf4', emoji: '🛌', en: 'We cook dinner in the bedroom.', vi: 'Chúng ta nấu bữa tối trong phòng ngủ.', ok: false, why: 'Sai nhé! Chúng ta nấu ăn trong bếp ("kitchen"), không phải phòng ngủ ("bedroom")!' }
+        ],
+        unscramble: [
+          { id: 'cm_u1', emoji: '🍳', word: 'kitchen', vi: 'Nhà bếp' },
+          { id: 'cm_u2', emoji: '🛌', word: 'bedroom', vi: 'Phòng ngủ' },
+          { id: 'cm_u3', emoji: '👖', word: 'trousers', vi: 'Quần dài' },
+          { id: 'cm_u4', emoji: '🏊', word: 'swimming', vi: 'Bơi lội' },
+          { id: 'cm_u5', emoji: '🌦️', word: 'weather', vi: 'Thời tiết' }
+        ],
+        listen: [
+          {
+            id: 'cm_l1',
+            promptVi: 'Nghe xem hôm qua bạn nhỏ đã đi đâu?',
+            scriptEn: 'What did you do yesterday? Yesterday I went to the zoo with my mum and dad.',
+            scriptVi: 'Hôm qua bạn đã làm gì? Hôm qua mình đã đi sở thú cùng bố mẹ.',
+            options: [{ ico: '🏫', lbl: 'School', ok: false }, { ico: '🦁', lbl: 'Zoo', ok: true }, { ico: '🏖️', lbl: 'Park', ok: false }]
+          },
+          {
+            id: 'cm_l2',
+            promptVi: 'Nghe xem bạn nhỏ thường làm gì vào Chủ nhật?',
+            scriptEn: 'On Sunday morning, I always go swimming with my brother.',
+            scriptVi: 'Sáng Chủ nhật, mình luôn đi bơi cùng anh trai.',
+            options: [{ ico: '🏊', lbl: 'Swimming', ok: true }, { ico: '⚽', lbl: 'Football', ok: false }, { ico: '🎨', lbl: 'Drawing', ok: false }]
+          },
+          {
+            id: 'cm_l3',
+            promptVi: 'Nghe xem bạn ấy đang mặc gì hôm nay?',
+            scriptEn: 'It is cool and windy today. I am wearing a warm jacket and trousers.',
+            scriptVi: 'Hôm nay trời mát và có gió. Mình đang mặc áo khoác ấm và quần dài.',
+            options: [{ ico: '👗', lbl: 'Dress', ok: false }, { ico: '🧥', lbl: 'Jacket', ok: true }, { ico: '🕶️', lbl: 'Glasses', ok: false }]
+          }
+        ],
+        speaking: [
+          { id: 'cm_s1', qEn: 'What did you do yesterday?', qVi: 'Hôm qua con đã làm gì?', aEn: 'Yesterday I went to the park.', aVi: 'Hôm qua con đã đi công viên.' },
+          { id: 'cm_s2', qEn: 'Tell me about your bedroom.', qVi: 'Kể cho giám khảo nghe về phòng ngủ của con nhé.', aEn: 'My bedroom is clean and bright.', aVi: 'Phòng ngủ của con sạch sẽ và sáng sủa.' },
+          { id: 'cm_s3', qEn: 'What is the weather like today?', qVi: 'Thời tiết hôm nay thế nào?', aEn: 'It is sunny and warm today.', aVi: 'Hôm nay trời nắng và ấm áp.' },
+          { id: 'cm_s4', qEn: 'What do you usually do on Sunday?', qVi: 'Chủ nhật con thường làm gì?', aEn: 'I usually play games with my family.', aVi: 'Con thường chơi trò chơi cùng gia đình.' }
+        ]
+      },
+      flyers: {
+        label: '🥇 A2 Flyers',
+        tf: [
+          { id: 'cf_tf1', emoji: '👨‍🚀', en: 'An astronaut flies into space.', vi: 'Phi hành gia bay vào vũ trụ.', ok: true, why: 'Đúng chuẩn từ vựng A2 Flyers ("astronaut" = phi hành gia)!' },
+          { id: 'cf_tf2', emoji: '✈️', en: 'A pilot drives a lorry on the road.', vi: 'Phi công lái xe tải trên đường.', ok: false, why: 'Sai rồi! Phi công ("pilot") lái máy bay ("plane"), không phải lái xe tải!' },
+          { id: 'cf_tf3', emoji: '🏛️', en: 'You can see old things in a museum.', vi: 'Bạn có thể xem các cổ vật trong bảo tàng.', ok: true, why: 'Chuẩn Flyers luôn! "museum" (Miu-DI-ằm) là viện bảo tàng.' },
+          { id: 'cf_tf4', emoji: '🔬', en: 'A scientist does fun experiments.', vi: 'Nhà khoa học thực hiện các thí nghiệm thú vị.', ok: true, why: 'Đúng rồi! "scientist" (XAI-ờn-tít-xờ-tờ) là nhà khoa học.' }
+        ],
+        unscramble: [
+          { id: 'cf_u1', emoji: '🏛️', word: 'museum', vi: 'Bảo tàng' },
+          { id: 'cf_u2', emoji: '✈️', word: 'pilot', vi: 'Phi công' },
+          { id: 'cf_u3', emoji: '👨‍🚀', word: 'astronaut', vi: 'Phi hành gia' },
+          { id: 'cf_u4', emoji: '🔬', word: 'scientist', vi: 'Nhà khoa học' },
+          { id: 'cf_u5', emoji: '🚁', word: 'helicopter', vi: 'Trực thăng' }
+        ],
+        listen: [
+          {
+            id: 'cf_l1',
+            promptVi: 'Nghe xem bạn nhỏ ước mơ làm nghề gì lớn lên?',
+            scriptEn: 'I love planes and clouds. When I grow up, I want to be a pilot!',
+            scriptVi: 'Mình yêu máy bay và những đám mây. Khi lớn lên, mình muốn làm phi công!',
+            options: [{ ico: '✈️', lbl: 'Pilot', ok: true }, { ico: '👨‍🚀', lbl: 'Astronaut', ok: false }, { ico: '🔬', lbl: 'Scientist', ok: false }]
+          },
+          {
+            id: 'cf_l2',
+            promptVi: 'Nghe xem cuối tuần tới lớp sẽ đi tham quan đâu?',
+            scriptEn: 'Tomorrow our teacher will take our class to the science museum.',
+            scriptVi: 'Ngày mai cô giáo sẽ đưa lớp mình đi tham quan bảo tàng khoa học.',
+            options: [{ ico: '🦁', lbl: 'Zoo', ok: false }, { ico: '🏛️', lbl: 'Museum', ok: true }, { ico: '🏡', lbl: 'Home', ok: false }]
+          },
+          {
+            id: 'cf_l3',
+            promptVi: 'Nghe xem phương tiện nào nhanh hơn?',
+            scriptEn: 'A plane is much faster than a train or a motorbike.',
+            scriptVi: 'Máy bay nhanh hơn nhiều so với tàu hỏa hay xe máy.',
+            options: [{ ico: '🚆', lbl: 'Train', ok: false }, { ico: '🏍️', lbl: 'Motorbike', ok: false }, { ico: '✈️', lbl: 'Plane', ok: true }]
+          }
+        ],
+        speaking: [
+          { id: 'cf_s1', qEn: 'What would you like to be when you grow up?', qVi: 'Lớn lên con muốn làm nghề gì?', aEn: 'I want to be a teacher.', aVi: 'Con muốn trở thành cô giáo.' },
+          { id: 'cf_s2', qEn: 'What will you do tomorrow?', qVi: 'Ngày mai con sẽ làm gì?', aEn: 'Tomorrow I will go to school with my friends.', aVi: 'Ngày mai con sẽ đi học cùng các bạn.' },
+          { id: 'cf_s3', qEn: 'Have you ever been to a museum?', qVi: 'Con đã bao giờ đi bảo tàng chưa?', aEn: 'Yes, I went to a museum with my family.', aVi: 'Rồi ạ, con đã đi bảo tàng cùng gia đình.' },
+          { id: 'cf_s4', qEn: 'Why do you like learning English?', qVi: 'Vì sao con thích học tiếng Anh?', aEn: 'I like English because it is fun and useful.', aVi: 'Con thích tiếng Anh vì nó vui và bổ ích.' }
+        ]
+      }
+    };
+
+    let camUnscrambleOrder = [];
+    let camUnscrambleAnswer = [];
+
+    function camGetList() {
+      const lvl = CAMBRIDGE_DATA[state.camLevel] || CAMBRIDGE_DATA.starters;
+      return lvl[state.camSkill] || [];
+    }
+
+    function camUpdateShields() {
+      const lvl = CAMBRIDGE_DATA[state.camLevel] || CAMBRIDGE_DATA.starters;
+      const allIds = [...lvl.tf, ...lvl.unscramble, ...lvl.listen, ...lvl.speaking].map(x => x.id);
+      const doneCnt = allIds.filter(id => state.completedCam.includes(id)).length;
+      const shields = Math.min(5, Math.max(0, Math.ceil((doneCnt / Math.max(1, allIds.length)) * 5)));
+      $('camShields').textContent = `${'🛡️'.repeat(shields || 1)} ${shields}/5 Khiên (${doneCnt}/${allIds.length})`;
+    }
+
+    function markCamDone(id, starsEarned = 2) {
+      if (!state.completedCam.includes(id)) {
+        state.completedCam.push(id);
+        updateStarterBadge();
+      }
+      addStars(starsEarned, true);
+      camUpdateShields();
+    }
+
+    function renderCambridge() {
+      const lvl = CAMBRIDGE_DATA[state.camLevel] || CAMBRIDGE_DATA.starters;
+      const list = camGetList();
+      if (!list.length) return;
+      state.camIdx = ((state.camIdx % list.length) + list.length) % list.length;
+      const item = list[state.camIdx];
+      const isDone = state.completedCam.includes(item.id);
+      $('camItemBadge').textContent = `${lvl.label} • Câu ${state.camIdx + 1}/${list.length}${isDone ? ' ✅' : ''}`;
+      $('camFeedback').textContent = '';
+      camUpdateShields();
+
+      const body = $('camExerciseBody');
+
+      if (state.camSkill === 'tf') {
+        body.innerHTML = `
+          <div style="font-size:12.5px;font-weight:900;color:#1565C0;">📖 Reading &amp; Writing Part 1: Nhìn hình &amp; Chọn Đúng ✓ hay Sai ✗</div>
+          <div class="cam-visual">${item.emoji}</div>
+          <div class="gloss-line" style="justify-content:center;margin:6px 0;">${renderGlossHtml(item.en, false)}</div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--muted);margin-bottom:8px;">🇻🇳 ${escapeHtml(item.vi)}</div>
+          <button class="btn btn-blue btn-sm" id="btnCamTfHear" type="button">🔊 Nghe câu chuẩn Cambridge</button>
+          <div class="cam-tf-row">
+            <button class="btn btn-green" id="btnCamTrue" type="button">✅ ĐÚNG (Tick ✓)</button>
+            <button class="btn btn-mic" id="btnCamFalse" type="button">❌ SAI (Cross ✗)</button>
+          </div>
+        `;
+        $('btnCamTfHear').onclick = () => speakText(item.en);
+        const answerTf = (pick) => {
+          if (pick === item.ok) {
+            markCamDone(item.id, 2);
+            $('camFeedback').innerHTML = `<span style="color:#1B7A43;">🎉 Chính xác! ${escapeHtml(item.why)} (+2 ⭐)</span>`;
+            setPikaState('celebrating', '🛡️ Chuẩn Cambridge!', `Giỏi quá ${childGreetingName()} ơi! ${item.why}`);
+            speakVi(`Giỏi quá ${childGreetingName()} ơi! ${item.why}`);
+          } else {
+            SFX.play('tryagain');
+            $('camFeedback').innerHTML = `<span style="color:#C62828;">💪 Chưa đúng rồi! ${escapeHtml(item.why)}</span>`;
+            speakVi(`Chưa đúng rồi ${childGreetingName()} ơi! ${item.why}`);
+          }
+        };
+        $('btnCamTrue').onclick = () => answerTf(true);
+        $('btnCamFalse').onclick = () => answerTf(false);
+        return;
+      }
+
+      if (state.camSkill === 'unscramble') {
+        const letters = item.word.split('');
+        camUnscrambleOrder = letters.map((ch, i) => ({ ch, i })).sort(() => Math.random() - 0.5);
+        // Ensure actually shuffled when word length > 2
+        if (camUnscrambleOrder.map(x => x.ch).join('') === item.word && letters.length > 2) {
+          camUnscrambleOrder.reverse();
+        }
+        camUnscrambleAnswer = [];
+        NativeAudioEngine.prefetchWords([item.word]);
+
+        const drawUnscramble = () => {
+          const slotsHtml = letters.map((_, idx) => {
+            const picked = camUnscrambleAnswer[idx];
+            return `<button class="cam-l-slot ${picked ? 'filled' : ''}" data-sidx="${idx}" type="button">${picked ? escapeHtml(picked.ch) : ''}</button>`;
+          }).join('');
+          const bankHtml = camUnscrambleOrder.map((obj, bIdx) => {
+            const used = camUnscrambleAnswer.some(a => a.bIdx === bIdx);
+            return `<button class="cam-l-tile ${used ? 'used' : ''}" data-bidx="${bIdx}" type="button">${escapeHtml(obj.ch)}</button>`;
+          }).join('');
+          const ipa = getWordIpa(item.word);
+          const vr = getWordVietRead(item.word);
+          body.innerHTML = `
+            <div style="font-size:12.5px;font-weight:900;color:#1565C0;">🧩 Reading &amp; Writing Part 3: Xếp chữ cái thành từ chuẩn Cambridge</div>
+            <div class="cam-visual">${item.emoji}</div>
+            <div style="font-size:15px;font-weight:900;color:#8D4E00;">🇻🇳 ${escapeHtml(item.vi)} ${ipa ? `<span style="color:#6A1B9A;font-size:12.5px;">(${escapeHtml(ipa)} · ${escapeHtml(vr)})</span>` : ''}</div>
+            <div class="cam-letter-slots">${slotsHtml}</div>
+            <div class="cam-letter-bank">${bankHtml}</div>
+            <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-blue btn-sm" id="btnCamUnHear" type="button">🔊 Nghe từ này</button>
+              <button class="btn btn-soft btn-sm" id="btnCamUnClear" type="button">🔄 Xếp lại</button>
+              <button class="btn btn-mic btn-sm" id="btnCamUnSpeak" type="button">🎤 Đọc to (+⭐)</button>
+            </div>
+          `;
+          body.querySelectorAll('.cam-l-tile').forEach(btn => {
+            btn.onclick = () => {
+              SFX.play('pop');
+              const bIdx = Number(btn.dataset.bidx);
+              if (camUnscrambleAnswer.length < letters.length) {
+                camUnscrambleAnswer.push({ bIdx, ch: camUnscrambleOrder[bIdx].ch });
+                drawUnscramble();
+                if (camUnscrambleAnswer.length === letters.length) {
+                  const built = camUnscrambleAnswer.map(x => x.ch).join('');
+                  if (built === item.word) {
+                    markCamDone(item.id, 3);
+                    $('camFeedback').innerHTML = `<span style="color:#1B7A43;">🎉 Chuẩn 100%! Từ "${escapeHtml(item.word)}" (${escapeHtml(item.vi)})! +3 ⭐</span>`;
+                    speakQueue([
+                      { text: item.word, lang: state.accent, rate: 0.85 },
+                      { text: `Xuất sắc ${childGreetingName()} ơi! Con xếp đúng từ ${item.vi} rồi!`, lang: 'vi-VN' }
+                    ]);
+                  } else {
+                    SFX.play('tryagain');
+                    $('camFeedback').innerHTML = `<span style="color:#C62828;">💪 Chữ vừa xếp là "${escapeHtml(built)}", chưa khớp! Chạm vào ô vàng để gỡ ra xếp lại nhé!</span>`;
+                  }
+                }
+              }
+            };
+          });
+          body.querySelectorAll('.cam-l-slot').forEach(btn => {
+            btn.onclick = () => {
+              const sIdx = Number(btn.dataset.sidx);
+              if (camUnscrambleAnswer[sIdx]) {
+                camUnscrambleAnswer.splice(sIdx, 1);
+                drawUnscramble();
+              }
+            };
+          });
+          $('btnCamUnHear').onclick = () => speakText(item.word, null, 0.82);
+          $('btnCamUnClear').onclick = () => { camUnscrambleAnswer = []; $('camFeedback').textContent = ''; drawUnscramble(); };
+          $('btnCamUnSpeak').onclick = () => {
+            VoiceEngine.start((tr) => {
+              const r = scoreSentence(item.word, tr);
+              if (r.score >= 70) {
+                addStars(2, true);
+                $('camFeedback').innerHTML = `<span style="color:#1B7A43;">🎤 Đọc từ "${escapeHtml(item.word)}" chuẩn ${r.score}/100! +2 ⭐</span>`;
+              } else {
+                SFX.play('tryagain');
+                $('camFeedback').innerHTML = `<span style="color:#C62828;">🎤 Pika nghe "${escapeHtml(tr || '...')}". Bấm 🔊 Nghe rồi đọc lại nhé!</span>`;
+              }
+            }, { langMode: 'en' });
+          };
+        };
+        drawUnscramble();
+        return;
+      }
+
+      if (state.camSkill === 'listen') {
+        body.innerHTML = `
+          <div style="font-size:12.5px;font-weight:900;color:#1565C0;">🎧 Listening Part 3: Nghe đoạn hội thoại Cambridge &amp; Chọn đáp án A / B / C</div>
+          <div style="font-size:13.5px;font-weight:800;color:#8D4E00;margin:8px 0;">${escapeHtml(item.promptVi)}</div>
+          <button class="btn btn-primary" id="btnCamListenPlay" type="button" style="margin:6px 0;">🔊 Bấm để nghe bài thi Cambridge</button>
+          <div class="cam-abc-grid">
+            ${item.options.map((o, idx) => `
+              <button class="cam-abc-btn" data-oidx="${idx}" type="button">
+                <span style="font-size:11px;font-weight:900;color:#1565C0;">${['A', 'B', 'C'][idx]}</span>
+                <span class="cam-opt-ico">${o.ico}</span>
+                <span class="cam-opt-lbl">${escapeHtml(o.lbl)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="camListenScript" style="display:none;margin-top:8px;padding:10px;background:#FFF;border:2px solid #FFE082;border-radius:14px;text-align:left;">
+            <div style="font-size:12px;font-weight:900;color:#1565C0;margin-bottom:4px;">📝 Lời thoại bài nghe (chạm từng từ để nghe lại):</div>
+            <div class="gloss-line">${renderGlossHtml(item.scriptEn, true)}</div>
+            <div style="font-size:13px;font-weight:800;color:#8D4E00;margin-top:5px;">🇻🇳 ${escapeHtml(item.scriptVi)}</div>
+          </div>
+        `;
+        $('btnCamListenPlay').onclick = () => speakText(item.scriptEn, null, 0.85);
+        body.querySelectorAll('.cam-abc-btn').forEach(btn => {
+          btn.onclick = () => {
+            const o = item.options[Number(btn.dataset.oidx)];
+            $('camListenScript').style.display = 'block';
+            if (o.ok) {
+              btn.classList.add('ok');
+              markCamDone(item.id, 3);
+              $('camFeedback').innerHTML = `<span style="color:#1B7A43;">🎉 Chuẩn rồi! Đáp án đúng là ${o.ico} ${escapeHtml(o.lbl)}! (+3 ⭐)</span>`;
+              speakVi(`Giỏi quá ${childGreetingName()} ơi! Con nghe hiểu rất chuẩn!`);
+            } else {
+              btn.classList.add('wrong');
+              SFX.play('tryagain');
+              $('camFeedback').innerHTML = `<span style="color:#C62828;">💪 Chưa phải ${escapeHtml(o.lbl)} rồi! Bé nghe lại đoạn thoại và xem lời giải thích ở dưới nhé!</span>`;
+            }
+          };
+        });
+        return;
+      }
+
+      if (state.camSkill === 'speaking') {
+        const qEn = item.qEn.replace(/Lita/g, childGreetingName());
+        const qVi = item.qVi.replace(/Lita/g, childGreetingName());
+        const aEn = item.aEn.replace(/Lita/g, childGreetingName());
+        const aVi = item.aVi.replace(/Lita/g, childGreetingName());
+        body.innerHTML = `
+          <div style="font-size:12.5px;font-weight:900;color:#1565C0;">🗣️ Speaking Part 3: Giám khảo Pika phỏng vấn chuẩn Cambridge</div>
+          <div class="t-step-card" style="margin:8px 0;text-align:left;">
+            <div class="t-step-title">
+              <span>👨‍🏫 Giám khảo Pika hỏi:</span>
+              <button class="pill-btn btn-sm" id="btnCamSpkQ" type="button">🔊 Nghe câu hỏi</button>
+            </div>
+            <div class="gloss-line">${renderGlossHtml(qEn, false)}</div>
+            <div style="font-size:13.5px;font-weight:800;color:#8D4E00;margin-top:4px;">🇻🇳 ${escapeHtml(qVi)}</div>
+          </div>
+          <div class="t-step-card" style="margin:8px 0;text-align:left;">
+            <div class="t-step-title">
+              <span>💡 Câu trả lời mẫu đạt 5 Khiên:</span>
+              <button class="pill-btn btn-sm" id="btnCamSpkA" type="button">🔊 Nghe mẫu</button>
+            </div>
+            <div class="gloss-line">${renderGlossHtml(aEn, false)}</div>
+            <div style="font-size:13.5px;font-weight:800;color:#1B7A43;margin-top:4px;">🇻🇳 ${escapeHtml(aVi)}</div>
+          </div>
+          <button class="btn btn-mic" id="btnCamSpkRecord" type="button" style="margin-top:4px;">🎤 Trả lời Giám khảo Pika!</button>
+          <div id="camSpkScore" class="coach-practice-result" style="display:none;text-align:left;"></div>
+        `;
+        $('btnCamSpkQ').onclick = () => speakBilingual(qEn, qVi);
+        $('btnCamSpkA').onclick = () => speakBilingual(aEn, aVi);
+        $('btnCamSpkRecord').onclick = () => {
+          VoiceEngine.start((tr) => {
+            const sc = scoreSentence(aEn, tr);
+            const shields = sc.score >= 85 ? 5 : (sc.score >= 70 ? 4 : (sc.score >= 50 ? 3 : 2));
+            const box = $('camSpkScore');
+            box.style.display = 'block';
+            box.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>🏅 Kết quả Giám khảo Pika: <strong style="color:#1B7A43;">${sc.score}/100</strong></span>
+                <span>${'🛡️'.repeat(shields)} (${shields}/5 Khiên)</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);margin:3px 0;">Pika nghe: "${escapeHtml(tr || '...')}"</div>
+              <div class="word-chips" style="margin-top:4px;">${sc.words.map(w => `<span class="word-chip ${w.status} tap-word" data-word="${escapeHtml(w.word)}">🔊 ${escapeHtml(w.word)}</span>`).join('')}</div>
+            `;
+            recordScore(sc.score);
+            if (sc.score >= 65) {
+              markCamDone(item.id, 3);
+              speakQueue([
+                { text: 'Well done!', lang: state.accent },
+                { text: `Xuất sắc ${childGreetingName()} ơi! Giám khảo Pika chấm con ${shields} khiên Cambridge luôn nhé!`, lang: 'vi-VN' }
+              ]);
+            } else {
+              SFX.play('tryagain');
+              speakQueue([
+                { text: `Cố lên ${childGreetingName()} ơi! Bé nghe lại câu mẫu rồi trả lời giám khảo nhé:`, lang: 'vi-VN' },
+                { text: aEn, lang: state.accent, rate: 0.78 }
+              ]);
+            }
+          }, { langMode: 'en' });
+        };
+      }
+    }
+
+    $('camLevelStrip').querySelectorAll('.unit-chip').forEach(btn => {
+      btn.onclick = () => {
+        stopSpeaking();
+        $('camLevelStrip').querySelectorAll('.unit-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.camLevel = btn.dataset.clevel;
+        state.camIdx = 0;
+        savePrefs();
+        renderCambridge();
+      };
+    });
+    $('camSkillStrip').querySelectorAll('.unit-chip').forEach(btn => {
+      btn.onclick = () => {
+        stopSpeaking();
+        $('camSkillStrip').querySelectorAll('.unit-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.camSkill = btn.dataset.cskill;
+        state.camIdx = 0;
+        renderCambridge();
+      };
+    });
+    $('btnCamPrev').onclick = () => { stopSpeaking(); state.camIdx--; renderCambridge(); };
+    $('btnCamNext').onclick = () => { stopSpeaking(); state.camIdx++; renderCambridge(); };
+
+    $('btnCamAI').onclick = async () => {
+      if (!state.apiKey) {
+        $('camFeedback').textContent = '💡 Bố mẹ dán Gemini API Key trong ⚙️ Cài đặt để tạo thêm vô hạn đề thi Cambridge nhé!';
+        return;
+      }
+      const btn = $('btnCamAI');
+      btn.disabled = true;
+      btn.textContent = '⏳';
+      try {
+        const lvlName = state.camLevel === 'flyers' ? 'Cambridge A2 Flyers' : (state.camLevel === 'movers' ? 'Cambridge A1 Movers' : 'Cambridge Pre-A1 Starters');
+        let prompt = '';
+        if (state.camSkill === 'tf') {
+          prompt = `Create 1 ${lvlName} Reading Part 1 Tick/Cross item (British English). Return JSON: {"emoji":"1 clear emoji","en":"This is a ...","vi":"Natural Northern Vietnamese","ok":true or false,"why":"Short Northern Vietnamese explanation"}`;
+        } else if (state.camSkill === 'unscramble') {
+          prompt = `Create 1 ${lvlName} Reading Part 3 jumbled word item (single 4-8 letter lowercase British English noun). Return JSON: {"emoji":"1 emoji","word":"lowercaseword","vi":"Vietnamese meaning"}`;
+        } else if (state.camSkill === 'listen') {
+          prompt = `Create 1 ${lvlName} Listening Part 3 dialogue item with 1 distractor and 3 emoji choices (exactly 1 ok:true). Return JSON: {"promptVi":"Northern Vietnamese question","scriptEn":"Short British English dialogue (15-22 words)","scriptVi":"Natural Northern Vietnamese translation","options":[{"ico":"emoji","lbl":"English word","ok":false},{"ico":"emoji","lbl":"English word","ok":true},{"ico":"emoji","lbl":"English word","ok":false}]}`;
+        } else {
+          prompt = `Create 1 ${lvlName} Speaking Part 3 personal examiner question & sample answer (British English). Return JSON: {"qEn":"Examiner question","qVi":"Northern Vietnamese","aEn":"Short sample answer","aVi":"Northern Vietnamese"}`;
+        }
+        const res = await callGemini(prompt);
+        if (res) {
+          const list = camGetList();
+          res.id = 'cam_ai_' + Date.now();
+          list.push(res);
+          state.camIdx = list.length - 1;
+          renderCambridge();
+          SFX.play('correct');
+          setPikaState('celebrating', `✨ Đề ${lvlName} mới!`, 'Pika vừa tạo thêm bài tập mới đúng chuẩn Cambridge cho Lita đây!');
+        }
+      } catch (e) {
+        $('camFeedback').textContent = '❌ Chưa tạo được đề AI: ' + (e.message || e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AI';
+      }
+    };
+
     $('starterSubTabs').querySelectorAll('button').forEach(btn => {
       btn.onclick = () => {
         stopStarterAuto();
@@ -8069,12 +9028,14 @@ Return JSON:
         btn.classList.add('active');
         state.starterSub = btn.dataset.sub;
         $('starter-teacher').style.display = state.starterSub === 'teacher' ? 'block' : 'none';
+        $('starter-cambridge').style.display = state.starterSub === 'cambridge' ? 'block' : 'none';
         $('starter-abc').style.display = state.starterSub === 'abc' ? 'block' : 'none';
         $('starter-numbers').style.display = state.starterSub === 'numbers' ? 'block' : 'none';
         $('starter-clock').style.display = state.starterSub === 'clock' ? 'block' : 'none';
         $('starter-daily').style.display = state.starterSub === 'daily' ? 'block' : 'none';
         $('starter-games').style.display = state.starterSub === 'games' ? 'block' : 'none';
         if (state.starterSub === 'teacher') { renderTeacherLessonStrip(); renderTeacherLesson(); }
+        if (state.starterSub === 'cambridge') { renderCambridge(); }
         if (state.starterSub === 'numbers') { renderNumFocus(false); renderNumGrid(); }
         if (state.starterSub === 'clock') { renderClock(false); }
         if (state.starterSub === 'daily') { renderDailyGroups(); renderDailyPhrases(); }
@@ -8567,6 +9528,10 @@ Return JSON:
       $('teacherAgeQuick').value = state.childAgeWord;
       renderTeacherLessonStrip();
       renderTeacherLesson();
+      // Sync Cambridge level active chip
+      $('camLevelStrip').querySelectorAll('.unit-chip').forEach(b => b.classList.toggle('active', b.dataset.clevel === state.camLevel));
+      renderCambridge();
+      updateChatModeUI();
       renderAbcFocus(false);
       renderAbcGrid();
       renderNumFocus(false);

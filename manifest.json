@@ -1,7 +1,7 @@
 {
-  "name": "Pika & Lita - Bạn Pika Dạy Tiếng Anh Cho Tuệ Nhi",
+  "name": "Pika & Lita - Tiếng Anh Hệ Cambridge Cho Tuệ Nhi",
   "short_name": "Pika & Lita",
-  "description": "Bạn Pika đồng hành dạy tiếng Anh hàng ngày (A-Z, Đếm số 1-100, Xem giờ, Giao tiếp, Nghe viết & Trò chơi) cho bé Tuệ Nhi (Lita).",
+  "description": "Bạn Pika dạy tiếng Anh chuẩn hệ Cambridge (Pre-A1 Starters → A1 Movers → A2 Flyers) và dịch ngược Việt-Anh cho bé Tuệ Nhi (Lita).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
