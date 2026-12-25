@@ -2991,14 +2991,13 @@
           <button class="btn btn-green btn-sm" id="btnTestViVoice" type="button">🇻🇳 Thử giọng Việt mới</button>
           <button class="btn btn-blue btn-sm" id="btnTestWordBall" type="button">🔊 ball (Bo-ồ)</button>
           <button class="btn btn-blue btn-sm" id="btnTestWordBear" type="button">🔊 bear (Be-ơ)</button>
-          <button class="btn btn-blue btn-sm" id="btnTestWordThirteen" type="button">🔊 thirteen (Thờ(r)-TIIN)</button>
+          <button class="btn btn-blue btn-sm" id="btnTestWordThirteen" type="button">🔊 thirteen (Thơ-TIIN)</button>
         </div>
         <p style="margin:8px 0 0;font-size:12px;line-height:1.5;">
-          💡 <strong>Quy ước đọc chuẩn IPA:</strong>
-          <strong>CHỮ HOA</strong> = nhấn trọng âm (<em>thirteen = Thờ(r)-TIIN</em>, khác <em>thirty = THỚ(r)-ti</em>);
-          <code>-ồ</code> = uốn lưỡi <em>-l</em> (<em>ball = Bo-ồ</em>);
-          <code>(r)</code> = cong lưỡi nhẹ; <code>Th</code> (trong <em>three, thirteen, thank</em>) = thè nhẹ đầu lưỡi giữa 2 răng.
-          <em>Lưu ý: Gợi ý Việt chỉ giúp bé hình dung ban đầu — chuẩn 100% nhất là chạm trực tiếp vào chữ để nghe &amp; nhại theo giọng bản xứ!</em>
+          💡 <strong>Quy ước đọc chuẩn 1 âm tiết (không kéo đuôi "-ờ"):</strong>
+          <strong>CHỮ HOA</strong> = nhấn trọng âm (<em>thirteen = Thơ-TIIN</em>, khác <em>thirty = THƠ-ti</em>);
+          chữ cuối <code>-s/-z/-t/-d/-k/-g/-p/-f/-v/-sh/-ch</code> = bật gió nhẹ trong cùng âm tiết (<em>this = Di-s</em>, <em>fish = Phi-sh</em>, <em>yes = Ye-s</em> — không thêm "-t" hay "-ờ");
+          <code>-ồ</code> = uốn đầu lưỡi <em>-l</em> (<em>ball = Bo-ồ</em>); <code>D</code> trong <em>this/that/the</em> &amp; <code>Th</code> trong <em>three/thank</em> = đặt nhẹ đầu lưỡi giữa hai răng.
         </p>
       </div>
 
@@ -3361,11 +3360,11 @@
     const ABC_IPA_UK = { ...ABC_IPA_US, O: '/əʊ/', R: '/ɑː/', Z: '/zed/' };
 
     const ABC_VIET_READ_US = {
-      A: 'Ây', B: 'Bi-i', C: 'Xi-i', D: 'Đi-i', E: 'I-i', F: 'E-phờ', G: 'Gi-i', H: 'Ây-chờ', I: 'Ai',
-      J: 'Giây', K: 'Kây', L: 'E-ồ', M: 'Em', N: 'En', O: 'Âu', P: 'Pi-i', Q: 'Kiu', R: 'A-ờ',
-      S: 'E-xờ', T: 'Ti-i', U: 'Yiu', V: 'Vi-i', W: 'Đắp-bồ-yiu', X: 'Éc-xờ', Y: 'Uai', Z: 'Di-i'
+      A: 'Ây', B: 'Bi-i', C: 'Xi-i', D: 'Đi-i', E: 'I-i', F: 'E-f', G: 'Gi-i', H: 'Ây-ch', I: 'Ai',
+      J: 'Giây', K: 'Kây', L: 'E-ồ', M: 'Em', N: 'En', O: 'Âu', P: 'Pi-i', Q: 'Kiu', R: 'A(r)',
+      S: 'E-s', T: 'Ti-i', U: 'Yiu', V: 'Vi-i', W: 'Đắp-bồ-yiu', X: 'E-ks', Y: 'Uai', Z: 'Di-i'
     };
-    const ABC_VIET_READ_UK = { ...ABC_VIET_READ_US, R: 'A-a', Z: 'Dét-đờ' };
+    const ABC_VIET_READ_UK = { ...ABC_VIET_READ_US, R: 'A-a', Z: 'De-d' };
 
     function getAbcPhonetic(letter) {
       const L = String(letter || '').toUpperCase();
@@ -3383,10 +3382,10 @@
     const NUM_IPA_TENS = ['', '', '/ˈtwen.ti/', '/ˈθɜːr.ti/', '/ˈfɔːr.ti/', '/ˈfɪf.ti/', '/ˈsɪk.sti/', '/ˈsev.ən.ti/', '/ˈeɪ.ti/', '/ˈnaɪn.ti/'];
 
     const NUM_VIET_ONES = [
-      'DIA-râu', 'Uăn', 'Tu-u', "Th'ri-i", 'Pho(r)', 'Phai-vờ', 'Sích-xờ', 'XE-vừn', 'Ây-tờ', 'Nai-nờ',
-      'Ten', 'I-LE-vừn', 'Tueo-vờ', 'Thờ(r)-TIIN', 'Pho(r)-TIIN', 'Phíp-TIIN', 'Sích-xờ-TIIN', 'Xe-vừn-TIIN', 'Ây-TIIN', 'Nai-nờ-TIIN'
+      'DIA-râu', 'Uăn', 'Tu-u', 'Thri-i', 'Pho(r)', 'Phai-v', 'Xi-ks', 'XE-vừn', 'Ây-t', 'Nai-n',
+      'Ten', 'I-LE-vừn', 'Tueo-v', 'Thơ-TIIN', 'Pho-TIIN', 'Phíp-TIIN', 'Xic-sTIIN', 'Xe-vừn-TIIN', 'Ây-TIIN', 'Nai-n-TIIN'
     ];
-    const NUM_VIET_TENS = ['', '', 'TUEN-ti', 'THỚ(r)-ti', 'PHO(r)-ti', 'PHÍP-ti', 'SÍCH-xờ-ti', 'XE-vừn-ti', 'ÂY-ti', 'NAI-nờ-ti'];
+    const NUM_VIET_TENS = ['', '', 'TUEN-ti', 'THƠ-ti', 'PHO-ti', 'PHÍP-ti', 'XÍC-sti', 'XE-vừn-ti', 'ÂY-ti', 'NAI-n-ti'];
 
     function numberToIpa(n) {
       if (n < 0 || n > 100) return '';
@@ -3489,76 +3488,80 @@
       yesterday: '/ˈjes.tə.deɪ/', bigger: '/ˈbɪɡ.ə/', taller: '/ˈtɔː.lə/', faster: '/ˈfɑːs.tə/', watermelon: '/ˈwɔː.tə.mel.ən/'
     };
 
-    // Strict IPA-aligned Vietnamese reading hints (NEVER turn final -l into -n, NEVER cut bear into "be")
+    // Clean, accurate 1-to-1 syllable Vietnamese reading guides aligned with Cambridge IPA:
+    // - NEVER add false "-t" before "-s/-sh/-ch" (this = Di-s, NOT Đít-xờ; fish = Phi-sh; yes = Ye-s)
+    // - NEVER turn /ð/ into hard "Đ" (use soft interdental "D": this = Di-s, that = De-t, the = Dơ, they = Dây)
+    // - NEVER turn single-syllable endings into extra "-ờ" syllables (use crisp final letters: -s, -z, -t, -d, -k, -g, -p, -f, -v, -sh, -ch)
+    // - NEVER turn final -l into -n (ball = Bo-ồ, doll = Đo-ồ, school = Sku-ồ)
     const WORD_VIET_READ = {
-      i: 'Ai', you: 'Yiu', he: 'Hi-i', she: 'Shi-i', we: 'Ui-i', they: 'Đây', it: 'Ít-tờ',
-      me: 'Mi-i', us: 'Ớt-xờ', my: 'Mai', your: 'Yo-ờ', his: 'Hít-dờ', her: 'Hơ-ờ',
-      am: 'Em', is: 'I-dờ', are: 'A-ờ', do: 'Đu-u', does: 'Đơ-dờ', can: 'Ken', may: 'Mây',
-      a: 'Ơ', an: 'En', the: 'Đơ', this: 'Đít-xờ', that: 'Đát-tờ', these: 'Đi-dờ', here: 'Hia-ờ', there: 'Đe-ơ',
-      some: 'Xăm', and: 'En-đờ', or: 'O-ờ', in: 'In', on: 'On', at: 'Ét-tờ', with: 'Uýt-đờ', to: 'Tu-u',
-      for: 'Pho-ờ', of: 'Ơ-vờ', from: 'Phờ-rom', about: 'Ơ-bao-tờ', too: 'Tu-u', very: 'Ve-ri', much: 'Mắt-chờ', more: 'Mo-ờ',
-      hello: 'Hơ-LÂU', hi: 'Hai', bye: 'Bai', goodbye: 'Gút-BAI', good: 'Gu-đờ', morning: 'MO-ning',
-      night: 'Nai-tờ', afternoon: 'Áp-tơ-NUUN', welcome: 'UEO-căm', thank: 'Thénh-kờ', thanks: 'Thénh-xờ',
-      sorry: 'XO-ri', please: 'Pờ-li-dờ', excuse: 'Ích-xờ-KIU-dờ', yes: 'Yét-xờ', no: 'Nâu', not: 'Nót-tờ',
+      i: 'Ai', you: 'Yiu', he: 'Hi-i', she: 'Shi-i', we: 'Ui-i', they: 'Dây', it: 'I-t',
+      me: 'Mi-i', us: 'Ơ-s', my: 'Mai', your: 'Yo(r)', his: 'Hi-z', her: 'Hơ(r)',
+      am: 'Em', is: 'I-z', are: 'A(r)', do: 'Đu-u', does: 'Đơ-z', can: 'Ken', may: 'Mây',
+      a: 'Ơ', an: 'En', the: 'Dơ', this: 'Di-s', that: 'De-t', these: 'Dii-z', here: 'Hia(r)', there: 'De-ơ',
+      some: 'Xăm', and: 'En-d', or: 'O(r)', in: 'In', on: 'On', at: 'E-t', with: 'Ui-d', to: 'Tu-u',
+      for: 'Pho(r)', of: 'Ơ-v', from: 'Phrom', about: 'Ơ-BAO-t', too: 'Tu-u', very: 'VE-ri', much: 'Mă-ch', more: 'Mo(r)',
+      hello: 'Hơ-LÂU', hi: 'Hai', bye: 'Bai', goodbye: 'Gud-BAI', good: 'Gu-d', morning: 'MO-ning',
+      night: 'Nai-t', afternoon: 'Ap-tơ-NUUN', welcome: 'UEO-căm', thank: 'Thénh-k', thanks: 'Thénh-ks',
+      sorry: 'XO-ri', please: 'Plii-z', excuse: 'Ic-SKIU-z', yes: 'Ye-s', no: 'Nâu', not: 'No-t',
       okay: 'Âu-KÂY', ok: 'Âu-KÂY', sure: 'Shua(r)', yay: 'Yây', wow: 'Uao', yum: 'Yăm', yummy: 'YĂM-mi', yo: 'Yâu', wheee: 'Ui-i',
-      what: 'Uót-tờ', who: 'Hu-u', where: 'Ue-ơ', how: 'Hao', many: 'Me-ni', else: 'Eo-xờ', which: 'Uých-chờ',
-      have: 'He-vờ', has: 'He-dờ', like: 'Lai-kờ', love: 'Lơ-vờ', loves: 'Lơ-vờ-dờ', want: 'Uon-tờ', need: 'Ni-đờ', see: 'Xi-i',
-      look: 'Lu-kờ', play: 'Pờ-lây', playing: 'Pờ-lây-ing', eat: 'I-tờ', drink: 'Đờ-rinh-kờ', drinking: 'Đờ-rinh-king',
-      read: 'Ri-đờ', write: 'Rai-tờ', draw: 'Đờ-ro', sing: 'Xinh', swim: 'Xờ-uim', run: 'Răn', jump: 'Giăm-pờ',
-      fly: 'Phờ-lai', ride: 'Rai-đờ', walk: 'Uo-kờ', go: 'Gâu', going: 'Gâu-ing', come: 'Căm',
-      wake: 'Uây-kờ', up: 'Ă-pờ', brush: 'Bờ-rắt-shờ', wash: 'Uo-shờ', clean: 'Cờ-lin', open: 'Âu-pừn',
-      close: 'Cờ-lâu-dờ', stand: 'Xờ-ten-đờ', sit: 'Xít-tờ', down: 'Đao-nờ', listen: 'Lít-xừn', listening: 'Lít-xừn-ning',
-      touch: 'Tắt-chờ', clap: 'Cờ-láp-pờ', put: 'Pu-tờ', wearing: 'Ue-ring', help: 'Heo-pờ', meet: 'Mi-tờ',
-      live: 'Li-vờ', tell: 'Te-ồ', know: 'Nâu', let: 'Lét-tờ', be: 'Bi-i', watch: 'Uót-chờ', sleep: 'Xờ-líp-pờ',
-      sounds: 'Xao-nờ-dờ', nice: 'Nai-xờ', fine: 'Phai-nờ', great: 'Gờ-rây-tờ', awesome: 'O-xằm', happy: 'Hép-pi',
-      sad: 'Se-đờ', hungry: 'HĂNG-gờ-ri', thirsty: 'THỚ(r)-xờ-ti', sleepy: 'Xờ-LÍP-pi', tired: 'TAI-ơ(r)-đờ',
-      quiet: 'QUAI-ợt', cute: 'Kiu-tờ', pretty: 'Pờ-RÍT-ti', lovely: 'LỚ-vờ-li', sweet: 'Xờ-uýt-tờ', soft: 'Xo-phờ-tờ',
-      fast: 'Phát-xờ-tờ', big: 'Bi-gờ', small: 'Xờ-mo-ồ', little: 'LÍT-tồ', long: 'Long', short: 'Sho(r)-tờ', high: 'Hai',
-      new: 'Niu', old: 'Âu-đờ', hot: 'Hót-tờ', cold: 'Câu-đờ', cool: 'Cu-ồ', warm: 'Uo(r)-mờ', sunny: 'XĂN-ni',
-      rainy: 'RÂY-ni', windy: 'UYN-đi', cloudy: 'Cờ-LAO-đi', bright: 'Bờ-rai-tờ', fun: 'Phăn', super: 'XU-pơ',
-      favorite: 'PHÂY-vơ-rít', active: 'ÁC-ti-vờ', glad: 'Gờ-le-đờ', ready: 'RE-đi', full: 'Phu-ồ',
-      color: 'CƠ-lơ', red: 'Re-đờ', blue: 'Bờ-lu', green: 'Gờ-rin', yellow: 'YE-lâu', pink: 'Pinh-kờ',
-      orange: 'O-rin-giờ', white: 'Uai-tờ', black: 'Bờ-le-kờ', brown: 'Bờ-rao-nờ', purple: 'PƠ(r)-pồ',
-      star: 'Xờ-ta(r)', stars: 'Xờ-ta(r)-dờ', circle: 'XƠ(r)-cồ', square: 'Xờ-que-ơ(r)', cube: 'Kiu-bờ',
-      time: 'Tai-mờ', "o'clock": 'Ơ-cờ-LO-kờ', oclock: 'Ơ-cờ-LO-kờ', half: 'Háp-phờ', past: 'Pát-xờ-tờ', quarter: 'QUO-tơ',
-      oh: 'Âu', today: 'Tơ-ĐÂY', tomorrow: 'Tơ-MO-râu', day: 'Đây', every: 'E-vờ-ri', now: 'Nao',
-      after: 'ÁP-tơ', summer: 'XĂM-mơ', sunday: 'XĂN-đây', years: 'Yia(r)-dờ', grade: 'Gờ-rây-đờ',
-      together: 'Tơ-GE-đơ', breakfast: 'Bờ-RÉC-phớt', lunch: 'Lăn-chờ', dinner: 'ĐIN-nơ', bed: 'Be-đờ',
-      dreams: 'Đờ-rim-dờ', right: 'Rai-tờ', away: 'Ơ-UÂY', out: 'Ao-tờ', outside: 'Ao-XAI-đờ', weather: 'UE-đơ',
-      name: 'Nây-mờ', school: 'Xờ-cu-ồ', classroom: 'Cờ-LÁT-xờ-rum', teacher: 'TI-chơ', student: 'Xờ-TIU-đừn-tờ',
-      bag: 'Be-gờ', book: 'Bu-kờ', books: 'Bu-kờ-xờ', pencil: 'PEN-xồ', pencils: 'PEN-xồ-dờ', pen: 'Pen',
-      ruler: 'RU-lơ', clock: 'Cờ-lo-kờ', house: 'Hao-xờ', home: 'Hâu-mờ', park: 'Pa(r)-kờ', chair: 'Che-ơ(r)', table: 'TÂY-bồ',
-      family: 'PHÉ-mi-li', mom: 'Mo-mờ', mother: 'MƠ-đơ', dad: 'Đe-đờ', father: 'PHA-đơ', brother: 'Bờ-RƠ-đơ',
-      sister: 'XÍT-xờ-tơ', friend: 'Phờ-ren-đờ', friends: 'Phờ-ren-dờ', girl: 'Gơ(r)-ồ', boy: 'Boi', hug: 'Hă-gờ',
-      animal: 'E-ni-mồ', animals: 'E-ni-mồ-dờ', dog: 'Đo-gờ', dogs: 'Đo-gờ-dờ', cat: 'Cét-tờ', cats: 'Cét-xờ',
-      bird: 'Bơ(r)-đờ', fish: 'Phít-shờ', frog: 'Phờ-ro-gờ', rabbit: 'RÉ-bít', duck: 'Đă-kờ', chick: 'Chí-kờ', pig: 'Pi-gờ',
-      ant: 'En-tờ', bear: 'Be-ơ(r)', bee: 'Bi-i', elephant: 'E-li-phần-tờ', goat: 'Gâu-tờ', lion: 'LAI-ần', monkey: 'MĂNG-ki',
-      octopus: 'ÓC-tơ-pớt', panda: 'PÉN-đơ', tiger: 'TAI-gơ', fox: 'Pho-kờ-xờ', zebra: 'DI-bờ-rơ',
-      butterfly: 'BẮT-tơ-phờ-lai', butterflies: 'BẮT-tơ-phờ-lai-dờ', zoo: 'Du-u', nest: 'Nét-xờ-tờ', bone: 'Bâu-nờ',
-      food: 'Phu-đờ', apple: 'ÉP-pồ', apples: 'ÉP-pồ-dờ', banana: 'Bơ-NÉ-nơ', bananas: 'Bơ-NÉ-nơ-dờ',
-      milk: 'Miu-kờ', water: 'UO-tơ', juice: 'Giút-xờ', pizza: 'PÍT-xơ', cake: 'Kây-kờ',
-      birthday: 'BỚ(r)t-thờ-đây', bread: 'Bờ-re-đờ', egg: 'E-gờ', ice: 'Ai-xờ', cream: 'Cờ-rim', jam: 'Giem',
-      lemon: 'LE-mừn', strawberry: 'Xờ-TRO-be-ri', strawberries: 'Xờ-TRO-be-ri-dờ', cup: 'Că-pờ', bottle: 'BO-tồ',
-      toy: 'Toi', toys: 'Toi-dờ', ball: 'Bo-ồ', balloon: 'Bơ-LUUN', balloons: 'Bơ-LUUN-dờ', bike: 'Bai-kờ',
-      car: 'Ca(r)', cars: 'Ca(r)-dờ', kite: 'Kai-tờ', teddy: 'TE-đi', robot: 'RÂU-bót', doll: 'Đo-ồ',
-      ship: 'Shíp-pờ', boat: 'Bâu-tờ', van: 'Ven', box: 'Bo-kờ-xờ', hat: 'Hét-tờ', shoes: 'Shu-dờ', bath: 'Bát-thờ',
-      shirt: 'Shơ(r)-tờ', jacket: 'GIÉC-kít', umbrella: 'Ăm-BỜ-RE-lơ', nose: 'Nâu-dờ', hands: 'Hen-dờ',
-      teeth: 'Ti-thờ', ears: 'Ia(r)-dờ', sun: 'Xăn', moon: 'Mun', rain: 'Rây-nờ', tree: 'Tờ-ri-i',
-      flower: 'Phờ-LAO-ơ', rose: 'Râu-dờ', song: 'Xong', songs: 'Xong-dờ', picture: 'PÍCH-chơ', pictures: 'PÍCH-chơ-dờ',
-      hobby: 'HÓP-bi', idea: 'Ai-ĐIA', energy: 'E-nơ-gi', game: 'Gây-mờ', games: 'Gây-mờ-dờ',
+      what: 'Uo-t', who: 'Hu-u', where: 'Ue-ơ', how: 'Hao', many: 'ME-ni', else: 'Eo-s', which: 'Ui-ch',
+      have: 'He-v', has: 'He-z', like: 'Lai-k', love: 'Lơ-v', loves: 'Lơ-vz', want: 'Uon-t', need: 'Nii-d', see: 'Xii',
+      look: 'Lu-k', play: 'Plây', playing: 'PLÂY-ing', eat: 'Ii-t', drink: 'Đrinh-k', drinking: 'ĐRINH-king',
+      read: 'Rii-d', write: 'Rai-t', draw: 'Đro', sing: 'Xinh', swim: 'Suim', run: 'Răn', jump: 'Giăm-p',
+      fly: 'Phlai', ride: 'Rai-d', walk: 'Uo-k', go: 'Gâu', going: 'GÂU-ing', come: 'Căm',
+      wake: 'Uây-k', up: 'Ă-p', brush: 'Bră-sh', wash: 'Uo-sh', clean: 'Cliin', open: 'ÂU-pừn',
+      close: 'Clâu-z', stand: 'Sten-d', sit: 'Xi-t', down: 'Đao-n', listen: 'LI-sừn', listening: 'LI-sừn-ning',
+      touch: 'Tă-ch', clap: 'Cle-p', put: 'Pu-t', wearing: 'UE-ring', help: 'Heo-p', meet: 'Mii-t',
+      live: 'Li-v', tell: 'Te-ồ', know: 'Nâu', let: 'Le-t', be: 'Bii', watch: 'Uo-ch', sleep: 'Slii-p',
+      sounds: 'Xao-ndz', nice: 'Nai-s', fine: 'Phai-n', great: 'Grây-t', awesome: 'O-sằm', happy: 'HÉP-pi',
+      sad: 'Se-d', hungry: 'HĂNG-gri', thirsty: 'THƠ-sti', sleepy: 'SLÍP-pi', tired: 'TAI-ơd',
+      quiet: 'QUAI-ợt', cute: 'Kiu-t', pretty: 'PRI-ti', lovely: 'LƠV-li', sweet: 'Suii-t', soft: 'Xo-ft',
+      fast: 'Pha-st', big: 'Bi-g', small: 'Smo-ồ', little: 'LI-tồ', long: 'Long', short: 'Sho-t', high: 'Hai',
+      new: 'Niu', old: 'Âu-ld', hot: 'Ho-t', cold: 'Câu-ld', cool: 'Cu-ồ', warm: 'Uo-m', sunny: 'XĂN-ni',
+      rainy: 'RÂY-ni', windy: 'UYN-đi', cloudy: 'CLAO-đi', bright: 'Brai-t', fun: 'Phăn', super: 'XU-pơ',
+      favorite: 'PHÂY-vơ-rit', active: 'ÁC-tiv', glad: 'Gle-d', ready: 'RE-đi', full: 'Phu-ồ',
+      color: 'CƠ-lơ', red: 'Re-d', blue: 'Blu-u', green: 'Griin', yellow: 'YE-lâu', pink: 'Pinh-k',
+      orange: 'O-rin-j', white: 'Uai-t', black: 'Ble-k', brown: 'Brao-n', purple: 'PƠ-pồ',
+      star: 'Sta(r)', stars: 'Sta(r)-z', circle: 'XƠ-cồ', square: 'Sque-ơ', cube: 'Kiu-b',
+      time: 'Tai-m', "o'clock": 'Ơ-CLO-k', oclock: 'Ơ-CLO-k', half: 'Ha-f', past: 'Pa-st', quarter: 'QUO-tơ',
+      oh: 'Âu', today: 'Tơ-ĐÂY', tomorrow: 'Tơ-MO-râu', day: 'Đây', every: 'EV-ri', now: 'Nao',
+      after: 'AF-tơ', summer: 'XĂM-mơ', sunday: 'XĂN-đây', years: 'Yia-z', grade: 'Grây-d',
+      together: 'Tơ-GE-dơ', breakfast: 'BREC-phơst', lunch: 'Lăn-ch', dinner: 'ĐIN-nơ', bed: 'Be-d',
+      dreams: 'Đriim-z', right: 'Rai-t', away: 'Ơ-UÂY', out: 'Ao-t', outside: 'Ao-XAI-d', weather: 'UE-dơ',
+      name: 'Nây-m', school: 'Sku-ồ', classroom: 'CLA-srum', teacher: 'TI-chơ', student: 'STIU-đừnt',
+      bag: 'Be-g', book: 'Bu-k', books: 'Bu-ks', pencil: 'PEN-sồ', pencils: 'PEN-sồ-z', pen: 'Pen',
+      ruler: 'RU-lơ', clock: 'Clo-k', house: 'Hao-s', home: 'Hâu-m', park: 'Pa-k', chair: 'Che-ơ', table: 'TÂY-bồ',
+      family: 'PHÉ-mi-li', mom: 'Mo-m', mother: 'MƠ-dơ', dad: 'Đe-d', father: 'PHA-dơ', brother: 'BRƠ-dơ',
+      sister: 'XI-stơ', friend: 'Phren-d', friends: 'Phren-dz', girl: 'Gơ-ồ', boy: 'Boi', hug: 'Hă-g',
+      animal: 'E-ni-mồ', animals: 'E-ni-mồ-z', dog: 'Đo-g', dogs: 'Đo-gz', cat: 'Ce-t', cats: 'Ce-ts',
+      bird: 'Bơ-d', fish: 'Phi-sh', frog: 'Phro-g', rabbit: 'RE-bit', duck: 'Đă-k', chick: 'Chi-k', pig: 'Pi-g',
+      ant: 'En-t', bear: 'Be-ơ', bee: 'Bi-i', elephant: 'E-li-phơnt', goat: 'Gâu-t', lion: 'LAI-ần', monkey: 'MĂNG-ki',
+      octopus: 'ÓC-tơ-pơs', panda: 'PEN-đơ', tiger: 'TAI-gơ', fox: 'Pho-ks', zebra: 'ZI-brơ',
+      butterfly: 'BĂ-tơ-phlai', butterflies: 'BĂ-tơ-phlai-z', zoo: 'Du-u', nest: 'Ne-st', bone: 'Bâu-n',
+      food: 'Phu-d', apple: 'ÉP-pồ', apples: 'ÉP-pồ-z', banana: 'Bơ-NA-nơ', bananas: 'Bơ-NA-nơ-z',
+      milk: 'Miu-k', water: 'UO-tơ', juice: 'Giu-s', pizza: 'PÍT-xơ', cake: 'Kây-k',
+      birthday: 'BƠ-thđây', bread: 'Bre-d', egg: 'E-g', ice: 'Ai-s', cream: 'Criim', jam: 'Giem',
+      lemon: 'LE-mừn', strawberry: 'STRO-be-ri', strawberries: 'STRO-be-ri-z', cup: 'Că-p', bottle: 'BO-tồ',
+      toy: 'Toi', toys: 'Toi-z', ball: 'Bo-ồ', balloon: 'Bơ-LUUN', balloons: 'Bơ-LUUN-z', bike: 'Bai-k',
+      car: 'Ca(r)', cars: 'Ca-z', kite: 'Kai-t', teddy: 'TE-đi', robot: 'RÂU-bót', doll: 'Đo-ồ',
+      ship: 'Shi-p', boat: 'Bâu-t', van: 'Ven', box: 'Bo-ks', hat: 'He-t', shoes: 'Shu-z', bath: 'Ba-th',
+      shirt: 'Shơ-t', jacket: 'GIE-kit', umbrella: 'Ăm-BRE-lơ', nose: 'Nâu-z', hands: 'Hen-dz',
+      teeth: 'Tii-th', ears: 'Ia-z', sun: 'Xăn', moon: 'Mun', rain: 'Rây-n', tree: 'Trii',
+      flower: 'PHLAO-ơ', rose: 'Râu-z', song: 'Xong', songs: 'Xong-z', picture: 'PÍCH-chơ', pictures: 'PÍCH-chơ-z',
+      hobby: 'HÓ-bi', idea: 'Ai-ĐIA', energy: 'E-nơ-gi', game: 'Gây-m', games: 'Gây-mz',
       queen: 'Quin', king: 'Kinh', violin: 'Vai-ơ-LIN', igloo: 'ÍG-lu', pika: 'PI-ka',
-      lita: 'LI-ta', tue: 'Tuệ', nhi: 'Nhi', real: 'Ria-ồ', nickname: 'NÍCH-nây-mờ', best: 'Bét-xờ-tờ',
-      hundred: 'HĂN-đờ-rợt', pop: 'Po-pờ', letter: 'LÉT-tơ', english: 'ING-lít-shờ', word: 'Uơ(r)-đờ',
-      colour: 'CƠ-lơ', favourite: 'PHÂY-vơ-rít', mum: 'Măm', got: 'Gót-tờ', pet: 'Pét-tờ',
-      giraffe: 'Giơ-RÁP-phờ', hippo: 'HÍP-pâu', crocodile: 'CRO-cơ-đai-ồ', horse: 'Ho(r)-xờ', sheep: 'Shi-pờ', cow: 'Cao', chicken: 'CHÍ-kìn',
-      mango: 'MÉNG-gâu', pineapple: 'PAI-nép-pồ', watermelon: 'UO-tơ-ME-lừn', coconut: 'CÂU-cơ-nắt', burger: 'BƠ(r)-gơ', chips: 'Chíp-xờ', sausage: 'XO-xít-giờ',
-      football: 'PHÚT-bo-ồ', swimming: 'Xờ-UIM-ming', tennis: 'TE-nít-xờ', basketball: 'BÁT-xờ-kít-bo-ồ', badminton: 'BÉT-min-từn',
-      bedroom: 'BÉT-đờ-rum', kitchen: 'KÍT-chừn', sofa: 'XÂU-phơ', desk: 'Đét-xờ-kờ', rubber: 'RĂ-bơ', crayon: 'Cờ-RÂY-ờn',
-      dress: 'Đờ-rét-xờ', skirt: 'Xờ-KƠ(r)-tờ', trousers: 'TRAO-dơ-dờ', socks: 'Xo-kờ-xờ', glasses: 'Gờ-LA-xì-dờ',
-      train: 'Trây-nờ', bus: 'Bắt-xờ', plane: 'Pờ-lây-nờ', helicopter: 'HE-li-cóp-tơ', lorry: 'LO-ri', motorbike: 'MÂU-tơ-bai-kờ',
-      yesterday: 'YÉT-xờ-tơ-đây', went: 'Uen-tờ', bigger: 'BI-gơ', taller: 'TO-lơ', faster: 'PHA-xờ-tơ',
-      usually: 'YIU-giu-ơ-li', always: 'O-ồ-uây-dờ', astronaut: 'ÁT-xờ-trơ-nót', museum: 'Miu-DI-ằm', pilot: 'PAI-lợt', scientist: 'XAI-ờn-tít-xờ-tờ',
-      eating: 'I-ting', reading: 'RI-đing', drawing: 'Đờ-RO-ing', sleeping: 'Xờ-LÍP-ping', running: 'RĂN-ning', jumping: 'GIĂM-ping'
+      lita: 'LI-ta', tue: 'Tuệ', nhi: 'Nhi', real: 'Ria-ồ', nickname: 'NÍCH-nâym', best: 'Be-st',
+      hundred: 'HĂN-đrợt', pop: 'Po-p', letter: 'LE-tơ', english: 'ING-li-sh', word: 'Uơ-d',
+      colour: 'CƠ-lơ', favourite: 'PHÂY-vơ-rit', mum: 'Măm', got: 'Go-t', pet: 'Pe-t',
+      giraffe: 'Giơ-RA-f', hippo: 'HI-pâu', crocodile: 'CRO-cơ-đai-ồ', horse: 'Ho-s', sheep: 'Shii-p', cow: 'Cao', chicken: 'CHI-kìn',
+      mango: 'MÉNG-gâu', pineapple: 'PAI-ne-pồ', watermelon: 'UO-tơ-ME-lừn', coconut: 'CÂU-cơ-năt', burger: 'BƠ-gơ', chips: 'Chi-ps', sausage: 'XO-si-j',
+      football: 'PHÚT-bo-ồ', swimming: 'SUIM-ming', tennis: 'TE-ni-s', basketball: 'BA-skit-bo-ồ', badminton: 'BÉT-min-từn',
+      bedroom: 'BÉT-rum', kitchen: 'KI-chừn', sofa: 'XÂU-phơ', desk: 'Đe-sk', rubber: 'RĂ-bơ', crayon: 'CRÂY-ờn',
+      dress: 'Đre-s', skirt: 'Skơ-t', trousers: 'TRAO-zơz', socks: 'Xo-ks', glasses: 'GLA-siz',
+      train: 'Trây-n', bus: 'Bă-s', plane: 'Plây-n', helicopter: 'HE-li-cóp-tơ', lorry: 'LO-ri', motorbike: 'MÂU-tơ-baik',
+      yesterday: 'YE-stơ-đây', went: 'Uen-t', bigger: 'BI-gơ', taller: 'TO-lơ', faster: 'PHA-stơ',
+      usually: 'YIU-giu-ơ-li', always: 'O-uây-z', astronaut: 'A-strơ-nót', museum: 'Miu-ZI-ằm', pilot: 'PAI-lợt', scientist: 'XAI-ờn-tist',
+      eating: 'I-ting', reading: 'RI-đing', drawing: 'ĐRO-ing', sleeping: 'SLI-ping', running: 'RĂN-ning', jumping: 'GIĂM-ping'
     };
 
     function getWordIpa(rawTok) {
@@ -3604,7 +3607,7 @@
         const u = EN_ONES.indexOf(parts[1]);
         if (t >= 2 && u >= 1 && u <= 9) return numberToVietRead(t * 10 + u);
       }
-      if (low.endsWith('s') && WORD_VIET_READ[low.slice(0, -1)]) return WORD_VIET_READ[low.slice(0, -1)] + '-dờ';
+      if (low.endsWith('s') && WORD_VIET_READ[low.slice(0, -1)]) return WORD_VIET_READ[low.slice(0, -1)] + '-z';
       return '';
     }
 
@@ -6007,7 +6010,7 @@ The child just spoke in Vietnamese: "${viText}"
 Task:
 1. Translate her Vietnamese sentence into natural, simple, kid-friendly Cambridge British English (${camLvl} level, using UK spelling like colour/favourite/mum/have got when natural).
 2. Break the English sentence into 2-3 short practice chunks.
-3. Give accurate British English IPA for the sentence and an easy Vietnamese pronunciation guide using UPPERCASE for stressed syllables, "-ồ" for dark L (ball = Bo-ồ, NEVER Bon), "-ơ" for /eə/ (bear = Be-ơ), and light endings (-tờ/-đờ/-gờ/-kờ/-xờ/-vờ).
+3. Give accurate British English IPA for the sentence and a CLEAN 1-to-1 syllable Vietnamese reading guide: use UPPERCASE for stressed syllables, "-ồ" for dark L (ball = Bo-ồ, NEVER Bon), "-ơ" for /eə/ (bear = Be-ơ), soft "D" for /ð/ (this = Di-s, that = De-t, the = Dơ — NEVER "Đít-xờ" or false "-t" before "-s/-sh"), and crisp consonant endings (-s/-z/-t/-d/-k/-g/-p/-f/-v/-sh/-ch) WITHOUT adding extra "-ờ" syllables.
 4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use nhé/đấy/nào, NEVER Southern nha/nè) pointing out 1-2 key sounds/ending sounds to watch.
 5. Also add a warm short Cambridge-style follow-up reply + question from Pika so the conversation continues naturally.
 Return ONLY valid JSON:
