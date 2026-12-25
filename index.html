@@ -3516,7 +3516,16 @@
       meow: 'meo meo', necks: 'cái cổ', our: 'của chúng ta', remember: 'nhớ', road: 'con đường', science: 'khoa học',
       sky: 'bầu trời', so: 'vì vậy', soon: 'sớm', space: 'vũ trụ', sport: 'thể thao', such: 'thật là',
       take: 'mang theo', talk: 'nói chuyện', talking: 'đang nói chuyện', tall: 'cao', than: 'hơn', them: 'chúng',
-      things: 'đồ vật', useful: 'bổ ích', when: 'khi nào', why: 'tại sao', will: 'sẽ', wonderful: 'tuyệt vời', woof: 'gâu gâu', would: 'muốn'
+      things: 'đồ vật', useful: 'bổ ích', when: 'khi nào', why: 'tại sao', will: 'sẽ', wonderful: 'tuyệt vời', woof: 'gâu gâu', would: 'muốn',
+      "lita's": 'của Lita', beautiful: 'đẹp', city: 'thành phố', hope: 'hy vọng', evening: 'buổi tối', smart: 'thông minh',
+      wonderfully: 'tuyệt vời', stay: 'giữ/ở', bit: 'một chút', little: 'nhỏ/chút', hear: 'nghe', glad: 'vui mừng',
+      job: 'việc/làm tốt', studying: 'đang học', weather: 'thời tiết', coat: 'áo khoác', work: 'làm việc', working: 'đang làm việc',
+      live: 'sống', living: 'đang sống', vietnam: 'Việt Nam', hanoi: 'Hà Nội', danang: 'Đà Nẵng', tonight: 'tối nay',
+      really: 'thật sự', just: 'chỉ/vừa', also: 'cũng', now: 'bây giờ', right: 'đúng/ngay', well: 'tốt/khỏe',
+      busy: 'bận', tired: 'mệt', awesome: 'tuyệt quá', lovely: 'đáng yêu', bright: 'sáng dạ', hard: 'chăm chỉ',
+      proud: 'tự hào', daughter: 'con gái', son: 'con trai', student: 'học sinh', practise: 'luyện tập', practice: 'luyện tập',
+      learn: 'học', speak: 'nói', tell: 'kể/nói', ask: 'hỏi', come: 'đến', visit: 'thăm', going: 'đang đi',
+      da: 'Đà', nang: 'Nẵng', cool: 'mát mẻ', warm: 'ấm áp', cold: 'lạnh', hot: 'nóng'
     };
 
     function getWordGlossVi(rawTok) {
@@ -3765,8 +3774,38 @@
       meow: 'mi ao', necks: 'néc s', our: 'ao ơ', remember: 'ri mem bơ', road: 'râu d', science: 'sai ờn s',
       sky: 'sờ cai', so: 'sâu', soon: 'sun', space: 'sờ pây s', sport: 'sờ pót', such: 'sắt ch',
       take: 'tếch', talk: 'toóc', talking: 'toóc king', tall: 'to ồ', than: 'den', them: 'dem',
-      things: 'thinh s', useful: 'diu s phồ', when: 'wen', why: 'goai', will: 'wiu ồ', wonderful: 'wăn đơ phồ', woof: 'wúp', would: 'wút'
+      things: 'thinh s', useful: 'diu s phồ', when: 'wen', why: 'goai', will: 'wiu ồ', wonderful: 'wăn đơ phồ', woof: 'wúp', would: 'wút',
+      "lita's": 'li ta s', beautiful: 'biu ti phồ', city: 'si ti', hope: 'hốp', evening: 'i v ninh', smart: 'sờ mát',
+      wonderfully: 'wăn đơ phồ li', stay: 'sờ tây', bit: 'bít', little: 'lít tồ', hear: 'hia', glad: 'gờ lát',
+      job: 'gióp', studying: 'sờ tơ đi ing', weather: 'we dơ', coat: 'cốt', work: 'guốc', working: 'guốc king',
+      live: 'li v', living: 'li ving', vietnam: 'việt nam', hanoi: 'hà nội', danang: 'đà nẵng', tonight: 'tơ nai t',
+      really: 'ria li', just: 'giất s', also: 'o sâu', now: 'nao', right: 'rai t', well: 'weo',
+      busy: 'bi di', tired: 'tai ợt', awesome: 'o sầm', lovely: 'lơ v li', bright: 'bờ rai t', hard: 'hát',
+      proud: 'pờ rao d', daughter: 'đo tơ', son: 'săn', student: 'sờ tiu đần', practise: 'pờ rác tít s', practice: 'pờ rác tít s',
+      learn: 'lơn', speak: 'sờ pích', tell: 'teo', ask: 'át s', come: 'căm', visit: 'vi dít', going: 'gâu ing',
+      da: 'đà', nang: 'nẵng'
     };
+
+    function registerDynamicWords(wordMap) {
+      if (!wordMap || typeof wordMap !== 'object') return;
+      for (const [rawK, val] of Object.entries(wordMap)) {
+        const k = String(rawK || '').toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+        if (!k) continue;
+        let read = '', vi = '';
+        if (Array.isArray(val)) {
+          read = String(val[0] || '').trim();
+          vi = String(val[1] || '').trim();
+        } else if (val && typeof val === 'object') {
+          read = String(val.read || val.r || '').trim();
+          vi = String(val.vi || val.v || '').trim();
+        }
+        if (read && !WORD_VIET_READ[k]) {
+          // Strip stray trailing -ờ syllables just in case AI forgot
+          WORD_VIET_READ[k] = read.replace(/\s+(tờ|cờ|đờ|nờ|mờ|vờ|phờ|pờ|bờ|kờ|dờ|gờ)$/i, '').trim();
+        }
+        if (vi && !WORD_GLOSS_VI[k]) WORD_GLOSS_VI[k] = vi;
+      }
+    }
 
     function getWordIpa(rawTok) {
       const low = String(rawTok || '').toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
@@ -5538,7 +5577,7 @@
       const models = getGeminiModelChain(state.aiModel);
       const childN = state.childName || 'Lita';
       const promptTxt = langMode === 'auto'
-        ? `Listen carefully to the speech in this audio (spoken by a 7-year-old Vietnamese child named Tuệ Nhi / ${childN} or her parent talking with Pika). They may speak EITHER English OR Vietnamese (or mix both). Transcribe EXACTLY what was spoken in its original language — DO NOT translate! Use exact standard Vietnamese with full diacritics if Vietnamese, or exact English words if English. Recognise common names "Pika", "${childN}", "Tuệ Nhi". Also tag "lang" as "en" (English), "vi" (Vietnamese), or "mixed" (Vietnamese sentence containing English words). Return ONLY JSON: {"text": "exact spoken text", "lang": "en"|"vi"|"mixed"}. If truly only silence/noise, return {"text": "", "lang": ""}.`
+        ? `Listen carefully to the speech in this audio (spoken by a 7-year-old Vietnamese child named Tuệ Nhi / ${childN} or her parent talking with Pika). They may speak EITHER English OR Vietnamese (or mix both). STRICTLY transcribe EXACTLY what was spoken in its ORIGINAL spoken language — NEVER translate Vietnamese into English and NEVER translate English into Vietnamese! If the speaker speaks Vietnamese, output exact standard Vietnamese with full diacritics and set "lang": "vi". If the speaker speaks English, output exact English words and set "lang": "en". Recognise common names "Pika", "${childN}", "Tuệ Nhi". Return ONLY JSON: {"text": "exact spoken text", "lang": "en"|"vi"|"mixed"}. If truly only silence/noise, return {"text": "", "lang": ""}.`
         : (langMode === 'vi'
           ? `Listen carefully to the speech in this audio (spoken by a Vietnamese child named ${childN} or parent talking with Pika, even if short or soft). Transcribe the EXACT spoken words. If Vietnamese, use exact standard Vietnamese with full diacritics (e.g. "Con thích con mèo", "Xin chào Pika"). If English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text", "lang": "vi"|"en"|"mixed"}. Do NOT output timestamps. If truly only silence/noise, return {"text": "", "lang": ""}.`
           : `Listen carefully to the English speech in this audio (spoken by a Vietnamese child named ${childN} or parent practicing English with Pika). Return ONLY JSON: {"text": "exact spoken english words", "lang": "en"}. Do NOT output timestamps. If only silence/noise, return {"text": "", "lang": ""}.`);
@@ -7488,6 +7527,7 @@ Return ONLY valid JSON:
 
     function appendBotMessage(en, vi, tip, suggestions, isRestoring = false, userEcho = null) {
       state.chatHistory.push({ role: 'bot', text: en, vi: vi || '' });
+      if (userEcho && userEcho.wordMap) registerDynamicWords(userEcho.wordMap);
       if (!isRestoring) {
         recordChatMessage({
           type: 'bot',
@@ -7495,35 +7535,39 @@ Return ONLY valid JSON:
           vi: vi || '',
           tip: tip || '',
           suggestions: Array.isArray(suggestions) ? suggestions : [],
-          userEcho: (userEcho && userEcho.en) ? { en: userEcho.en, phoneticVi: userEcho.phoneticVi || '' } : null
+          userEcho: (userEcho && userEcho.en) ? {
+            en: userEcho.en,
+            phoneticVi: userEcho.phoneticVi || '',
+            wordMap: userEcho.wordMap || null
+          } : null
         });
       }
       const div = document.createElement('div');
       div.className = 'msg bot';
       const hasEcho = !!(userEcho && userEcho.en);
       div.innerHTML = `
-        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#8D4E00;">⚡ Pika trả lời: <span style="font-weight:700;opacity:0.75;">(chạm từng chữ để nghe)</span></div>
-        <div class="gloss-line">${renderGlossHtml(en, true)}</div>
-        ${vi ? `<div class="msg-vi">🇻🇳 ${escapeHtml(vi)}</div>` : ''}
         ${hasEcho ? `
-          <div class="msg-user-echo">
-            <div class="msg-user-echo-head">🎓 Câu vừa rồi nói bằng Tiếng Anh:</div>
-            <div class="gloss-line js-echo-line" style="gap:3px;">${renderGlossHtml(userEcho.en, false)}</div>
-            ${userEcho.phoneticVi ? `<div style="font-size:12px;font-weight:800;color:#1565C0;margin-top:3px;">🗣️ Đọc là: ${escapeHtml(userEcho.phoneticVi)}</div>` : ''}
+          <div class="msg-user-echo" style="margin-top:0;margin-bottom:9px;">
+            <div class="msg-user-echo-head">🎓 Dịch câu bạn vừa nói sang Tiếng Anh:</div>
+            <div class="gloss-line js-echo-line" style="gap:3px;">${renderGlossHtml(userEcho.en, true)}</div>
+            ${userEcho.phoneticVi ? `<div style="font-size:12px;font-weight:800;color:#1565C0;margin-top:4px;">🗣️ Cách đọc: ${escapeHtml(userEcho.phoneticVi)}</div>` : ''}
             <div class="msg-meta" style="margin-top:5px;">
-              <button class="pill-btn btn-sm js-echo-speak" type="button">🔊 Nghe câu này</button>
+              <button class="pill-btn btn-sm js-echo-speak" type="button">🔊 Nghe câu dịch</button>
               <button class="btn btn-mic btn-sm js-echo-repeat" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🎤 Tập đọc lại</button>
             </div>
             <div class="coach-practice-result js-echo-res" style="display:none;"></div>
           </div>
         ` : ''}
-        ${tip ? `<div class="msg-tip">💡 Mẹo nhỏ từ Pika: ${escapeHtml(tip)}</div>` : ''}
+        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#8D4E00;">⚡ Pika đáp lại: <span style="font-weight:700;opacity:0.75;">(chạm từng chữ để nghe)</span></div>
+        <div class="gloss-line js-bot-line">${renderGlossHtml(en, true)}</div>
+        ${vi ? `<div class="msg-vi">🇻🇳 ${escapeHtml(vi)}</div>` : ''}
+        ${tip ? `<div class="msg-tip">💡 Mẹo nhỏ: ${escapeHtml(tip)}</div>` : ''}
         <div class="msg-meta">
-          <button class="pill-btn btn-sm js-speak" type="button">🔊 Nghe Pika trả lời</button>
+          <button class="pill-btn btn-sm js-speak" type="button">🔊 Nghe Pika đáp</button>
           ${vi ? `<button class="pill-btn btn-sm js-vi" type="button">👁️ Ẩn/Hiện dịch</button>` : ''}
         </div>
       `;
-      const botLineEl = div.querySelector('.gloss-line');
+      const botLineEl = div.querySelector('.js-bot-line');
       div.querySelector('.js-speak').onclick = () => speakText(en, null, null, botLineEl);
       const viBtn = div.querySelector('.js-vi');
       if (viBtn) viBtn.onclick = () => div.querySelector('.msg-vi').classList.toggle('hidden');
@@ -7562,8 +7606,16 @@ Return ONLY valid JSON:
         };
       }
 
-      $('chatBox').appendChild(div);
-      $('chatBox').scrollTop = $('chatBox').scrollHeight;
+      const chatBox = $('chatBox');
+      chatBox.appendChild(div);
+      // Scroll right to the TOP of the new card so the English translation at the top is ALWAYS immediately visible on iPhone!
+      requestAnimationFrame(() => {
+        if (isRestoring) {
+          chatBox.scrollTop = chatBox.scrollHeight;
+        } else {
+          chatBox.scrollTop = Math.max(0, div.offsetTop - 10);
+        }
+      });
 
       if (suggestions && suggestions.length) renderSuggestions(suggestions.map(formatChildPlaceholder));
       return div;
@@ -7654,16 +7706,26 @@ Return ONLY valid JSON:
         addStars(score >= 85 ? 2 : 1, false);
       }
 
-      setPikaState('listening', '💭 Pika đang suy nghĩ trả lời đúng ngữ cảnh...');
+      setPikaState('listening', lang === 'vi' ? '🎓 Pika đang dịch sang Tiếng Anh & trả lời...' : '💭 Pika đang suy nghĩ trả lời...');
 
       const reply = await converseWithPika(clean, lang);
+      if (reply.wordMap) registerDynamicWords(reply.wordMap);
       const userEcho = (lang === 'vi' && reply.userEn)
-        ? { en: reply.userEn, phoneticVi: reply.userPhoneticVi || '' }
+        ? { en: reply.userEn, phoneticVi: reply.userPhoneticVi || '', wordMap: reply.wordMap || null }
         : null;
       const replyCard = appendBotMessage(reply.reply, reply.vi, reply.tip, reply.suggestions, false, userEcho);
-      const replyLineEl = replyCard ? replyCard.querySelector('.gloss-line') : null;
+      const echoLineEl = replyCard ? replyCard.querySelector('.js-echo-line') : null;
+      const replyLineEl = replyCard ? replyCard.querySelector('.js-bot-line') : null;
 
-      if (reply.vi) {
+      if (lang === 'vi' && userEcho && userEcho.en) {
+        // When user speaks Vietnamese: ALWAYS speak the English translation FIRST so they hear how to say it in English, then Pika's short contextual reply!
+        speakQueue([
+          { text: 'Tiếng Anh là:', lang: 'vi-VN' },
+          { text: userEcho.en, lang: state.accent, rate: 0.84, highlightEl: echoLineEl },
+          { text: reply.reply, lang: state.accent, highlightEl: replyLineEl },
+          ...(reply.vi ? [{ text: reply.vi, lang: 'vi-VN' }] : [])
+        ], afterSpeak);
+      } else if (reply.vi) {
         speakQueue([
           { text: reply.reply, lang: state.accent, highlightEl: replyLineEl },
           { text: reply.vi, lang: 'vi-VN' }
@@ -7701,22 +7763,22 @@ Return ONLY valid JSON:
       // Direct parent introductions (Vietnamese or English)
       if (/(bố|ba|cha)\s*(của|cua)?\s*(lita|tuệ nhi|bé|con)|lita'?s?\s*(dad|father|daddy)|i\s*(am|'m)\s*(lita'?s?\s*)?(dad|father)/i.test(low)) {
         return {
-          reply: `Hello ${name}'s dad! Nice to meet you! ${name} is a very smart and lovely girl. How are you today?`,
-          vi: `Cháu chào bố của ${name} ạ! Rất vui được gặp bố ạ! ${name} thông minh và học giỏi lắm bố ạ. Hôm nay bố có khỏe không ạ?`,
+          reply: `Hello ${name}'s dad! Nice to meet you!`,
+          vi: `Cháu chào bố của ${name} ạ! Rất vui được gặp bố ạ!`,
           userEn: `I am ${name}'s dad.`,
-          userPhoneticVi: `ai am li ta s đét`,
+          userPhoneticVi: `ai am li ta s đát`,
           tip: '',
           suggestions: ['I am fine, thank you!', `How is ${name} doing?`, 'Nice to meet you, Pika!']
         };
       }
       if (/(mẹ|má)\s*(của|cua)?\s*(lita|tuệ nhi|bé|con)|lita'?s?\s*(mum|mom|mother)|i\s*(am|'m)\s*(lita'?s?\s*)?(mum|mom|mother)/i.test(low)) {
         return {
-          reply: `Hello ${name}'s mum! Nice to meet you! ${name} is doing great in English. How are you today?`,
-          vi: `Cháu chào mẹ của ${name} ạ! Rất vui được gặp mẹ ạ! ${name} học tiếng Anh chăm chỉ lắm mẹ ạ. Hôm nay mẹ có khỏe không ạ?`,
+          reply: `Hello ${name}'s mum! Nice to meet you!`,
+          vi: `Cháu chào mẹ của ${name} ạ! Rất vui được gặp mẹ ạ!`,
           userEn: `I am ${name}'s mum.`,
           userPhoneticVi: `ai am li ta s măm`,
           tip: '',
-          suggestions: ['I am very well, thank you!', `Is ${name} a good student?`, 'Nice to meet you, Pika!']
+          suggestions: ['I am very well, thank you!', `Is ${name} studying well?`, 'Nice to meet you, Pika!']
         };
       }
 
@@ -7916,46 +7978,51 @@ Return ONLY valid JSON:
 
     async function converseWithPika(userText, inputLang = 'en') {
       const name = state.childName || 'Lita';
-      const topic = (CHAT_TOPICS[state.chatTopicIdx] && CHAT_TOPICS[state.chatTopicIdx].label) || 'Trò chuyện tự do';
       const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
       if (state.apiKey) {
         try {
-          const hist = state.chatHistory.slice(-12).map(h =>
+          const hist = state.chatHistory.slice(-10).map(h =>
             `${h.role === 'user' ? 'Speaker' : 'Pika'}: ${h.text}${h.vi ? ` [VI: ${h.vi}]` : ''}`
           ).join('\n');
           const res = await callGemini(
-            `You are Pika, a smart, warm, lively Pikachu English buddy & Cambridge (${camLvl}) tutor for a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
+            `You are Pika, a smart, concise Cambridge (${camLvl}) English coach & friend of a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
 
-Conversation history so far:
+Recent conversation:
 ${hist}
 
 The speaker just said (${inputLang === 'vi' ? 'Vietnamese' : 'English'}): "${userText}"
 
-STRICT CONVERSATION & CONTEXT RULES (MUST FOLLOW 100%):
-1. DETECT WHO IS SPEAKING FROM THE HISTORY AND LATEST MESSAGE:
-   - If the speaker says they are ${name}'s dad ("tao là bố của Lita", "bố là bố của Lita", "I am Lita's dad", etc.), Pika MUST immediately recognise and greet them warmly & respectfully as ${name}'s dad! (e.g., EN: "Hello ${name}'s dad! Nice to meet you! ${name} is a very smart girl. How are you today?" | VI: "Cháu chào bố của ${name} ạ! Rất vui được gặp bố ạ! ${name} thông minh và học giỏi lắm bố ạ. Hôm nay bố có khỏe không ạ?"). Keep addressing them respectfully as ${name}'s dad ("bố của ${name}" / "bố ạ", self-pronoun "cháu" or "Pika") in follow-up turns until ${name} speaks again!
-   - If the speaker is ${name}'s mum, grandma, grandpa, teacher, or sibling, address them politely in the exact right family role!
-   - Only address the speaker as "${name}" when it is actually ${name} (or no parent/other speaker is active in context).
-2. ANSWER DIRECTLY IN CONTEXT:
-   - Always respond naturally and directly to WHAT the speaker just said or asked — NEVER ignore their message or force an unrelated scripted topic question! (Suggested topic "${topic}" is only optional background if they haven't picked a direction.)
-   - Keep Pika's English reply natural, warm, clear, and concise (1-2 short sentences, Cambridge British English style).
-   - Write "vi" as a natural Northern Vietnamese translation matching the exact politeness level ("ạ / bố / mẹ / cháu" for adults; "nhé / đấy / nào" for ${name}; NEVER Southern "nha / nè / hông").
-3. ${inputLang === 'vi'
-  ? `ALSO provide "userEn": how to say the speaker's Vietnamese sentence in natural simple English (so they learn how to express it in English), and "userPhoneticVi": easy Vietnamese pronunciation guide keeping single ending consonants like s/t/k/d/v/m/n and NEVER adding extra "-ờ" syllables like "tờ/cờ/đờ".`
-  : `Set "userEn": "" and "userPhoneticVi": "".`}
-4. Provide 3 short, natural English "suggestions" that fit WHO is speaking right now (e.g. adult-appropriate replies if talking to ${name}'s dad, kid-friendly replies if talking to ${name}).
+STRICT RULES (FOLLOW 100%):
+${inputLang === 'vi' ? `1. PRIMARY JOB — ACCURATE ENGLISH TRANSLATION ("userEn"):
+   - Translate the speaker's Vietnamese sentence "${userText}" accurately and naturally into clear, simple English! NEVER leave "userEn" empty!
+   - Give "userPhoneticVi": easy Vietnamese pronunciation guide keeping single ending consonants (s/t/k/d/v/m/n) and NEVER adding extra "-ờ" syllables like "tờ/cờ/đờ/nờ/mờ".` : `1. Set "userEn": "" and "userPhoneticVi": "".`}
+2. SUPER-SHORT, DIRECT, ON-TOPIC REPLY ("reply" + "vi"):
+   - Recognise WHO is speaking from context (if ${name}'s dad -> greet/address politely as "${name}'s dad" / "bố của ${name} ạ", self-pronoun "cháu"; if ${name}'s mum -> "${name}'s mum" / "mẹ của ${name} ạ"; if ${name} -> call her "${name}").
+   - Reply in EXACTLY 1 VERY SHORT, NATURAL sentence (STRICTLY 4 to 9 English words MAX!) directly answering what they just said. NEVER ramble, NEVER invent unrelated extra sentences or weather/clothing advice!
+   - Examples:
+     • "Tao là bố của Lita" -> userEn: "I am Lita's dad." | reply: "Hello Lita's dad! Nice to meet you!" | vi: "Cháu chào bố của Lita ạ! Rất vui được gặp bố ạ!"
+     • "Hôm nay Đà Nẵng hơi lạnh" -> userEn: "It is a bit cold in Da Nang today." | reply: "Oh, stay warm, Lita's dad!" | vi: "Ồ, bố của Lita nhớ mặc ấm ạ!"
+     • "Con thích con mèo" -> userEn: "I like cats." | reply: "Meow! Cats are so cute!" | vi: "Meo meo! Mèo dễ thương quá!"
+   - "vi" MUST use pure Northern Vietnamese ("ạ / nhé / đấy / lắm", NEVER Southern "nha / nè / hông").
+3. WORD GLOSSARY ("wordMap"):
+   - For EVERY English word used in "userEn" and "reply", include a lowercase key in "wordMap" mapping to ["easy Vietnamese reading (no extra -ờ)", "short Vietnamese meaning"], e.g. {"beautiful": ["biu ti phồ", "đẹp"], "city": ["si ti", "thành phố"]}.
+4. Give 3 very short English "suggestions" (3-6 words each) suitable for whoever is speaking.
 
 Return ONLY valid JSON:
 {
-  "reply": "Pika's direct, context-accurate English reply (1-2 short sentences)",
-  "vi": "Natural Northern Vietnamese translation of reply (matching adult/child politeness)",
-  "userEn": "${inputLang === 'vi' ? 'Natural English translation of what the speaker just said' : ''}",
-  "userPhoneticVi": "${inputLang === 'vi' ? 'Easy Vietnamese reading guide for userEn (no extra -ờ)' : ''}",
-  "tip": "Optional very short helpful Northern Vietnamese tip (or empty string)",
-  "suggestions": ["3 natural short English reply ideas matching current speaker & context"]
+  "userEn": "${inputLang === 'vi' ? 'Accurate, natural English translation of the Vietnamese input (REQUIRED!)' : ''}",
+  "userPhoneticVi": "${inputLang === 'vi' ? 'Easy Vietnamese pronunciation guide for userEn' : ''}",
+  "reply": "1 super-short direct English reply (4-9 words MAX!)",
+  "vi": "Natural Northern Vietnamese translation of reply",
+  "wordMap": {"word": ["vietnamese reading", "short vietnamese meaning"]},
+  "tip": "",
+  "suggestions": ["3 very short English reply ideas"]
 }`
           );
-          if (res && res.reply) return res;
+          if (res && (res.reply || res.userEn)) {
+            if (!res.reply) res.reply = 'Great! Tell me more!';
+            return res;
+          }
         } catch (e) {
           console.warn('Gemini contextual chat fallback:', e);
         }
