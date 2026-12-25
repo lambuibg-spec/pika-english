@@ -1,6 +1,6 @@
-# ⚡ Pika — Ứng Dụng Học Tiếng Anh Cho Bé Lớp 2 (7–8 Tuổi)
+# ⚡ Pika & Lita — Bạn Pika Dạy Tiếng Anh Hàng Ngày Cho Tuệ Nhi (Lita)
 
-Ứng dụng web tương tác giúp bé lớp 2 luyện **Phản xạ Giao tiếp**, **Phát âm chuẩn (ending sounds)**, **Ghép vần (Phonics)** và **Nghe – Viết (Dictation)** theo khung kết hợp **Oxford Phonics World (Level 2–3)** và **Everybody Up (Level 1–2)**.
+Ứng dụng web tương tác cá nhân hóa cho **Tuệ Nhi (biệt danh Lita)** luyện **Vỡ Lòng (ABC, Đếm số 1–100, Xem giờ)**, **Phản xạ Giao tiếp song ngữ 1 kèm 1**, **Phát âm bản xứ chuẩn Quốc tế Anh–Mỹ (US) / Anh–Anh (UK) kèm IPA**, **Ghép vần (Phonics)** và **Nghe – Viết (Dictation)** theo khung **Oxford Phonics World** và **Everybody Up**.
 
 ## Tính năng chính
 0. **🔤 Chương trình Vỡ Lòng (Mới — theo *Oxford Phonics World 1* + *Everybody Up Starter* + *Duolingo ABC* + *Khan Academy Kids*):**

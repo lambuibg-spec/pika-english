@@ -1,7 +1,7 @@
 {
-  "name": "Pika - Học Tiếng Anh Lớp 2 Cùng Pika",
-  "short_name": "Pika English",
-  "description": "Ứng dụng học tiếng Anh phản xạ giao tiếp, Phonics và Nghe – Viết (Dictation) cho bé lớp 2 (7–8 tuổi).",
+  "name": "Pika & Lita - Bạn Pika Dạy Tiếng Anh Cho Tuệ Nhi",
+  "short_name": "Pika & Lita",
+  "description": "Bạn Pika đồng hành dạy tiếng Anh hàng ngày (A-Z, Đếm số 1-100, Xem giờ, Giao tiếp, Nghe viết & Trò chơi) cho bé Tuệ Nhi (Lita).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
