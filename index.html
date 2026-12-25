@@ -939,6 +939,47 @@
       box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.25);
       transform: scale(1.08);
     }
+    @keyframes wordGlowPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.45), 0 6px 16px rgba(255, 111, 0, 0.32); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 193, 7, 0.56), 0 8px 22px rgba(255, 111, 0, 0.46); }
+    }
+    .gloss-word.reading-now,
+    .tap-word.reading-now,
+    .abc-word-card.reading-now {
+      background: linear-gradient(135deg, #FFF176 0%, #FFB300 100%) !important;
+      border-color: #E65100 !important;
+      color: #3E2723 !important;
+      transform: translateY(-3px) scale(1.12) !important;
+      z-index: 6;
+      position: relative;
+      animation: wordGlowPulse 0.72s ease-in-out infinite;
+    }
+    .gloss-word.reading-now .gw-en {
+      color: #B71C1C !important;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .gloss-word.reading-now .gw-ipa {
+      color: #4A148C !important;
+      font-weight: 900;
+    }
+    .gloss-word.reading-now .gw-read {
+      color: #0D47A1 !important;
+      font-weight: 900;
+    }
+    .gloss-word.reading-now .gw-vi {
+      color: #4E342E !important;
+      font-weight: 900;
+    }
+    .gloss-word.reading-passed {
+      background: #FFF3CD !important;
+      border-color: #FFB74D !important;
+    }
+    .abc-big-letter.reading-now {
+      background: linear-gradient(135deg, #FFF176 0%, #FFB300 100%) !important;
+      border-color: #E65100 !important;
+      transform: scale(1.08);
+      animation: wordGlowPulse 0.72s ease-in-out infinite;
+    }
     .gloss-word .gw-en {
       font-family: 'Fredoka', 'Nunito', sans-serif;
       font-weight: 700;
@@ -3393,8 +3434,8 @@
     const NUM_IPA_TENS = ['', '', '/ˈtwen.ti/', '/ˈθɜːr.ti/', '/ˈfɔːr.ti/', '/ˈfɪf.ti/', '/ˈsɪk.sti/', '/ˈsev.ən.ti/', '/ˈeɪ.ti/', '/ˈnaɪn.ti/'];
 
     const NUM_VIET_ONES = [
-      'di râu', 'oăn', 'tu', 'thờ ri', 'pho', 'phai vờ', 'sích s', 'se vừn', 'ây tờ', 'nai nờ',
-      'ten', 'i le vừn', 'tu eo vờ', 'thớt tin', 'pho tin', 'phíp tin', 'sích tin', 'se vừn tin', 'ây tin', 'nai tin'
+      'di râu', 'oăn', 'tu', 'thờ ri', 'pho', 'phai v', 'sích s', 'se vừn', 'ết', 'nai n',
+      'ten', 'i le vừn', 'tu eo v', 'thớt tin', 'pho tin', 'phíp tin', 'sích tin', 'se vừn tin', 'ây tin', 'nai tin'
     ];
     const NUM_VIET_TENS = ['', '', 'tu en ti', 'thớt ti', 'pho ti', 'phíp ti', 'sích ti', 'se vừn ti', 'ây ti', 'nai ti'];
 
@@ -3512,78 +3553,78 @@
     const WORD_VIET_READ = {
       i: 'ai', "i'm": 'ai am', you: 'diu', "you're": 'gio ơ', he: 'hi', "he's": 'hi s', she: 'si', "she's": 'si s', we: 'wi', "we're": 'wi ơ', they: 'dây', it: 'ít', "it's": 'ít s',
       me: 'mi', us: 'ơ s', my: 'mai', your: 'gio', his: 'hít s', her: 'hơ',
-      am: 'am', is: 'i s', are: 'a', do: 'đu', "don't": 'đôn', does: 'đơ s', can: 'ken', "can't": 'can', may: 'mây',
+      am: 'am', is: 'i s', are: 'a', do: 'đu', "don't": 'đôn t', does: 'đơ s', can: 'ken', "can't": 'can t', may: 'mây',
       a: 'ơ', an: 'en', the: 'dơ', this: 'thít s', that: 'thát', "that's": 'thát s', these: 'di s', here: 'hia', there: 'de ơ',
-      some: 'săm', and: 'en', or: 'o', in: 'in', on: 'on', at: 'át', with: 'wít', to: 'tu',
-      for: 'pho', of: 'ợp', from: 'phờ rom', about: 'ơ bao', too: 'tu', very: 've ri', much: 'mắt chờ', more: 'mo',
+      some: 'săm', and: 'en d', or: 'o', in: 'in', on: 'on', at: 'át', with: 'wít', to: 'tu',
+      for: 'pho', of: 'ợp', from: 'phờ rom', about: 'ơ bao t', too: 'tu', very: 've ri', much: 'mắt ch', more: 'mo',
       hello: 'hơ lâu', hi: 'hai', bye: 'bai', goodbye: 'gút bai', good: 'gút', morning: 'mo ning',
-      night: 'nai tờ', afternoon: 'áp tơ nun', welcome: 'weo căm', thank: 'thanh cờ', thanks: 'thanh s',
+      night: 'nai t', afternoon: 'áp tơ nun', welcome: 'weo căm', thank: 'thanh k', thanks: 'thanh s',
       sorry: 'so ri', please: 'pờ li s', excuse: 'ích kiu s', yes: 'diết s', no: 'nâu', not: 'nót',
       okay: 'âu kây', ok: 'âu kây', sure: 'sua', yay: 'giây', wow: 'wao', yum: 'giăm', yummy: 'giăm mi', yo: 'giâu', wheee: 'wi',
       what: 'goát', "what's": 'goát s', who: 'hu', where: 'we ơ', "where's": 'we ơ s', how: 'hao', many: 'me ni', else: 'eo s', which: 'wích',
-      have: 'he vờ', has: 'he s', like: 'lai cờ', love: 'lơ vờ', loves: 'lơ vờ s', want: 'goăn', need: 'nít', see: 'si',
-      look: 'lúc', play: 'pờ lây', playing: 'pờ lây ing', eat: 'ít', drink: 'đờ rinh cờ', drinking: 'đờ rinh king',
-      read: 'rít', write: 'rai tờ', draw: 'đờ ro', sing: 'sinh', swim: 'sờ wim', run: 'răn', jump: 'giăm pờ',
-      fly: 'phờ lai', ride: 'rai đờ', walk: 'wóc', go: 'gâu', going: 'gâu ing', come: 'căm',
-      wake: 'wây cờ', up: 'ắp', brush: 'bờ rắt s', wash: 'goát s', clean: 'cờ lin', open: 'âu pừn',
-      close: 'cờ lâu s', stand: 'sờ ten', sit: 'sít', down: 'đao', listen: 'lít sừn', listening: 'lít sừn ning',
-      touch: 'tắt chờ', clap: 'cờ láp', put: 'pút', wearing: 'we ring', help: 'heo pờ', meet: 'mít',
-      live: 'li vờ', tell: 'te ồ', know: 'nâu', let: 'lét', "let's": 'lét s', be: 'bi', watch: 'goát chờ', sleep: 'sờ líp',
-      sounds: 'sao s', nice: 'nai s', fine: 'phai nờ', great: 'gờ rây tờ', awesome: 'o sằm', happy: 'hép pi',
+      have: 'he v', has: 'he s', like: 'lai k', love: 'lơ v', loves: 'lơ v s', want: 'goăn t', need: 'nít', see: 'si',
+      look: 'lúc', play: 'pờ lây', playing: 'pờ lây ing', eat: 'ít', drink: 'đờ rinh k', drinking: 'đờ rinh king',
+      read: 'rít', write: 'rai t', draw: 'đờ ro', sing: 'sinh', swim: 'sờ wim', run: 'răn', jump: 'giăm p',
+      fly: 'phờ lai', ride: 'rai d', walk: 'wóc', go: 'gâu', going: 'gâu ing', come: 'căm',
+      wake: 'wếch', up: 'ắp', brush: 'bờ rắt s', wash: 'goát s', clean: 'cờ lin', open: 'âu pừn',
+      close: 'cờ lâu s', stand: 'sờ ten d', sit: 'sít', down: 'đao n', listen: 'lít sừn', listening: 'lít sừn ning',
+      touch: 'tắt ch', clap: 'cờ láp', put: 'pút', wearing: 'we ring', help: 'heo p', meet: 'mít',
+      live: 'li v', tell: 'te ồ', know: 'nâu', let: 'lét', "let's": 'lét s', be: 'bi', watch: 'goát ch', sleep: 'sờ líp',
+      sounds: 'sao n s', nice: 'nai s', fine: 'phai n', great: 'gờ rết', awesome: 'o sằm', happy: 'hép pi',
       sad: 'sét', hungry: 'hăng gờ ri', thirsty: 'thớt ti', sleepy: 'sờ líp pi', tired: 'tai ợt',
-      quiet: 'quai ợt', cute: 'kiu tờ', pretty: 'pờ rít ti', lovely: 'lơ vờ li', sweet: 'sờ wít', soft: 'sọp',
-      fast: 'phát s', big: 'bích', small: 'sờ mo ồ', little: 'lít tồ', long: 'long', short: 'sót', high: 'hai',
-      new: 'niu', old: 'âu đờ', hot: 'hót', cold: 'câu đờ', cool: 'cu ồ', warm: 'wam', sunny: 'săn ni',
-      rainy: 'rây ni', windy: 'win đi', cloudy: 'cờ lao đi', bright: 'bờ rai', fun: 'phăn', super: 'su pơ',
+      quiet: 'quai ợt', cute: 'kiu t', pretty: 'pờ rít ti', lovely: 'lớp li', sweet: 'sờ wít', soft: 'sọp t',
+      fast: 'phát s t', big: 'bích', small: 'sờ mo ồ', little: 'lít tồ', long: 'long', short: 'sót', high: 'hai',
+      new: 'niu', old: 'ôn d', hot: 'hót', cold: 'côn d', cool: 'cu ồ', warm: 'wam', sunny: 'săn ni',
+      rainy: 'rây ni', windy: 'win đi', cloudy: 'cờ lao đi', bright: 'bờ rai t', fun: 'phăn', super: 'su pơ',
       favorite: 'phây vơ rít', active: 'ác típ', glad: 'gờ lát', ready: 're đi', full: 'phu ồ',
-      color: 'cơ lơ', red: 'rét', blue: 'bờ lu', green: 'gờ rin', yellow: 'gie lâu', pink: 'pinh cờ',
-      orange: 'o rin chờ', white: 'goai tờ', black: 'bờ lách', brown: 'bờ rao', purple: 'pơ pồ',
-      star: 'sờ ta', stars: 'sờ ta s', circle: 'sơ cồ', square: 'sờ que ơ', cube: 'kiu bờ',
-      time: 'tai mờ', "o'clock": 'ơ cờ lóc', oclock: 'ơ cờ lóc', half: 'háp phờ', past: 'pát s', quarter: 'quo tơ',
+      color: 'cơ lơ', red: 'rét', blue: 'bờ lu', green: 'gờ rin', yellow: 'gie lâu', pink: 'pinh k',
+      orange: 'o rin ch', white: 'goai t', black: 'bờ lách', brown: 'bờ rao n', purple: 'pơ pồ',
+      star: 'sờ ta', stars: 'sờ ta s', circle: 'sơ cồ', square: 'sờ que ơ', cube: 'kiu b',
+      time: 'tai m', "o'clock": 'ơ cờ lóc', oclock: 'ơ cờ lóc', half: 'háp', past: 'pát s t', quarter: 'quo tơ',
       oh: 'âu', today: 'tơ đây', tomorrow: 'tơ mo râu', day: 'đây', every: 'e vơ ri', now: 'nao',
-      after: 'áp tơ', summer: 'săm mơ', sunday: 'săn đây', years: 'gia s', grade: 'gờ rây đờ',
-      together: 'tơ ge dơ', breakfast: 'bờ réc phớt s', lunch: 'lăn chờ', dinner: 'đin nơ', bed: 'bét',
-      dreams: 'đờ rim s', right: 'rai tờ', away: 'ơ wây', out: 'ao', outside: 'ao sai đờ', weather: 'we dơ',
-      name: 'nêm', school: 'sờ cu ồ', classroom: 'cờ lát s rum', teacher: 'ti chơ', student: 'sờ tiu đừn',
+      after: 'áp tơ', summer: 'săm mơ', sunday: 'săn đây', years: 'gia s', grade: 'gờ rây d',
+      together: 'tơ ge dơ', breakfast: 'bờ réc phớt s t', lunch: 'lăn ch', dinner: 'đin nơ', bed: 'bét',
+      dreams: 'đờ rim s', right: 'rai t', away: 'ơ wây', out: 'ao t', outside: 'ao sai d', weather: 'we dơ',
+      name: 'nêm', school: 'sờ cu ồ', classroom: 'cờ lát s rum', teacher: 'ti chơ', student: 'sờ tiu đừn t',
       bag: 'béc', book: 'búc', books: 'búc s', pencil: 'pen sồ', pencils: 'pen sồ s', pen: 'pen',
       ruler: 'ru lơ', clock: 'cờ lóc', house: 'hao s', home: 'hôm', park: 'pác', chair: 'che ơ', table: 'tây bồ',
       family: 'phe mi li', mom: 'măm', mother: 'mơ dơ', dad: 'đát', father: 'pha dơ', brother: 'bờ rơ dơ',
-      sister: 'sít s tơ', friend: 'phờ ren', friends: 'phờ ren s', girl: 'gơ ồ', boy: 'boi', hug: 'hắc',
+      sister: 'sít s tơ', friend: 'phờ ren d', friends: 'phờ ren s', girl: 'gơ ồ', boy: 'boi', hug: 'hắc',
       animal: 'e ni mồ', animals: 'e ni mồ s', dog: 'đóc', dogs: 'đóc s', cat: 'két', cats: 'két s',
       bird: 'bớt', fish: 'phít s', frog: 'phờ róc', rabbit: 're bít', duck: 'đắc', chick: 'chích', pig: 'pích',
-      ant: 'en tờ', bear: 'be ơ', bee: 'bi', elephant: 'e li phần', goat: 'gâu tờ', lion: 'lai ần', monkey: 'măng ki',
+      ant: 'en t', bear: 'be ơ', bee: 'bi', elephant: 'e li phần t', goat: 'gốt', lion: 'lai ần', monkey: 'măng ki',
       octopus: 'óc tơ pớt s', panda: 'pen đơ', tiger: 'tai gơ', fox: 'phóc s', zebra: 'di bờ rơ',
-      butterfly: 'bắt tơ phờ lai', butterflies: 'bắt tơ phờ lai s', zoo: 'du', nest: 'nét s', bone: 'bâu nờ',
+      butterfly: 'bắt tơ phờ lai', butterflies: 'bắt tơ phờ lai s', zoo: 'du', nest: 'nét s t', bone: 'bôn',
       food: 'phút', apple: 'ép pồ', apples: 'ép pồ s', banana: 'bơ na nơ', bananas: 'bơ na nơ s',
-      milk: 'miu cờ', water: 'woa tơ', juice: 'giút s', pizza: 'pít sa', cake: 'kây cờ',
+      milk: 'miu k', water: 'woa tơ', juice: 'giút s', pizza: 'pít sa', cake: 'kếch',
       birthday: 'bớt đây', bread: 'bờ rét', egg: 'éc', ice: 'ai s', cream: 'cờ rim', jam: 'giem',
       lemon: 'le mừn', strawberry: 'sờ tro be ri', strawberries: 'sờ tro be ri s', cup: 'cắp', bottle: 'bo tồ',
-      toy: 'toi', toys: 'toi s', ball: 'bô ồ', balloon: 'bơ lun', balloons: 'bơ lun s', bike: 'bai cờ',
-      car: 'ca', cars: 'ca s', kite: 'kai tờ', teddy: 'te đi', robot: 'râu bót', doll: 'đo ồ',
-      ship: 'síp', boat: 'bâu tờ', van: 'ven', box: 'bóc s', hat: 'hét', shoes: 'su s', bath: 'bát thờ',
+      toy: 'toi', toys: 'toi s', ball: 'bô ồ', balloon: 'bơ lun', balloons: 'bơ lun s', bike: 'bai k',
+      car: 'ca', cars: 'ca s', kite: 'kai t', teddy: 'te đi', robot: 'râu bót', doll: 'đo ồ',
+      ship: 'síp', boat: 'bốt', van: 'ven', box: 'bóc s', hat: 'hét', shoes: 'su s', bath: 'bát th',
       shirt: 'sớt', jacket: 'giác kít', umbrella: 'ăm bờ re lơ', nose: 'nâu s', hands: 'hen s',
-      teeth: 'ti thờ', ears: 'ia s', sun: 'săn', moon: 'mun', rain: 'rên', tree: 'tờ ri',
+      teeth: 'ti th', ears: 'ia s', sun: 'săn', moon: 'mun', rain: 'rên', tree: 'tờ ri',
       flower: 'phờ lao ơ', rose: 'râu s', song: 'song', songs: 'song s', picture: 'pích chơ', pictures: 'pích chơ s',
       hobby: 'hóp bi', idea: 'ai đia', energy: 'e nơ gi', game: 'gêm', games: 'gêm s',
       queen: 'quin', king: 'kinh', violin: 'vai ơ lin', igloo: 'íc lu', pika: 'pi ka',
       lita: 'li ta', tue: 'tuệ', nhi: 'nhi', real: 'ria ồ', nickname: 'ních nêm', best: 'bét',
       hundred: 'hăn đờ rớt', pop: 'póp', letter: 'lét tơ', english: 'ing lít s', word: 'wớt',
       colour: 'cơ lơ', favourite: 'phây vơ rít', mum: 'măm', got: 'gót', pet: 'pét',
-      giraffe: 'giơ ráp phờ', hippo: 'híp pâu', crocodile: 'cờ ro cơ đai ồ', horse: 'ho s', sheep: 'síp', cow: 'cao', chicken: 'chích kìn',
-      mango: 'méng gâu', pineapple: 'pai nép pồ', watermelon: 'woa tơ me lừn', coconut: 'câu cơ nắt', burger: 'bơ gơ', chips: 'chíp s', sausage: 'so sít chờ',
+      giraffe: 'giơ ráp', hippo: 'híp pâu', crocodile: 'cờ ro cơ đai ồ', horse: 'ho s', sheep: 'síp', cow: 'cao', chicken: 'chích kìn',
+      mango: 'méng gâu', pineapple: 'pai nép pồ', watermelon: 'woa tơ me lừn', coconut: 'câu cơ nắt', burger: 'bơ gơ', chips: 'chíp s', sausage: 'so sít ch',
       football: 'phút bô ồ', swimming: 'sờ wim ming', tennis: 'te nít s', basketball: 'bát s kít bô ồ', badminton: 'bét min từn',
-      bedroom: 'bét rum', kitchen: 'kít chừn', sofa: 'sâu phơ', desk: 'đét s', rubber: 'rắp bơ', crayon: 'cờ rây ờn',
+      bedroom: 'bét rum', kitchen: 'kít chừn', sofa: 'sâu phơ', desk: 'đét s k', rubber: 'rắp bơ', crayon: 'cờ rây ờn',
       dress: 'đờ rét s', skirt: 'sờ cớt', trousers: 'trao dơ s', socks: 'sóc s', glasses: 'gờ lát sì s',
-      train: 'trên', bus: 'bắt s', plane: 'pờ lên', helicopter: 'he li cóp tơ', lorry: 'lo ri', motorbike: 'mâu tơ bai cờ',
-      yesterday: 'diết s tơ đây', went: 'wen', bigger: 'bi gơ', taller: 'to lơ', faster: 'phát s tơ',
-      usually: 'diu giu ơ li', always: 'o wây s', astronaut: 'át s trơ nót', museum: 'miu di ằm', pilot: 'pai lợt', scientist: 'sai ờn tít s',
+      train: 'trên', bus: 'bắt s', plane: 'pờ lên', helicopter: 'he li cóp tơ', lorry: 'lo ri', motorbike: 'mâu tơ bai k',
+      yesterday: 'diết s tơ đây', went: 'wen t', bigger: 'bi gơ', taller: 'to lơ', faster: 'phát s tơ',
+      usually: 'diu giu ơ li', always: 'o wây s', astronaut: 'át s trơ nót', museum: 'miu di ằm', pilot: 'pai lợt', scientist: 'sai ờn tít s t',
       eating: 'i ting', reading: 'ri đing', drawing: 'đờ ro ing', sleeping: 'sờ líp ping', running: 'răn ning', jumping: 'giăm ping',
-      because: 'bi có s', been: 'bin', by: 'bai', class: 'cờ lát s', clouds: 'cờ lao s', cook: 'cúc',
-      did: 'đi đờ', doing: 'đu ing', drives: 'đờ rai vờ s', ever: 'e vơ', experiments: 'ích s pe ri mừn s',
+      because: 'bi có s', been: 'bin', by: 'bai', class: 'cờ lát s', clouds: 'cờ lao d s', cook: 'cúc',
+      did: 'đi d', doing: 'đu ing', drives: 'đờ rai v s', ever: 'e vơ', experiments: 'ích s pe ri mừn s',
       flies: 'phờ lai s', fruit: 'phờ rút', grow: 'gờ râu', healthy: 'heo thi', into: 'in tu', learning: 'lơ ning',
-      meow: 'mi ao', necks: 'néc s', our: 'ao ơ', remember: 'ri mem bơ', road: 'râu đờ', science: 'sai ờn s',
-      sky: 'sờ cai', so: 'sâu', soon: 'sun', space: 'sờ pây s', sport: 'sờ pót', such: 'sắt chờ',
-      take: 'tây cờ', talk: 'toóc', talking: 'toóc king', tall: 'to ồ', than: 'den', them: 'dem',
+      meow: 'mi ao', necks: 'néc s', our: 'ao ơ', remember: 'ri mem bơ', road: 'râu d', science: 'sai ờn s',
+      sky: 'sờ cai', so: 'sâu', soon: 'sun', space: 'sờ pây s', sport: 'sờ pót', such: 'sắt ch',
+      take: 'tếch', talk: 'toóc', talking: 'toóc king', tall: 'to ồ', than: 'den', them: 'dem',
       things: 'thinh s', useful: 'diu s phồ', when: 'wen', why: 'goai', will: 'wiu ồ', wonderful: 'wăn đơ phồ', woof: 'wúp', would: 'wút'
     };
 
@@ -3655,16 +3696,14 @@
       }).join('');
     }
 
-    // Global delegated click handler: tapping ANY English word anywhere plays crisp native pronunciation (US/UK MP3 or clean TTS)!
+    // Global delegated click handler: tapping ANY English word anywhere plays crisp native pronunciation (US/UK MP3 or clean TTS) with live glow!
     document.addEventListener('click', (e) => {
       const el = e.target.closest('.tap-word');
       if (!el) return;
       const word = el.dataset.word;
       if (!word) return;
       e.stopPropagation();
-      el.classList.add('speaking-word');
-      setTimeout(() => el.classList.remove('speaking-word'), 650);
-      speakText(word, null, 0.8);
+      speakText(word, null, 0.8, el);
     });
 
     // Unlock audio/TTS on first tap (important for iOS Safari)
@@ -4262,9 +4301,280 @@
         || pool.find(v => /^en/i.test(v.lang));
     }
 
+    // Live Karaoke Word Highlighter: glows each English word in sync with audio / Web Speech so Lita tracks every word as Pika reads!
+    const WordHighlighter = {
+      rafId: null,
+      activeEls: [],
+      currentIdx: -1,
+      runToken: 0,
+
+      _normWord(w) {
+        return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, '');
+      },
+
+      _tokenize(str) {
+        return String(str || '')
+          .replace(/[-–—]/g, ' ')
+          .split(/\s+/)
+          .map(s => this._normWord(s))
+          .filter(Boolean);
+      },
+
+      _countSyllables(raw) {
+        const w = this._normWord(raw).replace(/'/g, '');
+        if (!w) return 1;
+        if (/^\d+$/.test(w)) return Math.max(1, Math.min(4, w.length));
+        if (w.length <= 3) return 1;
+        const cleaned = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
+        const m = cleaned.match(/[aeiouy]{1,2}/g);
+        return Math.max(1, m ? m.length : 1);
+      },
+
+      _computeRanges(els) {
+        const n = els.length;
+        if (!n) return [];
+        if (n === 1) return [[0, 1]];
+        const weights = els.map((el, idx) => {
+          const enEl = el.querySelector('.gw-en');
+          const rawText = (enEl ? enEl.textContent : (el.dataset.word || el.textContent || '')).trim();
+          const syl = this._countSyllables(rawText);
+          const len = this._normWord(rawText).length;
+          let w = Math.max(1.15, syl * 1.15 + len * 0.16);
+          if (idx < n - 1) {
+            if (/[,;:]$/.test(rawText)) w += 1.7;
+            else if (/[.!?]$/.test(rawText)) w += 2.8;
+          }
+          return w;
+        });
+        const total = weights.reduce((a, b) => a + b, 0) || 1;
+        let acc = 0;
+        return weights.map((w) => {
+          const start = acc / total;
+          acc += w;
+          return [start, acc / total];
+        });
+      },
+
+      _matchSubsequence(domWords, spokenTokens) {
+        if (!domWords.length || !spokenTokens.length) return null;
+        if (domWords.length === spokenTokens.length && domWords.every((w, i) => w === spokenTokens[i])) {
+          return { start: 0, end: domWords.length, score: 1000 + domWords.length };
+        }
+        if (spokenTokens.length <= domWords.length) {
+          for (let i = 0; i <= domWords.length - spokenTokens.length; i++) {
+            let ok = true;
+            for (let j = 0; j < spokenTokens.length; j++) {
+              if (domWords[i + j] !== spokenTokens[j]) { ok = false; break; }
+            }
+            if (ok) return { start: i, end: i + spokenTokens.length, score: 600 + spokenTokens.length * 10 - i * 0.01 };
+          }
+        }
+        const matchedIdx = [];
+        let cursor = 0;
+        for (const tok of spokenTokens) {
+          for (let i = cursor; i < domWords.length; i++) {
+            if (domWords[i] === tok) {
+              matchedIdx.push(i);
+              cursor = i + 1;
+              break;
+            }
+          }
+        }
+        if (matchedIdx.length >= Math.max(1, Math.ceil(spokenTokens.length * 0.65))) {
+          const start = matchedIdx[0];
+          const end = matchedIdx[matchedIdx.length - 1] + 1;
+          if (end - start <= spokenTokens.length + 2) {
+            return { start, end, score: 250 + matchedIdx.length * 10 };
+          }
+        }
+        return null;
+      },
+
+      _isVisible(el) {
+        if (!el || !el.isConnected) return false;
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+      },
+
+      findTargets(spokenText, preferredEl = null) {
+        const tokens = this._tokenize(spokenText);
+        if (!tokens.length) return [];
+
+        if (preferredEl) {
+          if (preferredEl.classList && (preferredEl.classList.contains('gloss-word') || preferredEl.classList.contains('tap-word') || preferredEl.classList.contains('abc-word-card') || preferredEl.classList.contains('abc-big-letter'))) {
+            return [preferredEl];
+          }
+          if (preferredEl.querySelectorAll) {
+            const sub = [...preferredEl.querySelectorAll('.gloss-word, .tap-word')];
+            if (sub.length) {
+              const domW = sub.map(el => this._normWord(el.dataset.word || (el.querySelector('.gw-en') && el.querySelector('.gw-en').textContent) || el.textContent));
+              const m = this._matchSubsequence(domW, tokens);
+              if (m) return sub.slice(m.start, m.end);
+              return sub;
+            }
+          }
+        }
+
+        if (tokens.length <= 2) {
+          const abcCards = [...document.querySelectorAll('#starter-abc .abc-word-card[data-word]')].filter(el => this._isVisible(el));
+          for (const c of abcCards) {
+            if (this._normWord(c.dataset.word) === tokens[tokens.length - 1]) return [c];
+          }
+          if (tokens[0] === 'letter' && tokens[1]) {
+            const bigL = $('abcBigLetter');
+            if (this._isVisible(bigL)) return [bigL];
+          }
+        }
+
+        const containers = [...document.querySelectorAll('.panel.active .gloss-line, .panel.active .target-sentence, .panel.active .daily-en, .panel.active #numWord, .panel.active #clockEnMain')]
+          .filter(c => this._isVisible(c));
+
+        let bestEls = [];
+        let bestScore = -1;
+        for (let ci = containers.length - 1; ci >= 0; ci--) {
+          const c = containers[ci];
+          const words = [...c.querySelectorAll('.gloss-word, .tap-word')];
+          if (!words.length) continue;
+          const domW = words.map(el => this._normWord(el.dataset.word || (el.querySelector('.gw-en') && el.querySelector('.gw-en').textContent) || el.textContent));
+          const m = this._matchSubsequence(domW, tokens);
+          if (m) {
+            const score = m.score + (ci * 0.001);
+            if (score > bestScore) {
+              bestScore = score;
+              bestEls = words.slice(m.start, m.end);
+            }
+          }
+        }
+        return bestEls;
+      },
+
+      clear() {
+        this.runToken++;
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        document.querySelectorAll('.reading-now, .reading-passed').forEach(el => {
+          el.classList.remove('reading-now', 'reading-passed');
+        });
+        this.activeEls = [];
+        this.currentIdx = -1;
+      },
+
+      _setIndex(els, idx) {
+        if (!els || !els.length) return;
+        const clamped = Math.max(0, Math.min(els.length - 1, idx));
+        if (clamped === this.currentIdx && this.activeEls === els) return;
+        this.currentIdx = clamped;
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          if (i === clamped) {
+            el.classList.remove('reading-passed');
+            el.classList.add('reading-now');
+          } else if (i < clamped) {
+            el.classList.remove('reading-now');
+            el.classList.add('reading-passed');
+          } else {
+            el.classList.remove('reading-now', 'reading-passed');
+          }
+        }
+        try {
+          const active = els[clamped];
+          if (active && active.closest && active.closest('#chatBox')) {
+            active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+          }
+        } catch (_) {}
+      },
+
+      startForAudio(audioEl, spokenText, preferredEl = null) {
+        this.clear();
+        const els = this.findTargets(spokenText, preferredEl);
+        if (!els.length) return;
+        this.activeEls = els;
+        const ranges = this._computeRanges(els);
+        const myTok = this.runToken;
+        if (els.length === 1) {
+          this._setIndex(els, 0);
+          return;
+        }
+        let litFirst = false;
+        const tick = () => {
+          if (myTok !== this.runToken) return;
+          if (audioEl && !audioEl.paused && isFinite(audioEl.duration) && audioEl.duration > 0.05) {
+            if (audioEl.currentTime > 0.01 || !litFirst) {
+              litFirst = true;
+              const dur = audioEl.duration;
+              const leadIn = Math.min(0.08, dur * 0.06);
+              const tailOut = Math.min(0.14, dur * 0.09);
+              const usable = Math.max(0.05, dur - leadIn - tailOut);
+              const p = Math.max(0, Math.min(0.9999, (audioEl.currentTime - leadIn) / usable));
+              let idx = ranges.length - 1;
+              for (let i = 0; i < ranges.length; i++) {
+                if (p >= ranges[i][0] && p < ranges[i][1]) { idx = i; break; }
+              }
+              this._setIndex(els, idx);
+            }
+          }
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+      },
+
+      startForUtterance(utter, spokenText, rate = 0.85, preferredEl = null) {
+        this.clear();
+        const els = this.findTargets(spokenText, preferredEl);
+        if (!els.length) return;
+        this.activeEls = els;
+        const ranges = this._computeRanges(els);
+        const myTok = this.runToken;
+        let gotBoundary = false;
+
+        const cleanSpoken = String(spokenText || '').trim();
+        const wordCharOffsets = [];
+        const re = /[A-Za-z0-9']+/g;
+        let match;
+        while ((match = re.exec(cleanSpoken)) !== null) {
+          wordCharOffsets.push({ start: match.index, end: match.index + match[0].length });
+        }
+
+        const prevBoundary = utter.onboundary;
+        utter.onboundary = (e) => {
+          if (myTok === this.runToken && e && (e.name === 'word' || e.name === undefined) && typeof e.charIndex === 'number') {
+            gotBoundary = true;
+            let wIdx = 0;
+            for (let i = 0; i < wordCharOffsets.length; i++) {
+              if (e.charIndex >= wordCharOffsets[i].start) wIdx = i;
+            }
+            if (wIdx < els.length) this._setIndex(els, wIdx);
+          }
+          if (prevBoundary) prevBoundary(e);
+        };
+
+        const startTs = performance.now();
+        const estMs = Math.max(450, ((cleanSpoken.length * 68) + (els.length * 95)) / Math.max(0.65, rate));
+        this._setIndex(els, 0);
+        if (els.length === 1) return;
+
+        const tick = () => {
+          if (myTok !== this.runToken) return;
+          if (!gotBoundary) {
+            const elapsed = performance.now() - startTs;
+            const p = Math.max(0, Math.min(0.9999, elapsed / estMs));
+            let idx = ranges.length - 1;
+            for (let i = 0; i < ranges.length; i++) {
+              if (p >= ranges[i][0] && p < ranges[i][1]) { idx = i; break; }
+            }
+            this._setIndex(els, idx);
+          }
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+      }
+    };
+
     function stopSpeaking() {
       ttsRunId++;
       clearTimeout(ttsWatchdog);
+      WordHighlighter.clear();
       NativeAudioEngine.stop();
       MusicEngine.setDucked(false);
       if ('speechSynthesis' in window) {
@@ -4335,6 +4645,11 @@
           if (myRun !== ttsRunId) return;
           const accentLbl = lang === 'en-GB' ? '🇬🇧 Pika đọc chuẩn Anh–Anh...' : '🇺🇸 Pika đọc chuẩn Anh–Mỹ...';
           setPikaState('speaking', lang.startsWith('vi') ? '🇻🇳 Bạn Pika đang giảng tiếng Việt...' : accentLbl);
+          if (!lang.startsWith('vi')) {
+            WordHighlighter.startForUtterance(utter, utter.text, utter.rate, seg.highlightEl || null);
+          } else {
+            WordHighlighter.clear();
+          }
           if (seg.onStart) seg.onStart();
         };
         if (idx === list.length - 1) {
@@ -4367,6 +4682,7 @@
         if (finished || myRun !== ttsRunId) return;
         finished = true;
         clearTimeout(ttsWatchdog);
+        WordHighlighter.clear();
         MusicEngine.setDucked(false);
         setPikaState('idle', '⚡ Pika & Lita sẵn sàng rồi!');
         if (onAllEnd) onAllEnd();
@@ -4399,6 +4715,7 @@
             isVi,
             rate: targetRate,
             url: buildCloudAudioUrl(ch, lang),
+            highlightEl: seg.highlightEl || null,
             onStart: cIdx === 0 ? seg.onStart : null
           });
           totalEstMs += Math.max(1500, Math.round((ch.length * 95) / targetRate));
@@ -4421,6 +4738,11 @@
         const accentLbl = it.lang === 'en-GB' ? '🇬🇧 Phát âm chuẩn Anh–Anh...' : '🇺🇸 Phát âm chuẩn Anh–Mỹ...';
         setPikaState('speaking', it.isVi ? '🇻🇳 Giọng Việt chuẩn đang giảng...' : accentLbl);
         if (it.onStart) it.onStart();
+        if (!it.isVi) {
+          WordHighlighter.startForAudio(audioEl, it.text, it.highlightEl);
+        } else {
+          WordHighlighter.clear();
+        }
 
         const applySpeed = () => {
           try {
@@ -4458,36 +4780,36 @@
       playItem(0);
     }
 
-    function speakLetter(letter, onEnd, customRate) {
-      speakQueue([{ text: letterSpeakText(letter), lang: state.accent, rate: customRate || 0.85 }], onEnd);
+    function speakLetter(letter, onEnd, customRate, highlightEl = null) {
+      speakQueue([{ text: letterSpeakText(letter), lang: state.accent, rate: customRate || 0.85, highlightEl }], onEnd);
     }
 
-    function speakText(text, onEnd, customRate) {
+    function speakText(text, onEnd, customRate, highlightEl = null) {
       const clean = String(text || '').trim();
       if (!clean) { if (onEnd) onEnd(); return; }
       if (/^[A-Za-z]$/.test(clean)) {
-        speakLetter(clean, onEnd, customRate);
+        speakLetter(clean, onEnd, customRate, highlightEl);
         return;
       }
       const bareWord = clean.replace(/[.!?]+$/, '');
       if (/^[A-Za-z]{2,20}$/.test(bareWord)) {
         NativeAudioEngine.prefetchWords([bareWord]);
       }
-      speakQueue([{ text: clean, lang: state.accent, rate: customRate || state.rate }], onEnd);
+      speakQueue([{ text: clean, lang: state.accent, rate: customRate || state.rate, highlightEl }], onEnd);
     }
 
     function speakVi(viText, onEnd) {
       speakQueue([{ text: viText, lang: 'vi-VN', rate: state.viRate || 1.18 }], onEnd);
     }
 
-    function speakBilingual(enText, viText, onEnd, customEnRate) {
+    function speakBilingual(enText, viText, onEnd, customEnRate, highlightEl = null) {
       if (state.teacherMode && viText) {
         speakQueue([
-          { text: enText, lang: state.accent, rate: customEnRate || state.rate },
+          { text: enText, lang: state.accent, rate: customEnRate || state.rate, highlightEl },
           { text: viText, lang: 'vi-VN', rate: state.viRate || 1.18 }
         ], onEnd);
       } else {
-        speakText(enText, onEnd, customEnRate);
+        speakText(enText, onEnd, customEnRate, highlightEl);
       }
     }
 
@@ -6201,32 +6523,32 @@
         { re: /tên.*(là|của)|gọi.*là/, en: `Hello Pika! My name is ${name}.`, tip: `Nhớ đọc "name" là "nêm" và "is" là "i s" nhé!`, chunks: ['Hello Pika!', `My name is ${name}.`], followEn: 'Lovely name! How old are you?', followVi: 'Tên đẹp quá! Bạn mấy tuổi rồi?' },
         { re: /(6|sáu)\s*tuổi/, en: 'I am six years old.', tip: 'Đọc "six" là "sích s" và "years" là "gia s" nhé!', chunks: ['I am six', 'years old.'], followEn: 'Great! What is your favourite colour?', followVi: 'Giỏi quá! Màu yêu thích của bạn là gì?' },
         { re: /(7|bảy|bẩy)\s*tuổi/, en: 'I am seven years old.', tip: 'Đọc "seven" là "se vừn" và "years" là "gia s" nhé!', chunks: ['I am seven', 'years old.'], followEn: 'Wonderful! Have you got a pet?', followVi: 'Tuyệt vời! Bạn có nuôi thú cưng không?' },
-        { re: /(8|tám)\s*tuổi/, en: 'I am eight years old.', tip: 'Đọc "eight" là "ây tờ", không đọc là "ết" nhé!', chunks: ['I am eight', 'years old.'], followEn: 'Awesome! What is your favourite animal?', followVi: 'Tuyệt vời! Con vật yêu thích của bạn là gì?' },
+        { re: /(8|tám)\s*tuổi/, en: 'I am eight years old.', tip: 'Đọc "eight" là "ết" bật nhẹ âm cuối và "years" là "gia s" nhé!', chunks: ['I am eight', 'years old.'], followEn: 'Awesome! What is your favourite animal?', followVi: 'Tuyệt vời! Con vật yêu thích của bạn là gì?' },
         { re: /chào buổi sáng/, en: 'Good morning, Pika!', tip: 'Đọc "morning" là "mo ning" rõ ràng nhé!', chunks: ['Good morning,', 'Pika!'], followEn: 'Good morning! How are you today?', followVi: 'Chào buổi sáng! Hôm nay bạn có khỏe không?' },
-        { re: /chúc ngủ ngon|đi ngủ/, en: 'Good night, Pika!', tip: 'Đọc "night" là "nai tờ" bật nhẹ âm cuối nhé!', chunks: ['Good night,', 'Pika!'], followEn: 'Good night! Sweet dreams!', followVi: 'Chúc ngủ ngon! Mơ đẹp nhé!' },
+        { re: /chúc ngủ ngon|đi ngủ/, en: 'Good night, Pika!', tip: 'Đọc "night" là "nai t" bật nhẹ âm cuối nhé!', chunks: ['Good night,', 'Pika!'], followEn: 'Good night! Sweet dreams!', followVi: 'Chúc ngủ ngon! Mơ đẹp nhé!' },
         { re: /tạm biệt/, en: 'Goodbye, Pika! See you tomorrow!', tip: 'Đọc "goodbye" là "gút bai" nhé!', chunks: ['Goodbye, Pika!', 'See you tomorrow!'], followEn: 'Bye! See you soon!', followVi: 'Tạm biệt! Hẹn sớm gặp lại nhé!' },
-        { re: /cảm ơn/, en: 'Thank you very much!', tip: 'Đọc "thank" là "thanh cờ" (thè nhẹ đầu lưỡi giữa hai răng) nhé!', chunks: ['Thank you', 'very much!'], followEn: 'You are welcome!', followVi: 'Không có gì đâu nhé!' },
+        { re: /cảm ơn/, en: 'Thank you very much!', tip: 'Đọc "thank" là "thanh k" (thè nhẹ đầu lưỡi giữa hai răng) nhé!', chunks: ['Thank you', 'very much!'], followEn: 'You are welcome!', followVi: 'Không có gì đâu nhé!' },
         { re: /xin lỗi/, en: 'I am sorry!', tip: 'Đọc "sorry" là "so ri" nhẹ nhàng nhé!', chunks: ['I am', 'sorry!'], followEn: 'That is okay, my friend!', followVi: 'Không sao đâu bạn thân ơi!' },
-        { re: /khỏe|tốt lắm|rất vui/, en: 'I am fine, thank you! And you?', tip: 'Đọc "fine" là "phai nờ" và "thank" là "thanh cờ" nhé!', chunks: ['I am fine,', 'thank you!', 'And you?'], followEn: 'I am very happy today! What do you like doing?', followVi: 'Hôm nay mình vui lắm! Bạn thích làm gì nào?' },
+        { re: /khỏe|tốt lắm|rất vui/, en: 'I am fine, thank you! And you?', tip: 'Đọc "fine" là "phai n" và "thank" là "thanh k" nhé!', chunks: ['I am fine,', 'thank you!', 'And you?'], followEn: 'I am very happy today! What do you like doing?', followVi: 'Hôm nay mình vui lắm! Bạn thích làm gì nào?' },
         { re: /mèo/, en: 'I like cute cats.', tip: 'Đọc "cats" là "két s" có âm xì nhẹ ở cuối nhé!', chunks: ['I like', 'cute cats.'], followEn: 'Meow! What colour is the cat?', followVi: 'Meo meo! Con mèo màu gì thế?' },
         { re: /chó|cún/, en: 'I like cute dogs.', tip: 'Đọc "dogs" là "đóc s" có âm xì nhẹ cuối nhé!', chunks: ['I like', 'cute dogs.'], followEn: 'Woof! Have you got a dog at home?', followVi: 'Gâu gâu! Ở nhà bạn có nuôi chú chó nào không?' },
         { re: /gấu trúc/, en: 'I like pandas.', tip: 'Đọc "panda" là "pen đơ" nhé!', chunks: ['I like', 'pandas.'], followEn: 'Pandas are black and white! Do you like the zoo?', followVi: 'Gấu trúc màu đen và trắng! Bạn có thích đi sở thú không?' },
         { re: /gấu/, en: 'I like my teddy bear.', tip: 'Chú ý "bear" đọc là "be ơ", không đọc là "be" nhé!', chunks: ['I like', 'my teddy bear.'], followEn: 'So cute! What colour is your teddy bear?', followVi: 'Dễ thương quá! Gấu bông của bạn màu gì?' },
-        { re: /thỏ/, en: 'I like white rabbits.', tip: 'Đọc "white" là "goai tờ" và "rabbits" là "re bít s" nhé!', chunks: ['I like', 'white rabbits.'], followEn: 'Rabbits can jump very fast! What else do you like?', followVi: 'Thỏ nhảy nhanh lắm! Bạn còn thích con gì nữa?' },
-        { re: /hươu cao cổ/, en: 'I can see a tall giraffe.', tip: 'Đọc "giraffe" là "giơ ráp phờ" nhé!', chunks: ['I can see', 'a tall giraffe.'], followEn: 'Giraffes have got very long necks!', followVi: 'Hươu cao cổ có chiếc cổ dài thật đấy!' },
+        { re: /thỏ/, en: 'I like white rabbits.', tip: 'Đọc "white" là "goai t" và "rabbits" là "re bít s" nhé!', chunks: ['I like', 'white rabbits.'], followEn: 'Rabbits can jump very fast! What else do you like?', followVi: 'Thỏ nhảy nhanh lắm! Bạn còn thích con gì nữa?' },
+        { re: /hươu cao cổ/, en: 'I can see a tall giraffe.', tip: 'Đọc "giraffe" là "giơ ráp" nhé!', chunks: ['I can see', 'a tall giraffe.'], followEn: 'Giraffes have got very long necks!', followVi: 'Hươu cao cổ có chiếc cổ dài thật đấy!' },
         { re: /voi/, en: 'It is a big elephant.', tip: 'Đọc "elephant" là "e li phần" nhé!', chunks: ['It is', 'a big elephant.'], followEn: 'Elephants have got big ears! Do you like them?', followVi: 'Voi có đôi tai to lắm! Bạn có thích voi không?' },
         { re: /kem/, en: 'I like eating ice cream.', tip: 'Đọc "ice" là "ai s" và "cream" là "cờ rim" nhé!', chunks: ['I like eating', 'ice cream.'], followEn: 'Yummy! Do you like strawberry or mango ice cream?', followVi: 'Ngon quá! Bạn thích kem dâu hay kem xoài?' },
         { re: /uống nước|khát/, en: 'I am thirsty. Can I have some water, please?', tip: 'Đọc "water" là "woa tơ" và "please" là "pờ li s" rất lịch sự nhé!', chunks: ['I am thirsty.', 'Can I have some water, please?'], followEn: 'Here you are! Drink some cool water!', followVi: 'Của bạn đây! Uống chút nước mát nhé!' },
-        { re: /sữa/, en: 'I like drinking milk.', tip: 'Đọc "milk" là "miu cờ" nhé!', chunks: ['I like', 'drinking milk.'], followEn: 'Milk helps you grow tall! What food do you like?', followVi: 'Sữa giúp bé mau cao lớn! Bạn thích ăn món gì?' },
+        { re: /sữa/, en: 'I like drinking milk.', tip: 'Đọc "milk" là "miu k" nhé!', chunks: ['I like', 'drinking milk.'], followEn: 'Milk helps you grow tall! What food do you like?', followVi: 'Sữa giúp bé mau cao lớn! Bạn thích ăn món gì?' },
         { re: /táo/, en: 'I like red apples.', tip: 'Đọc "apple" là "ép pồ" uốn nhẹ lưỡi ở cuối nhé!', chunks: ['I like', 'red apples.'], followEn: 'Apples are sweet and healthy! Do you like bananas too?', followVi: 'Táo ngọt và bổ lắm! Bạn có thích chuối nữa không?' },
         { re: /đói|muốn ăn/, en: 'I am hungry. I want to eat food.', tip: 'Đọc "hungry" là "hăng gờ ri" nhé!', chunks: ['I am hungry.', 'I want to eat food.'], followEn: 'What would you like to eat today?', followVi: 'Hôm nay bạn muốn ăn món gì nào?' },
-        { re: /màu hồng/, en: 'My favourite colour is pink.', tip: 'Đọc "favourite" là "phây vơ rít" và "pink" là "pinh cờ" nhé!', chunks: ['My favourite colour', 'is pink.'], followEn: 'Pink is such a pretty colour! What else do you like?', followVi: 'Màu hồng xinh lắm! Bạn còn thích màu nào nữa?' },
+        { re: /màu hồng/, en: 'My favourite colour is pink.', tip: 'Đọc "favourite" là "phây vơ rít" và "pink" là "pinh k" nhé!', chunks: ['My favourite colour', 'is pink.'], followEn: 'Pink is such a pretty colour! What else do you like?', followVi: 'Màu hồng xinh lắm! Bạn còn thích màu nào nữa?' },
         { re: /màu xanh/, en: 'My favourite colour is blue.', tip: 'Đọc "blue" là "bờ lu" tròn môi nhé!', chunks: ['My favourite colour', 'is blue.'], followEn: 'Blue like the sky! What is in your school bag?', followVi: 'Xanh như bầu trời vậy! Trong cặp đi học của bạn có gì?' },
         { re: /màu vàng/, en: 'My favourite colour is yellow.', tip: 'Đọc "yellow" là "gie lâu" nhé!', chunks: ['My favourite colour', 'is yellow.'], followEn: 'Yellow is Pika\'s colour too! Yay!', followVi: 'Màu vàng cũng là màu của Pika đấy! Thích quá!' },
         { re: /màu đỏ/, en: 'My favourite colour is red.', tip: 'Đọc "red" là "rét" rõ ràng nhé!', chunks: ['My favourite colour', 'is red.'], followEn: 'Red is super bright! Have you got a red pencil?', followVi: 'Màu đỏ rực rỡ lắm! Bạn có bút chì đỏ không?' },
         { re: /bóng đá|đá bóng/, en: 'I like playing football.', tip: 'Chú ý "football" đọc là "phút bô ồ" (uốn lưỡi cuối, không đọc là bon nhé)!', chunks: ['I like', 'playing football.'], followEn: 'Great sport! Can you swim too?', followVi: 'Môn thể thao tuyệt vời! Bạn có biết bơi không?' },
         { re: /quả bóng|chơi bóng/, en: 'Can I play with the ball?', tip: 'Chú ý "ball" đọc là "bô ồ" (uốn đầu lưỡi lên chân răng), không đọc là "bon" nhé!', chunks: ['Can I play', 'with the ball?'], followEn: 'Yes, let us play together!', followVi: 'Được chứ, chúng mình cùng chơi nào!' },
-        { re: /yêu bố mẹ|yêu gia đình|bố và mẹ/, en: 'I love my mum and dad.', tip: 'Trong tiếng Anh Cambridge, mẹ gọi thân mật là "mum" (măm) và "love" đọc là "lơ vờ" nhé!', chunks: ['I love', 'my mum and dad.'], followEn: 'What a happy family! Do you have a brother or sister?', followVi: 'Gia đình thật hạnh phúc! Bạn có anh chị em không?' },
+        { re: /yêu bố mẹ|yêu gia đình|bố và mẹ/, en: 'I love my mum and dad.', tip: 'Trong tiếng Anh Cambridge, mẹ gọi thân mật là "mum" (măm) và "love" đọc là "lơ v" nhẹ âm cuối nhé!', chunks: ['I love', 'my mum and dad.'], followEn: 'What a happy family! Do you have a brother or sister?', followVi: 'Gia đình thật hạnh phúc! Bạn có anh chị em không?' },
         { re: /đi học|trường/, en: 'I like going to school.', tip: 'Chú ý "school" đọc là "sờ cu ồ" (uốn lưỡi cuối, không đọc là "cun" nhé)!', chunks: ['I like', 'going to school.'], followEn: 'What is in your school bag today?', followVi: 'Hôm nay trong cặp đi học của bạn có gì thế?' },
         { re: /nắng|đẹp trời/, en: 'It is sunny today.', tip: 'Đọc "sunny" là "săn ni" và "today" là "tơ đây" nhé!', chunks: ['It is sunny', 'today.'], followEn: 'Let us go to the park!', followVi: 'Chúng mình ra công viên chơi nhé!' },
         { re: /mưa/, en: 'It is rainy today.', tip: 'Đọc "rainy" là "rây ni" nhé!', chunks: ['It is rainy', 'today.'], followEn: 'Remember to take your umbrella!', followVi: 'Nhớ mang theo chiếc ô nhé!' }
@@ -6256,7 +6578,7 @@ The child just spoke in Vietnamese: "${viText}"
 Task:
 1. Translate her Vietnamese sentence into natural, simple, kid-friendly Cambridge British English (${camLvl} level, using UK spelling like colour/favourite/mum/have got when natural).
 2. Break the English sentence into 2-3 short practice chunks.
-3. Give accurate British English IPA for the sentence and a natural easy-to-read Vietnamese pronunciation guide for a 7-year-old child (e.g. "this" -> "thít s", "is" -> "i s", "your" -> "gio", "you" -> "diu", "yellow" -> "gie lâu", "years" -> "gia s", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). NEVER use z, f, j or unspellable clusters like io/yo/guo. Use trailing "s" for light sibilants. NEVER write "đít" or "bon".
+3. Give accurate British English IPA for the sentence and a natural easy-to-read Vietnamese pronunciation guide for a 7-year-old child (e.g. "great" -> "gờ rết", "cake" -> "kếch", "boat" -> "bốt", "eight" -> "ết", "time" -> "tai m", "have" -> "he v", "old" -> "ôn d", "this" -> "thít s", "is" -> "i s", "your" -> "gio", "you" -> "diu", "yellow" -> "gie lâu", "years" -> "gia s", "which" -> "wích", "yesterday" -> "diết s tơ đây", "yes" -> "diết s", "best" -> "bét", "I'm" -> "ai am", "what's" -> "goát s", "like" -> "lai k", "night" -> "nai t", "ball" -> "bô ồ", "bear" -> "be ơ", "thirteen" -> "thớt tin", "sixteen" -> "sích tin"). ALWAYS keep short single trailing consonant ending sounds like "s/t/k/d/v/p/m/n" so the child learns proper English ending sounds, and NEVER add extra "-ờ" syllables like "tờ/cờ/đờ/nờ/mờ/vờ/phờ/pờ/bờ" at the end of words (NEVER write "gờ rây tờ", "kây cờ", "nai tờ", "lai cờ"). NEVER use z, f, j or unspellable clusters like io/yo/guo. NEVER write "đít" or "bon".
 4. Write a short, encouraging pronunciation tip in Northern Vietnamese (use nhé/đấy/nào, NEVER Southern nha/nè) pointing out 1-2 key sounds/ending sounds to watch.
 5. Also add a warm short Cambridge-style follow-up reply + question from Pika so the conversation continues naturally.
 Return ONLY valid JSON:
@@ -6311,12 +6633,13 @@ Return ONLY valid JSON:
         <div class="coach-practice-result js-practice-res" style="display:none;"></div>
       `;
 
+      const coachLineEl = div.querySelector('.gloss-line');
       div.querySelector('.js-slow-chunks').onclick = () => {
         const segs = [
           { text: 'Lita nghe rồi nhẩm chậm từng cụm theo Pika nhé!', lang: 'vi-VN' },
-          ...chunks.map(c => ({ text: c, lang: state.accent, rate: 0.76 })),
+          ...chunks.map(c => ({ text: c, lang: state.accent, rate: 0.76, highlightEl: coachLineEl })),
           { text: 'Cả câu đọc là:', lang: 'vi-VN' },
-          { text: coach.en, lang: state.accent, rate: 0.85 }
+          { text: coach.en, lang: state.accent, rate: 0.85, highlightEl: coachLineEl }
         ];
         speakQueue(segs);
       };
@@ -6427,7 +6750,8 @@ Return ONLY valid JSON:
           ${vi ? `<button class="pill-btn btn-sm js-vi" type="button">👁️ Ẩn/Hiện dịch</button>` : ''}
         </div>
       `;
-      div.querySelector('.js-speak').onclick = () => speakText(en);
+      const botLineEl = div.querySelector('.gloss-line');
+      div.querySelector('.js-speak').onclick = () => speakText(en, null, null, botLineEl);
       const viBtn = div.querySelector('.js-vi');
       if (viBtn) viBtn.onclick = () => div.querySelector('.msg-vi').classList.toggle('hidden');
       $('chatBox').appendChild(div);
@@ -6464,7 +6788,8 @@ Return ONLY valid JSON:
         </div>
       `).join('');
       $('chatSuggestions').querySelectorAll('.sugg-item').forEach((el, i) => {
-        el.querySelector('.js-listen').onclick = () => speakText(list[i]);
+        const sugLineEl = el.querySelector('.gloss-line');
+        el.querySelector('.js-listen').onclick = () => speakText(list[i], null, null, sugLineEl);
         el.querySelector('.js-use').onclick = () => handleUserChat(list[i], null, 95, true);
       });
     }
@@ -7365,24 +7690,24 @@ Return JSON:
     $('btnTeacherHearQ').onclick = () => {
       const L = resolveTeacherLesson(state.teacherLessonIdx);
       setTeacherActiveStep(1);
-      speakBilingual(L.qEn, L.qVi, () => setTeacherActiveStep(0));
+      speakBilingual(L.qEn, L.qVi, () => setTeacherActiveStep(0), null, $('tQuestionEn'));
     };
     $('btnTeacherHearA').onclick = () => {
       const L = resolveTeacherLesson(state.teacherLessonIdx);
       setTeacherActiveStep(2);
-      speakBilingual(L.aEn, L.aVi, () => setTeacherActiveStep(0));
+      speakBilingual(L.aEn, L.aVi, () => setTeacherActiveStep(0), null, $('tAnswerEn'));
     };
 
     // Full 1-on-1 Teacher Guided Walkthrough (Step 1 -> Step 2 -> Slow Chunks -> Invite Child to Speak)
     $('btnTeacherStart').onclick = () => {
       const L = resolveTeacherLesson(state.teacherLessonIdx);
       const segments = [
-        { text: L.qEn, lang: 'en-US', rate: state.rate, onStart: () => setTeacherActiveStep(1) },
+        { text: L.qEn, lang: state.accent, rate: state.rate, highlightEl: $('tQuestionEn'), onStart: () => setTeacherActiveStep(1) },
         { text: `Câu hỏi nghĩa là: ${L.qVi}`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(1) },
         { text: `${L.explain} Tiếng Anh nói là:`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
-        { text: L.aEn, lang: 'en-US', rate: 0.78, onStart: () => setTeacherActiveStep(2) },
+        { text: L.aEn, lang: state.accent, rate: 0.78, highlightEl: $('tAnswerEn'), onStart: () => setTeacherActiveStep(2) },
         { text: 'Bé nhẩm chậm từng cụm theo Pika nhé!', lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
-        ...L.chunks.map(ch => ({ text: ch, lang: 'en-US', rate: 0.72, onStart: () => setTeacherActiveStep(2) })),
+        ...L.chunks.map(ch => ({ text: ch, lang: state.accent, rate: 0.72, highlightEl: $('tAnswerEn'), onStart: () => setTeacherActiveStep(2) })),
         { text: `Bây giờ đến lượt ${L.name} nhé! Bé bấm nút Micro màu đỏ bên dưới và trả lời Pika nào!`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(3) }
       ];
       speakQueue(segments, () => setTeacherActiveStep(3));
@@ -7530,7 +7855,7 @@ Return JSON:
       const subRead1 = [ipa1, r1].filter(Boolean).join(' · ');
       const subRead2 = [ipa2, r2].filter(Boolean).join(' · ');
       $('abcWordPair').innerHTML = `
-        <button class="abc-word-card js-abc-w1" type="button" title="Chạm để nghe giọng bản xứ chuẩn">
+        <button class="abc-word-card js-abc-w1" data-word="${escapeHtml(item.word)}" type="button" title="Chạm để nghe giọng bản xứ chuẩn">
           <span class="w-ico">${item.emoji}</span>
           <span style="text-align:left;">
             <div style="line-height:1.1;">${escapeHtml(item.word)}</div>
@@ -7538,7 +7863,7 @@ Return JSON:
             <div style="font-size:12px;font-family:'Nunito',sans-serif;color:#8D4E00;">${escapeHtml(vi1 || getWordGlossVi(item.word))}</div>
           </span>
         </button>
-        <button class="abc-word-card js-abc-w2" type="button" title="Chạm để nghe giọng bản xứ chuẩn">
+        <button class="abc-word-card js-abc-w2" data-word="${escapeHtml(item.word2)}" type="button" title="Chạm để nghe giọng bản xứ chuẩn">
           <span class="w-ico">${item.emoji2}</span>
           <span style="text-align:left;">
             <div style="line-height:1.1;">${escapeHtml(item.word2)}</div>
@@ -7547,8 +7872,10 @@ Return JSON:
           </span>
         </button>
       `;
-      $('abcWordPair').querySelector('.js-abc-w1').onclick = () => speakText(item.word, null, 0.85);
-      $('abcWordPair').querySelector('.js-abc-w2').onclick = () => speakText(item.word2, null, 0.85);
+      const abcW1 = $('abcWordPair').querySelector('.js-abc-w1');
+      const abcW2 = $('abcWordPair').querySelector('.js-abc-w2');
+      abcW1.onclick = () => speakText(item.word, null, 0.85, abcW1);
+      abcW2.onclick = () => speakText(item.word2, null, 0.85, abcW2);
 
       if (state.abcTraceOpen) drawTraceGuide();
       if (autoSpeak) {
@@ -7557,13 +7884,14 @@ Return JSON:
         // NEVER mix English words into Vietnamese TTS voice!
         if (state.teacherMode && vi1Only) {
           speakQueue([
-            { text: `Letter ${item.letter}.`, lang: state.accent, rate: 0.82 },
-            { text: `${item.word}.`, lang: state.accent, rate: 0.82 },
+            { text: `Letter ${item.letter}.`, lang: state.accent, rate: 0.82, highlightEl: $('abcBigLetter') },
+            { text: `${item.word}.`, lang: state.accent, rate: 0.82, highlightEl: abcW1 },
             { text: `Nghĩa là ${vi1Only}.`, lang: 'vi-VN', rate: 0.96 }
           ]);
         } else {
           speakQueue([
-            { text: `Letter ${item.letter}. ${item.letter} is for ${item.word}.`, lang: state.accent, rate: state.rate }
+            { text: `Letter ${item.letter}.`, lang: state.accent, rate: state.rate, highlightEl: $('abcBigLetter') },
+            { text: `${item.letter} is for ${item.word}.`, lang: state.accent, rate: state.rate, highlightEl: abcW1 }
           ]);
         }
       }
@@ -7677,7 +8005,7 @@ Return JSON:
     $('btnAbcLetterOnly').onclick = () => {
       stopStarterAuto();
       const item = STARTER_DATA.alphabet[state.abcIdx];
-      if (item) speakLetter(item.letter, null, 0.8);
+      if (item) speakLetter(item.letter, null, 0.8, $('abcBigLetter'));
     };
 
     $('btnAbcHear').onclick = () => {
@@ -8391,18 +8719,23 @@ Return JSON:
 
       $('dailyPhraseList').querySelectorAll('.daily-card').forEach((card, i) => {
         const item = group.items[i];
-        card.querySelector('.js-d-hear').onclick = () => speakBilingual(item.en, item.vi);
+        const enBox = card.querySelector('.daily-en');
+        const replyBox = card.querySelector('.daily-reply .gloss-line');
+        card.querySelector('.js-d-hear').onclick = () => speakBilingual(item.en, item.vi, null, null, enBox);
         const dlgBtn = card.querySelector('.js-d-dialog');
         if (dlgBtn && item.reply) {
           dlgBtn.onclick = () => {
             if (state.teacherMode) {
               speakQueue([
-                { text: item.en, lang: 'en-US' },
+                { text: item.en, lang: state.accent, highlightEl: enBox },
                 { text: `Nghĩa là: ${item.vi}. Và Pika đáp lại là:`, lang: 'vi-VN' },
-                { text: item.reply, lang: 'en-US' }
+                { text: item.reply, lang: state.accent, highlightEl: replyBox }
               ]);
             } else {
-              speakQueue([{ text: item.en, lang: 'en-US' }, { text: item.reply, lang: 'en-US' }]);
+              speakQueue([
+                { text: item.en, lang: state.accent, highlightEl: enBox },
+                { text: item.reply, lang: state.accent, highlightEl: replyBox }
+              ]);
             }
           };
         }
@@ -8786,7 +9119,7 @@ Return JSON:
         tf: [
           { id: 'cs_tf1', emoji: '⚽', en: 'This is a ball.', vi: 'Đây là một quả bóng.', ok: true, why: 'Đúng rồi! "ball" (/bɔːl/ · bô ồ) là quả bóng.' },
           { id: 'cs_tf2', emoji: '🐻', en: 'This is a bee.', vi: 'Đây là một con ong.', ok: false, why: 'Sai rồi! Đây là con gấu — "This is a bear" (/beə/ · be ơ), không phải con ong (bee)!' },
-          { id: 'cs_tf3', emoji: '🦒', en: 'This is a giraffe.', vi: 'Đây là một chú hươu cao cổ.', ok: true, why: 'Chuẩn xác! "giraffe" (giơ ráp phờ) là hươu cao cổ.' },
+          { id: 'cs_tf3', emoji: '🦒', en: 'This is a giraffe.', vi: 'Đây là một chú hươu cao cổ.', ok: true, why: 'Chuẩn xác! "giraffe" (giơ ráp) là hươu cao cổ.' },
           { id: 'cs_tf4', emoji: '🍉', en: 'This is a pineapple.', vi: 'Đây là một quả dứa.', ok: false, why: 'Sai nhé! Đây là quả dưa hấu — "This is a watermelon" (woa tơ me lừn)!' },
           { id: 'cs_tf5', emoji: '🚚', en: 'This is a lorry.', vi: 'Đây là một chiếc xe tải.', ok: true, why: 'Đúng chuẩn Cambridge UK! Người Anh gọi xe tải là "lorry" (lo ri).' },
           { id: 'cs_tf6', emoji: '🐊', en: 'This is a hippo.', vi: 'Đây là một con hà mã.', ok: false, why: 'Không phải hà mã đâu! Đây là con cá sấu — "This is a crocodile" (cờ ro cơ đai ồ)!' },
