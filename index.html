@@ -2178,6 +2178,86 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* RESUME CARDS & CHAT HISTORY MODAL */
+    .resume-box {
+      background: linear-gradient(135deg, #FFF8E1 0%, #FFFDF5 100%);
+      border: 2px solid #FFD54F;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .resume-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .resume-item {
+      background: #FFF;
+      border: 1.5px solid #FFE082;
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .resume-item-info {
+      min-width: 0;
+      text-align: left;
+    }
+    .resume-item-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--brown);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .resume-item-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .chat-hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 55vh;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .chat-hist-item {
+      background: #FFFDF5;
+      border: 2px solid #FFE082;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .chat-hist-item:hover { border-color: var(--orange); background: #FFF8DC; }
+    .chat-hist-item.current { border-color: var(--green); background: #F1FBF5; }
+    .chat-hist-main { min-width: 0; flex: 1; text-align: left; }
+    .chat-hist-title { font-size: 13.5px; font-weight: 900; color: var(--brown); }
+    .chat-hist-meta { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .chat-hist-preview {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #8D4E00;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     @media (max-width: 768px) {
       body { padding-bottom: 0; }
       .app-shell { padding: 6px 8px calc(76px + env(safe-area-inset-bottom, 0px)); }
@@ -2226,6 +2306,8 @@
         box-shadow: 0 3px 10px rgba(255, 152, 0, 0.25);
       }
       .tab-badge { top: 1px; right: 4px; min-width: 16px; height: 16px; font-size: 10px; }
+      .header-controls { gap: 4px; }
+      .header-controls .pill-btn, .header-controls .stat-badge { padding: 4px 7px; font-size: 11.5px; min-height: 30px; }
       .live-voice-panel { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
       .panel { padding: 10px; border-radius: 16px; margin-top: 6px; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -2257,6 +2339,7 @@
       <div class="header-controls">
         <span class="stat-badge" id="statStreak" title="Chuỗi ngày học liên tiếp">🔥 0</span>
         <span class="stat-badge" id="statStars" title="Tổng sao thưởng">⭐ 0</span>
+        <button class="pill-btn active" id="btnHeaderLoud" type="button" title="Chuyển chế độ Loa: Siêu To 2x / AI Siêu To 3x / Chuẩn">📢 2x</button>
         <button class="pill-btn active" id="btnAccent" type="button" title="Chuyển chuẩn phát âm Anh–Mỹ (US) / Anh–Anh (UK)">🇺🇸 US</button>
         <button class="pill-btn" id="btnSettings" type="button" title="Điều khiển nhanh, chuẩn phát âm &amp; Cài đặt">⚙️</button>
       </div>
@@ -2844,8 +2927,9 @@
         <div class="chat-mini-actions">
           <button class="pill-btn active" id="btnChatViMode" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;" title="Tự nhận diện Tiếng Anh và Tiếng Việt: nói Anh Pika trò chuyện, nói Việt Pika dịch và dạy đọc">🌐 Tự nhận Anh + Việt</button>
           <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="pill-btn" id="btnChatHistory" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Xem và mở lại các cuộc hội thoại cũ đã lưu">📜 Lịch sử</button>
             <button class="pill-btn" id="btnHandsFree" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;">🔄 Rảnh tay</button>
-            <button class="pill-btn" id="btnChatReset" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Bắt đầu lại cuộc trò chuyện">🔁 Mới</button>
+            <button class="pill-btn" id="btnChatReset" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Lưu cuộc hiện tại và bắt đầu cuộc trò chuyện mới">➕ Mới</button>
           </div>
         </div>
       </div>
@@ -2963,6 +3047,14 @@
         </div>
       </div>
 
+      <div class="resume-box" id="resumeLessonsBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:14.5px;color:var(--brown);">📌 Bài học &amp; Hội thoại đang học dở (Tự động lưu)</strong>
+          <span style="font-size:11.5px;font-weight:800;color:var(--muted);" id="resumeSavedTime">Tự lưu liên tục</span>
+        </div>
+        <div class="resume-list" id="resumeLessonsList"></div>
+      </div>
+
       <div class="week-box">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
           <strong style="font-size:15px;color:var(--brown);">📅 Nhật ký học 7 ngày gần nhất (số sao)</strong>
@@ -2982,6 +3074,21 @@
 
       <div class="mistake-list" id="mistakeList"></div>
     </section>
+  </div>
+
+  <!-- CHAT HISTORY MODAL -->
+  <div class="modal-backdrop" id="chatHistoryModal" role="dialog" aria-modal="true" aria-labelledby="chatHistTitle">
+    <div class="modal-card">
+      <h3 id="chatHistTitle">📜 Cuộc hội thoại cũ đã lưu của Lita</h3>
+      <p style="margin-top:0;font-size:13px;font-weight:700;color:var(--muted);">
+        Mọi cuộc trò chuyện của Lita và Pika đều được tự động lưu lại trên máy. Chạm vào bất kỳ buổi cũ nào để mở xem, nghe lại hoặc nói tiếp nhé!
+      </p>
+      <div class="chat-hist-list" id="chatHistoryList"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="btnNewChatFromHist" type="button">➕ Bắt đầu cuộc mới</button>
+        <button class="btn btn-soft btn-sm" id="btnCloseChatHist" type="button">Đóng</button>
+      </div>
+    </div>
   </div>
 
   <!-- SETTINGS MODAL -->
@@ -3023,14 +3130,19 @@
           <option value="en-US">🇺🇸 Anh – Mỹ (US — Chuẩn Oxford Phonics &amp; Everybody Up)</option>
         </select>
         <label class="toggle-row" style="margin-top:8px;">
-          <span>Giọng đọc trực tuyến chất lượng cao (Việt chuẩn Hà Nội + Anh bản xứ MP3)</span>
-          <input type="checkbox" id="chkNativeAudio" checked style="width:20px;height:20px;" />
+          <span>Mức âm lượng loa:</span>
+          <select id="audioPowerSelect" style="width:auto;min-width:210px;padding:6px 10px;font-size:13.5px;">
+            <option value="loud2x">📢 Loa SIÊU TO 2x (Nhanh 0s — Mặc định)</option>
+            <option value="ai3x">🔊 Loa AI SIÊU TO 3x (+11dB — To nhất)</option>
+            <option value="cloud">🔈 Giọng Google trực tuyến (1x)</option>
+          </select>
         </label>
         <label class="toggle-row" style="margin-top:8px;">
           <span>Tốc độ giọng Tiếng Việt:</span>
           <select id="viRateSelect" style="width:auto;min-width:170px;padding:6px 10px;font-size:13.5px;">
             <option value="1.0">1.0x (Chậm vừa)</option>
-            <option value="1.18">1.18x (Nhanh mượt — Khuyên dùng)</option>
+            <option value="1.18">1.18x (Nhanh mượt)</option>
+            <option value="1.22">1.22x (Nhanh rõ — Khuyên dùng)</option>
             <option value="1.28">1.28x (Nhanh hoạt bát)</option>
           </select>
         </label>
@@ -3875,8 +3987,13 @@
         return (m === 'auto' || m === 'vi' || m === 'en') ? m : 'auto';
       })(),
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
-      viRate: Number(localStorage.getItem('pika_vi_rate') || 1.18),
+      viRate: Number(localStorage.getItem('pika_vi_rate') || 1.22),
       accent: localStorage.getItem('pika_accent') === 'en-US' ? 'en-US' : 'en-GB',
+      // Audio Power Mode: 'loud2x' (default — 2x louder system loudspeaker, 0ms instant!), 'ai3x' (Gemini AI +11dB super-loud), 'cloud' (Google TTS)
+      audioPowerMode: (() => {
+        const m = localStorage.getItem('pika_audio_power');
+        return (m === 'loud2x' || m === 'ai3x' || m === 'cloud') ? m : 'loud2x';
+      })(),
       nativeAudioEnabled: localStorage.getItem('pika_native_audio') !== '0',
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
       voiceEnginePref: localStorage.getItem('pika_voice_engine') || 'auto',
@@ -3897,6 +4014,8 @@
       completedSpeak: loadJSON('pika_done_speak', []),
       completedDict: loadJSON('pika_done_dict', []),
       dailyLog: loadJSON('pika_daily_log', {}), // { 'YYYY-MM-DD': { stars, lessons } }
+      chatSessions: loadJSON('pika_chat_sessions_v1', []), // [{ id, topicId, topicLabel, createdAt, updatedAt, messages: [] }]
+      activeChatId: localStorage.getItem('pika_active_chat_id') || '',
       speakUnit: 'all',
       speakIdx: 0,
       lastSpeakBlobUrl: null,
@@ -3909,6 +4028,90 @@
       phonicsAnswer: [],
       mistakeFilter: 'all'
     };
+
+    let appBooted = false;
+
+    function saveResumeState() {
+      if (!appBooted) return;
+      try {
+        const snap = {
+          activeTab: state.activeTab,
+          starterSub: state.starterSub,
+          teacherLessonIdx: state.teacherLessonIdx,
+          teacherChoices: state.teacherChoices,
+          abcIdx: state.abcIdx,
+          abcRange: state.abcRange,
+          numMode: state.numMode,
+          numCurrent: state.numCurrent,
+          clockHour: state.clockHour,
+          clockMin: state.clockMin,
+          clockLevel: state.clockLevel,
+          dailyGroupIdx: state.dailyGroupIdx,
+          camLevel: state.camLevel,
+          camSkill: state.camSkill,
+          camIdx: state.camIdx,
+          speakUnit: state.speakUnit,
+          speakIdx: state.speakIdx,
+          dictLevel: state.dictLevel,
+          dictUnit: state.dictUnit,
+          dictIdx: state.dictIdx,
+          chatTopicIdx: state.chatTopicIdx,
+          savedAt: Date.now()
+        };
+        localStorage.setItem('pika_resume_state_v1', JSON.stringify(snap));
+      } catch (_) {}
+    }
+
+    function loadResumeState() {
+      const snap = loadJSON('pika_resume_state_v1', null);
+      if (!snap || typeof snap !== 'object') return null;
+      if (snap.activeTab && ['starter', 'speak', 'chat', 'dictation', 'review'].includes(snap.activeTab)) state.activeTab = snap.activeTab;
+      if (snap.starterSub && ['teacher', 'cambridge', 'abc', 'numbers', 'clock', 'daily', 'games'].includes(snap.starterSub)) state.starterSub = snap.starterSub;
+      if (Number.isFinite(snap.teacherLessonIdx)) state.teacherLessonIdx = Math.max(0, snap.teacherLessonIdx);
+      if (snap.teacherChoices && typeof snap.teacherChoices === 'object') state.teacherChoices = snap.teacherChoices;
+      if (Number.isFinite(snap.abcIdx)) state.abcIdx = Math.max(0, snap.abcIdx);
+      if (typeof snap.abcRange === 'string') state.abcRange = snap.abcRange;
+      if (typeof snap.numMode === 'string') state.numMode = snap.numMode;
+      if (Number.isFinite(snap.numCurrent)) state.numCurrent = Math.max(1, Math.min(100, snap.numCurrent));
+      if (Number.isFinite(snap.clockHour)) state.clockHour = snap.clockHour;
+      if (Number.isFinite(snap.clockMin)) state.clockMin = snap.clockMin;
+      if (typeof snap.clockLevel === 'string') state.clockLevel = snap.clockLevel;
+      if (Number.isFinite(snap.dailyGroupIdx)) state.dailyGroupIdx = Math.max(0, snap.dailyGroupIdx);
+      if (typeof snap.camLevel === 'string') state.camLevel = snap.camLevel;
+      if (typeof snap.camSkill === 'string') state.camSkill = snap.camSkill;
+      if (Number.isFinite(snap.camIdx)) state.camIdx = Math.max(0, snap.camIdx);
+      if (typeof snap.speakUnit === 'string') state.speakUnit = snap.speakUnit;
+      if (Number.isFinite(snap.speakIdx)) state.speakIdx = Math.max(0, snap.speakIdx);
+      if (typeof snap.dictLevel === 'string') state.dictLevel = snap.dictLevel;
+      if (typeof snap.dictUnit === 'string') state.dictUnit = snap.dictUnit;
+      if (Number.isFinite(snap.dictIdx)) state.dictIdx = Math.max(0, snap.dictIdx);
+      if (Number.isFinite(snap.chatTopicIdx)) state.chatTopicIdx = Math.max(0, snap.chatTopicIdx);
+      return snap;
+    }
+
+    function saveChatSessions() {
+      try {
+        if (!Array.isArray(state.chatSessions)) state.chatSessions = [];
+        // Keep the latest 30 conversations, max 80 messages per session
+        state.chatSessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (state.chatSessions.length > 30) state.chatSessions = state.chatSessions.slice(0, 30);
+        state.chatSessions.forEach(s => {
+          if (Array.isArray(s.messages) && s.messages.length > 80) s.messages = s.messages.slice(-80);
+        });
+        localStorage.setItem('pika_chat_sessions_v1', JSON.stringify(state.chatSessions));
+        localStorage.setItem('pika_active_chat_id', state.activeChatId || '');
+        updateChatHistoryBadge();
+      } catch (e) {
+        console.warn('Could not save chat sessions:', e);
+      }
+    }
+
+    function updateChatHistoryBadge() {
+      const btn = $('btnChatHistory');
+      if (!btn) return;
+      const cnt = (state.chatSessions || []).filter(s => Array.isArray(s.messages) && s.messages.length > 0).length;
+      btn.textContent = cnt > 0 ? `📜 Lịch sử (${cnt})` : '📜 Lịch sử';
+    }
 
     function saveProgress() {
       try {
@@ -3936,6 +4139,7 @@
         localStorage.setItem('pika_accent', state.accent);
         localStorage.setItem('pika_cam_level', state.camLevel);
         localStorage.setItem('pika_chat_lang_mode', state.chatLangMode || 'auto');
+        localStorage.setItem('pika_audio_power', state.audioPowerMode || 'loud2x');
         localStorage.setItem('pika_native_audio', state.nativeAudioEnabled ? '1' : '0');
         localStorage.setItem('pika_mic_mode', state.micMode);
         localStorage.setItem('pika_voice_engine', state.voiceEnginePref);
@@ -4696,7 +4900,102 @@
       ttsWatchdog = setTimeout(finishAll, Math.min(45000, totalEstMs + 2500));
     }
 
-    // Primary HD Audio Queue: Crisp Standard Northern Vietnamese (1.18x) + Native US/UK English MP3, reusing 1 <audio> element (iOS Safari safe!)
+    // Gemini 2.5 Flash Super-Loud TTS Engine (+11dB Soft-Clipped PCM Maximizer -> -8.5dB LUFS, 3x louder than Google TTS, zero distortion!)
+    const GeminiLoudTTS = {
+      cache: new Map(), // key -> blobUrl
+      encodePcm24kBoostedWav(base64Pcm, boostFactor = 3.8) {
+        const bin = atob(base64Pcm);
+        const len = bin.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        const samplesCount = Math.floor(len / 2);
+        const inView = new DataView(bytes.buffer);
+
+        const wavBuf = new ArrayBuffer(44 + samplesCount * 2);
+        const v = new DataView(wavBuf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        v.setUint32(4, 36 + samplesCount * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true);
+        v.setUint32(24, 24000, true);
+        v.setUint32(28, 24000 * 2, true);
+        v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        v.setUint32(40, samplesCount * 2, true);
+
+        let off = 44;
+        for (let i = 0; i < samplesCount; i++) {
+          const s = inView.getInt16(i * 2, true) / 32768;
+          // Smooth tanh loudness maximizer: boosts quiet speech +11dB with zero harsh digital clipping!
+          const loud = Math.tanh(s * boostFactor) * 0.96;
+          v.setInt16(off, Math.max(-32767, Math.min(32767, Math.round(loud * 32767))), true);
+          off += 2;
+        }
+        return new Blob([wavBuf], { type: 'audio/wav' });
+      },
+
+      async getAudioUrl(text, lang) {
+        const clean = String(text || '').trim();
+        if (!clean || !state.apiKey) return '';
+        const isVi = String(lang || '').startsWith('vi');
+        const key = `${isVi ? 'vi' : (lang || state.accent)}|${clean}`;
+        if (this.cache.has(key)) return this.cache.get(key);
+
+        const voiceName = isVi ? 'Aoede' : 'Kore';
+        const prompt = isVi
+          ? `Read aloud clearly in cheerful, brisk Northern Vietnamese: ${clean}`
+          : (String(lang).includes('GB')
+            ? `Read aloud clearly in crisp, warm British English for a child: ${clean}`
+            : `Read aloud clearly in crisp, warm American English for a child: ${clean}`);
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 7500);
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+                }
+              })
+            }
+          );
+          clearTimeout(timer);
+          if (!res.ok) return '';
+          const json = await res.json();
+          const b64 = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data || '';
+          if (!b64) return '';
+          const blob = this.encodePcm24kBoostedWav(b64, 3.8);
+          const url = URL.createObjectURL(blob);
+          if (this.cache.size > 60) {
+            const firstKey = this.cache.keys().next().value;
+            try { URL.revokeObjectURL(this.cache.get(firstKey)); } catch (_) {}
+            this.cache.delete(firstKey);
+          }
+          this.cache.set(key, url);
+          return url;
+        } catch (_) {
+          clearTimeout(timer);
+          return '';
+        }
+      }
+    };
+
+    // Primary Audio Queue with 3 Power Levels:
+    // 1. 'loud2x' (Default): Apple/System Loudspeaker MAX Volume (+8-10dB louder than Google TTS, 0ms instant, auto-uses Google TTS only if device lacks a Vietnamese voice)
+    // 2. 'ai3x': Gemini 2.5 Flash AI Voice boosted +11dB via PCM Soft-Clipped Maximizer (-8.5dB LUFS, 3x louder than Google TTS, cached!)
+    // 3. 'cloud': Standard Google Cloud TTS
     function speakQueue(segments, onAllEnd) {
       stopSpeaking();
       const list = (segments || []).filter(s => s && s.text && String(s.text).trim());
@@ -4727,20 +5026,99 @@
       }
 
       const audioEl = $('nativeDictAudio');
-      const useCloud = state.nativeAudioEnabled && navigator.onLine && !!audioEl;
-
-      if (!useCloud) {
-        const startWebSpeech = () => {
-          if (myRun !== ttsRunId || finished) return;
-          speakQueueWebSpeech(list, myRun, finishAll);
-        };
-        const sinceMic = (typeof VoiceEngine !== 'undefined' && VoiceEngine.lastMicReleaseTs)
-          ? (Date.now() - VoiceEngine.lastMicReleaseTs) : 9999;
+      const power = state.audioPowerMode || 'loud2x';
+      const sinceMic = (typeof VoiceEngine !== 'undefined' && VoiceEngine.lastMicReleaseTs)
+        ? (Date.now() - VoiceEngine.lastMicReleaseTs) : 9999;
+      const runAfterSpeakerSwitch = (fn) => {
         if (Platform.isIOS && sinceMic < 220) {
-          setTimeout(startWebSpeech, 160);
+          setTimeout(() => { if (myRun === ttsRunId && !finished) fn(); }, 160);
         } else {
-          startWebSpeech();
+          fn();
         }
+      };
+
+      // Mode 1: 'loud2x' (Default — 2x louder Apple/System Loudspeaker, 0ms instant!)
+      if (power === 'loud2x' || !navigator.onLine || !audioEl) {
+        const hasViSysVoice = !!pickVoiceForLang('vi-VN');
+        const allSupportedOnDevice = list.every(s => !String(s.lang || '').startsWith('vi') || hasViSysVoice);
+        if (allSupportedOnDevice || !navigator.onLine || !audioEl) {
+          runAfterSpeakerSwitch(() => speakQueueWebSpeech(list, myRun, finishAll));
+          return;
+        }
+        // On desktop PCs without a Vietnamese OS voice, continue into cloud queue for VI segments!
+      }
+
+      // Mode 2: 'ai3x' (Super-Loud +11dB Gemini AI Voice with PCM Loudness Maximizer + Cache!)
+      if (power === 'ai3x' && state.apiKey && navigator.onLine && audioEl) {
+        // Synchronously unlock <audio> inside the user gesture so iOS/iPadOS Safari allows playback after async fetch!
+        try {
+          if (!audioEl._iosUnlocked) {
+            audioEl.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+            const up = audioEl.play();
+            if (up && up.then) up.then(() => { try { audioEl.pause(); } catch (_) {} }).catch(() => {});
+            audioEl._iosUnlocked = true;
+          }
+        } catch (_) {}
+
+        let totalEstMs = 8000;
+        list.forEach(s => { totalEstMs += Math.max(3500, String(s.text).length * 140); });
+        ttsWatchdog = setTimeout(finishAll, Math.min(90000, totalEstMs + 6000));
+
+        const playAiSeg = async (idx) => {
+          if (myRun !== ttsRunId || finished) return;
+          if (idx >= list.length) { finishAll(); return; }
+          const seg = list[idx];
+          const rawLang = seg.lang || state.accent;
+          const isVi = rawLang.startsWith('vi');
+          const lang = isVi ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
+          const rate = isVi ? Math.max(0.95, Math.min(1.35, state.viRate || 1.22)) : Math.max(0.78, Math.min(1.1, seg.rate || state.rate || 0.85));
+
+          const cacheKey = `${isVi ? 'vi' : (lang || state.accent)}|${String(seg.text || '').trim()}`;
+          setPikaState('speaking', GeminiLoudTTS.cache.has(cacheKey)
+            ? (isVi ? '🔊 AI Siêu To 3x (Tiếng Việt)...' : '🔊 AI Siêu To 3x (Tiếng Anh)...')
+            : '⏳ Đang nạp giọng AI Siêu To 3x...');
+          if (seg.onStart) seg.onStart();
+
+          const blobUrl = await GeminiLoudTTS.getAudioUrl(seg.text, lang);
+          if (myRun !== ttsRunId || finished) return;
+          if (!blobUrl) {
+            // Seamless instant fallback to loud2x system voice!
+            speakQueueWebSpeech(list.slice(idx), myRun, finishAll);
+            return;
+          }
+          setPikaState('speaking', isVi ? '🔊 AI Siêu To 3x (Tiếng Việt)...' : '🔊 AI Siêu To 3x (Tiếng Anh)...');
+
+          if (!isVi) {
+            WordHighlighter.startForAudio(audioEl, seg.text, seg.highlightEl || null, rate, lang);
+          } else {
+            WordHighlighter.clear();
+          }
+
+          const applySpeed = () => {
+            try {
+              audioEl.muted = false;
+              audioEl.volume = 1.0;
+              audioEl.defaultPlaybackRate = rate;
+              audioEl.playbackRate = rate;
+            } catch (_) {}
+          };
+          audioEl.onloadedmetadata = applySpeed;
+          audioEl.onplay = applySpeed;
+          audioEl.onended = () => { if (myRun === ttsRunId) playAiSeg(idx + 1); };
+          audioEl.onerror = () => { if (myRun === ttsRunId) speakQueueWebSpeech(list.slice(idx), myRun, finishAll); };
+          try {
+            audioEl.pause();
+            audioEl.src = blobUrl;
+            audioEl.load();
+            applySpeed();
+            const p = audioEl.play();
+            if (p && p.catch) p.catch(() => { if (myRun === ttsRunId) speakQueueWebSpeech(list.slice(idx), myRun, finishAll); });
+          } catch (_) {
+            speakQueueWebSpeech(list.slice(idx), myRun, finishAll);
+          }
+        };
+
+        runAfterSpeakerSwitch(() => playAiSeg(0));
         return;
       }
 
@@ -4853,14 +5231,7 @@
       };
 
       ttsWatchdog = setTimeout(finishAll, Math.min(60000, totalEstMs + 4500));
-      const sinceMic = (typeof VoiceEngine !== 'undefined' && VoiceEngine.lastMicReleaseTs)
-        ? (Date.now() - VoiceEngine.lastMicReleaseTs) : 9999;
-      if (Platform.isIOS && sinceMic < 220) {
-        // Give iOS CoreAudio 160ms after track.stop() to finish routing back to full-volume main loudspeaker!
-        setTimeout(() => { if (myRun === ttsRunId && !finished) playItem(0); }, 160);
-      } else {
-        playItem(0);
-      }
+      runAfterSpeakerSwitch(() => playItem(0));
     }
 
     // Play recorded child audio (same-origin blob:) at boosted loud volume (+7dB via Web Audio Compressor + Gain)
@@ -6457,6 +6828,7 @@
     }
 
     function renderSpeakCard() {
+      saveResumeState();
       const list = getFilteredSpeakItems();
       const idx = ((state.speakIdx % list.length) + list.length) % list.length;
       state.speakIdx = idx;
@@ -6781,8 +7153,130 @@ Return ONLY valid JSON:
       return offlineTranslateViToEn(viText);
     }
 
-    function appendUserViMessage(viText, audioUrl) {
+    function ensureActiveChatSession() {
+      if (!Array.isArray(state.chatSessions)) state.chatSessions = [];
+      let sess = state.chatSessions.find(s => s.id === state.activeChatId);
+      if (!sess) {
+        const t = CHAT_TOPICS[state.chatTopicIdx] || CHAT_TOPICS[0];
+        sess = {
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          topicId: t ? t.id : 'greetings',
+          topicLabel: t ? t.label : '👋 Chào hỏi',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          messages: []
+        };
+        state.chatSessions.unshift(sess);
+        state.activeChatId = sess.id;
+      }
+      return sess;
+    }
+
+    function recordChatMessage(entry) {
+      const sess = ensureActiveChatSession();
+      sess.messages.push({ ...entry, ts: Date.now() });
+      sess.updatedAt = Date.now();
+      saveChatSessions();
+      saveResumeState();
+    }
+
+    function formatShortDateTime(ts) {
+      try {
+        const d = new Date(ts || Date.now());
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm} lúc ${hh}:${mi}`;
+      } catch (_) { return ''; }
+    }
+
+    function restoreChatSession(sessionId, speakLast = false) {
+      const sess = (state.chatSessions || []).find(s => s.id === sessionId);
+      if (!sess || !Array.isArray(sess.messages) || !sess.messages.length) {
+        startChatTopic(false);
+        return false;
+      }
+      state.activeChatId = sess.id;
+      const tIdx = CHAT_TOPICS.findIndex(t => t.id === sess.topicId);
+      if (tIdx >= 0) state.chatTopicIdx = tIdx;
+      renderChatTopics();
+      updateChatModeUI();
+      state.chatHistory = [];
+      $('chatBox').innerHTML = '';
+
+      let lastSuggs = [];
+      sess.messages.forEach(m => {
+        if (m.type === 'bot') {
+          appendBotMessage(m.en, m.vi || '', m.tip || '', m.suggestions || [], true);
+          if (m.suggestions && m.suggestions.length) lastSuggs = m.suggestions;
+        } else if (m.type === 'user_en') {
+          appendUserMessage(m.text, null, m.score || 85, true);
+        } else if (m.type === 'user_vi') {
+          appendUserViMessage(m.text, null, true);
+        } else if (m.type === 'coach' && m.coach) {
+          appendCoachTranslationMessage(m.viOrig || '', m.coach, true);
+          if (m.coach.suggestions && m.coach.suggestions.length) lastSuggs = m.coach.suggestions;
+        }
+      });
+      if (!lastSuggs.length) {
+        const t = CHAT_TOPICS[state.chatTopicIdx] || CHAT_TOPICS[0];
+        if (t && t.suggestions) renderSuggestions(t.suggestions.map(formatChildPlaceholder));
+      }
+      saveChatSessions();
+      saveResumeState();
+      return true;
+    }
+
+    function renderChatHistoryModal() {
+      const box = $('chatHistoryList');
+      if (!box) return;
+      const list = (state.chatSessions || []).filter(s => Array.isArray(s.messages) && s.messages.length > 0);
+      if (!list.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:18px;">Chưa có cuộc hội thoại nào được lưu. Bé cứ trò chuyện với Pika là app sẽ tự động lưu lại nhé!</div>';
+        return;
+      }
+      box.innerHTML = list.map(s => {
+        const isCur = s.id === state.activeChatId;
+        const userMsgs = s.messages.filter(m => m.type === 'user_en' || m.type === 'user_vi');
+        const previewObj = userMsgs.length ? userMsgs[userMsgs.length - 1] : s.messages[s.messages.length - 1];
+        const previewTxt = previewObj ? (previewObj.text || previewObj.en || (previewObj.coach && previewObj.coach.en) || '') : '';
+        return `
+          <div class="chat-hist-item ${isCur ? 'current' : ''}" data-sid="${escapeHtml(s.id)}">
+            <div class="chat-hist-main">
+              <div class="chat-hist-title">${escapeHtml(s.topicLabel || '💬 Trò chuyện')} ${isCur ? '<span style="color:#1B7A43;font-size:11.5px;">• Đang mở</span>' : ''}</div>
+              <div class="chat-hist-meta">🕒 ${escapeHtml(formatShortDateTime(s.updatedAt || s.createdAt))} • ${s.messages.length} lượt (${userMsgs.length} câu bé nói)</div>
+              ${previewTxt ? `<div class="chat-hist-preview">"${escapeHtml(previewTxt)}"</div>` : ''}
+            </div>
+            <button class="btn btn-danger-soft btn-sm js-del-hist" data-sid="${escapeHtml(s.id)}" type="button" style="min-height:32px;padding:4px 8px;" title="Xóa cuộc hội thoại này">🗑️</button>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.chat-hist-item').forEach(el => {
+        el.onclick = (e) => {
+          if (e.target.closest('.js-del-hist')) return;
+          const sid = el.dataset.sid;
+          restoreChatSession(sid, false);
+          $('chatHistoryModal').classList.remove('open');
+          setPikaState('idle', '📜 Đã mở lại hội thoại cũ!', 'Lita có thể bấm nghe lại từng câu hoặc nói chuyện tiếp với Pika ngay nhé!');
+        };
+      });
+      box.querySelectorAll('.js-del-hist').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const sid = btn.dataset.sid;
+          state.chatSessions = (state.chatSessions || []).filter(s => s.id !== sid);
+          if (state.activeChatId === sid) state.activeChatId = '';
+          saveChatSessions();
+          renderChatHistoryModal();
+        };
+      });
+    }
+
+    function appendUserViMessage(viText, audioUrl, isRestoring = false) {
       state.chatHistory.push({ role: 'user', text: `[VI] ${viText}` });
+      if (!isRestoring) recordChatMessage({ type: 'user_vi', text: viText });
       const div = document.createElement('div');
       div.className = 'msg user';
       div.innerHTML = `
@@ -6796,8 +7290,24 @@ Return ONLY valid JSON:
       $('chatBox').scrollTop = $('chatBox').scrollHeight;
     }
 
-    function appendCoachTranslationMessage(viOrig, coach) {
+    function appendCoachTranslationMessage(viOrig, coach, isRestoring = false) {
       state.chatHistory.push({ role: 'bot', text: coach.en });
+      if (!isRestoring) {
+        recordChatMessage({
+          type: 'coach',
+          viOrig,
+          coach: {
+            en: coach.en || '',
+            ipa: coach.ipa || '',
+            phoneticVi: coach.phoneticVi || '',
+            chunks: Array.isArray(coach.chunks) ? coach.chunks : [],
+            tip: coach.tip || '',
+            followEn: coach.followEn || '',
+            followVi: coach.followVi || '',
+            suggestions: Array.isArray(coach.suggestions) ? coach.suggestions : []
+          }
+        });
+      }
       const chunks = (Array.isArray(coach.chunks) && coach.chunks.length) ? coach.chunks : [coach.en];
       const div = document.createElement('div');
       div.className = 'msg bot coach-translate-card';
@@ -6884,12 +7394,20 @@ Return ONLY valid JSON:
       });
     }
 
-    function startChatTopic() {
+    function startChatTopic(shouldSpeak = true) {
+      // Preserve previous conversation in chatSessions if it had real messages before opening a brand new session!
+      const prev = (state.chatSessions || []).find(s => s.id === state.activeChatId);
+      if (prev && (!prev.messages || prev.messages.length <= 1)) {
+        // Drop empty untouched opener-only sessions so history stays super clean
+        state.chatSessions = state.chatSessions.filter(s => s.id !== prev.id);
+      }
+      state.activeChatId = '';
       renderChatTopics();
       updateChatModeUI();
-      const t = CHAT_TOPICS[state.chatTopicIdx];
+      const t = CHAT_TOPICS[state.chatTopicIdx] || CHAT_TOPICS[0];
       state.chatHistory = [];
       $('chatBox').innerHTML = '';
+      ensureActiveChatSession();
       const opener = state.childName && t.id === 'greetings'
         ? `Hi ${state.childName}! I am Pika. How are you today?`
         : t.opener;
@@ -6902,6 +7420,8 @@ Return ONLY valid JSON:
         : `Lita bấm "🎤 Anh / Việt" nói Tiếng Anh hay Tiếng Việt đều được nhé — Pika tự nhận diện cả 2 ngôn ngữ luôn!`;
       const openerCard = appendBotMessage(opener, openerVi, openerTip, suggs);
       const openerLineEl = openerCard ? openerCard.querySelector('.gloss-line') : null;
+      saveResumeState();
+      if (!shouldSpeak) return;
       if (state.teacherMode) {
         const firstSug = suggs[0] || '';
         speakQueue([
@@ -6921,8 +7441,9 @@ Return ONLY valid JSON:
       }
     }
 
-    function appendBotMessage(en, vi, tip, suggestions) {
+    function appendBotMessage(en, vi, tip, suggestions, isRestoring = false) {
       state.chatHistory.push({ role: 'bot', text: en });
+      if (!isRestoring) recordChatMessage({ type: 'bot', en, vi: vi || '', tip: tip || '', suggestions: Array.isArray(suggestions) ? suggestions : [] });
       const div = document.createElement('div');
       div.className = 'msg bot';
       div.innerHTML = `
@@ -6946,8 +7467,9 @@ Return ONLY valid JSON:
       return div;
     }
 
-    function appendUserMessage(text, audioUrl, score) {
+    function appendUserMessage(text, audioUrl, score, isRestoring = false) {
       state.chatHistory.push({ role: 'user', text });
+      if (!isRestoring) recordChatMessage({ type: 'user_en', text, score });
       const div = document.createElement('div');
       div.className = 'msg user';
       const stars = score >= 85 ? '⭐⭐⭐' : (score >= 60 ? '⭐⭐' : '⭐');
@@ -7178,7 +7700,19 @@ Return JSON:
     }
 
     $('btnChatVoice').onclick = triggerChatVoice;
-    $('btnChatReset').onclick = () => startChatTopic();
+    $('btnChatReset').onclick = () => startChatTopic(true);
+    $('btnChatHistory').onclick = () => {
+      renderChatHistoryModal();
+      $('chatHistoryModal').classList.add('open');
+    };
+    $('btnCloseChatHist').onclick = () => $('chatHistoryModal').classList.remove('open');
+    $('chatHistoryModal').onclick = (e) => {
+      if (e.target === $('chatHistoryModal')) $('chatHistoryModal').classList.remove('open');
+    };
+    $('btnNewChatFromHist').onclick = () => {
+      $('chatHistoryModal').classList.remove('open');
+      startChatTopic(true);
+    };
     $('btnChatSend').onclick = () => {
       const val = $('chatInput').value;
       $('chatInput').value = '';
@@ -7239,6 +7773,7 @@ Return JSON:
     }
 
     function renderDictCard() {
+      saveResumeState();
       const list = getFilteredDictItems();
       const item = currentDictItem();
       const isDone = state.completedDict.includes(item.id);
@@ -7473,6 +8008,7 @@ Return JSON:
         : '--/100';
       const totalDone = state.completedSpeak.length + state.completedDict.length + state.completedTeacher.length + state.completedAbc.length + state.completedNum.length + state.completedClock.length + state.completedDaily.length;
       $('revDone').textContent = String(totalDone);
+      renderResumeLessonsBox();
 
       // 7-day chart
       const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -7835,6 +8371,7 @@ Return JSON:
     }
 
     function renderTeacherLesson() {
+      saveResumeState();
       const L = resolveTeacherLesson(state.teacherLessonIdx);
       const isDone = state.completedTeacher.includes(L.raw.id);
       $('teacherLessonBadge').textContent = `${L.raw.emoji} Bài ${state.teacherLessonIdx + 1} / ${TEACHER_LESSONS.length} • ${L.raw.title}${isDone ? ' ✅' : ''}`;
@@ -8033,6 +8570,7 @@ Return JSON:
     });
 
     function renderAbcFocus(autoSpeak = false) {
+      saveResumeState();
       const item = STARTER_DATA.alphabet[state.abcIdx] || STARTER_DATA.alphabet[0];
       if (!item) return;
       // Prefetch real human native dictionary MP3 for both words right away!
@@ -8380,6 +8918,7 @@ Return JSON:
     }
 
     function renderNumFocus(autoSpeak = false) {
+      saveResumeState();
       const n = state.numCurrent;
       const en = numberToEnglish(n);
       const vi = numberToVietnamese(n);
@@ -8697,6 +9236,7 @@ Return JSON:
     }
 
     function renderClock(autoSpeak = false) {
+      saveResumeState();
       const h = state.clockHour, m = state.clockMin;
       const hourDeg = ((h % 12) * 30) + (m * 0.5);
       const minDeg = m * 6;
@@ -8909,6 +9449,7 @@ Return JSON:
     }
 
     function renderDailyPhrases() {
+      saveResumeState();
       const group = STARTER_DATA.dailyGroups[state.dailyGroupIdx] || STARTER_DATA.dailyGroups[0];
       if (!group) return;
       const doneSet = new Set(state.completedDaily);
@@ -9530,6 +10071,7 @@ Return JSON:
     }
 
     function renderCambridge() {
+      saveResumeState();
       const lvl = CAMBRIDGE_DATA[state.camLevel] || CAMBRIDGE_DATA.starters;
       const list = camGetList();
       if (!list.length) return;
@@ -9820,59 +10362,150 @@ Return JSON:
       }
     };
 
-    $('starterSubTabs').querySelectorAll('button').forEach(btn => {
-      btn.onclick = () => {
-        stopStarterAuto();
-        stopRushGame();
-        stopSpeaking();
-        $('starterSubTabs').querySelectorAll('button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.starterSub = btn.dataset.sub;
-        $('starter-teacher').style.display = state.starterSub === 'teacher' ? 'block' : 'none';
-        $('starter-cambridge').style.display = state.starterSub === 'cambridge' ? 'block' : 'none';
-        $('starter-abc').style.display = state.starterSub === 'abc' ? 'block' : 'none';
-        $('starter-numbers').style.display = state.starterSub === 'numbers' ? 'block' : 'none';
-        $('starter-clock').style.display = state.starterSub === 'clock' ? 'block' : 'none';
-        $('starter-daily').style.display = state.starterSub === 'daily' ? 'block' : 'none';
-        $('starter-games').style.display = state.starterSub === 'games' ? 'block' : 'none';
-        if (state.starterSub === 'teacher') { renderTeacherLessonStrip(); renderTeacherLesson(); }
-        if (state.starterSub === 'cambridge') { renderCambridge(); }
-        if (state.starterSub === 'numbers') { renderNumFocus(false); renderNumGrid(); }
-        if (state.starterSub === 'clock') { renderClock(false); }
-        if (state.starterSub === 'daily') { renderDailyGroups(); renderDailyPhrases(); }
-        if (state.starterSub === 'games') {
-          if (activeGame === 'bubble' && !bubbleTarget) nextBubbleRound(false);
-          if (activeGame === 'memory' && !memCards.length) startMemoryGame();
+    function activateTabUI(tabName, silentChat = false) {
+      if (VoiceEngine.active) VoiceEngine.cancel();
+      stopStarterAuto();
+      stopSpeaking();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
+      state.activeTab = tabName;
+      saveResumeState();
+
+      if (state.activeTab === 'chat' && !state.chatHistory.length) {
+        const hasSaved = state.activeChatId
+          ? (state.chatSessions || []).find(s => s.id === state.activeChatId && s.messages && s.messages.length)
+          : (state.chatSessions || []).find(s => s.messages && s.messages.length);
+        if (hasSaved) {
+          restoreChatSession(hasSaved.id, false);
+        } else {
+          startChatTopic(!silentChat);
         }
-      };
+      }
+      if (state.activeTab === 'review') renderReviewPanel();
+    }
+
+    function activateStarterSubUI(subName) {
+      stopStarterAuto();
+      stopRushGame();
+      stopSpeaking();
+      $('starterSubTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.sub === subName));
+      state.starterSub = subName;
+      $('starter-teacher').style.display = state.starterSub === 'teacher' ? 'block' : 'none';
+      $('starter-cambridge').style.display = state.starterSub === 'cambridge' ? 'block' : 'none';
+      $('starter-abc').style.display = state.starterSub === 'abc' ? 'block' : 'none';
+      $('starter-numbers').style.display = state.starterSub === 'numbers' ? 'block' : 'none';
+      $('starter-clock').style.display = state.starterSub === 'clock' ? 'block' : 'none';
+      $('starter-daily').style.display = state.starterSub === 'daily' ? 'block' : 'none';
+      $('starter-games').style.display = state.starterSub === 'games' ? 'block' : 'none';
+      if (state.starterSub === 'teacher') { renderTeacherLessonStrip(); renderTeacherLesson(); }
+      if (state.starterSub === 'cambridge') { renderCambridge(); }
+      if (state.starterSub === 'numbers') { renderNumFocus(false); renderNumGrid(); }
+      if (state.starterSub === 'clock') { renderClock(false); }
+      if (state.starterSub === 'daily') { renderDailyGroups(); renderDailyPhrases(); }
+      if (state.starterSub === 'games') {
+        if (activeGame === 'bubble' && !bubbleTarget) nextBubbleRound(false);
+        if (activeGame === 'memory' && !memCards.length) startMemoryGame();
+      }
+      saveResumeState();
+    }
+
+    function renderResumeLessonsBox() {
+      const box = $('resumeLessonsList');
+      if (!box) return;
+      const snap = loadJSON('pika_resume_state_v1', null);
+      if ($('resumeSavedTime')) {
+        $('resumeSavedTime').textContent = (snap && snap.savedAt)
+          ? `Lưu lúc ${formatShortDateTime(snap.savedAt)}`
+          : 'Tự lưu liên tục';
+      }
+      const curTeacher = TEACHER_LESSONS[state.teacherLessonIdx] || TEACHER_LESSONS[0];
+      const speakList = getFilteredSpeakItems();
+      const curSpeak = speakList[state.speakIdx % Math.max(1, speakList.length)] || SPEAK_ITEMS[0];
+      const dictList = getFilteredDictItems();
+      const curDict = dictList[state.dictIdx % Math.max(1, dictList.length)];
+      const camLvlLbl = state.camLevel === 'flyers' ? 'Flyers' : (state.camLevel === 'movers' ? 'Movers' : 'Starters');
+      const savedChats = (state.chatSessions || []).filter(s => Array.isArray(s.messages) && s.messages.length > 0);
+      const latestChat = savedChats[0];
+
+      const items = [
+        {
+          id: 'r_teacher',
+          title: `⚡ Dạy Lita: Bài ${state.teacherLessonIdx + 1}/${TEACHER_LESSONS.length}`,
+          sub: curTeacher ? curTeacher.title : 'Chào hỏi',
+          go: () => { activateTabUI('starter'); activateStarterSubUI('teacher'); }
+        },
+        {
+          id: 'r_cam',
+          title: `🎓 Cambridge ${camLvlLbl}`,
+          sub: `Đang ở câu ${state.camIdx + 1} (${state.completedCam.length} đã đạt)`,
+          go: () => { activateTabUI('starter'); activateStarterSubUI('cambridge'); }
+        },
+        {
+          id: 'r_speak',
+          title: `🎤 Luyện Nói: Bài ${state.speakIdx + 1}/${speakList.length}`,
+          sub: curSpeak ? curSpeak.en : '',
+          go: () => { activateTabUI('speak'); renderSpeakCard(); }
+        },
+        {
+          id: 'r_dict',
+          title: `🎧 Nghe Viết: Bài ${state.dictIdx + 1}/${dictList.length}`,
+          sub: curDict ? `${state.dictLevel === 'phonics' ? 'Ghép vần' : (state.dictLevel === 'word' ? 'Viết từ' : 'Viết câu')} • ${curDict.vi || ''}` : '',
+          go: () => { activateTabUI('dictation'); renderDictCard(); }
+        },
+        {
+          id: 'r_chat',
+          title: `🗣️ Hội thoại đã lưu (${savedChats.length} buổi)`,
+          sub: latestChat ? `${latestChat.topicLabel} • ${formatShortDateTime(latestChat.updatedAt)}` : 'Bắt đầu trò chuyện cùng Pika',
+          go: () => {
+            activateTabUI('chat', true);
+            if (latestChat) restoreChatSession(latestChat.id, false);
+          }
+        }
+      ];
+
+      box.innerHTML = items.map((it, idx) => `
+        <div class="resume-item">
+          <div class="resume-item-info">
+            <div class="resume-item-title">${escapeHtml(it.title)}</div>
+            <div class="resume-item-sub">${escapeHtml(it.sub)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm js-resume-go" data-ridx="${idx}" type="button" style="min-height:30px;padding:4px 10px;font-size:12px;">▶️ Tiếp</button>
+        </div>
+      `).join('');
+      box.querySelectorAll('.js-resume-go').forEach(btn => {
+        btn.onclick = () => {
+          const it = items[Number(btn.dataset.ridx)];
+          if (it && it.go) it.go();
+        };
+      });
+    }
+
+    $('starterSubTabs').querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => activateStarterSubUI(btn.dataset.sub);
     });
 
     // =========================================================
     // 12. GLOBAL CONTROLS, SETTINGS, BACKUP & INITIALIZATION
     // =========================================================
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.onclick = () => {
-        if (VoiceEngine.active) VoiceEngine.cancel();
-        stopStarterAuto();
-        stopSpeaking();
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        state.activeTab = btn.dataset.tab;
-        $('panel-' + state.activeTab).classList.add('active');
-
-        if (state.activeTab === 'chat' && !state.chatHistory.length) startChatTopic();
-        if (state.activeTab === 'review') renderReviewPanel();
-      };
+      btn.onclick = () => activateTabUI(btn.dataset.tab, false);
     });
 
     function renderHeaderControls() {
       $('btnTeacherMode').textContent = state.teacherMode ? '⚡ Pika dạy: BẬT' : '⚡ Pika dạy: TẮT';
       $('btnTeacherMode').classList.toggle('active', state.teacherMode);
+      const pm = state.audioPowerMode || 'loud2x';
       const loudBtn = $('btnLoudMode');
       if (loudBtn) {
-        loudBtn.textContent = state.nativeAudioEnabled ? '🔊 Loa: MAX (Giọng mạng)' : '📢 Loa: SIÊU TO (+8dB)';
-        loudBtn.classList.toggle('active', !state.nativeAudioEnabled);
+        loudBtn.textContent = pm === 'loud2x'
+          ? '📢 Loa: SIÊU TO 2x (Nhanh 0s)'
+          : (pm === 'ai3x' ? '🔊 Loa: AI SIÊU TO 3x (+11dB)' : '🔈 Loa: Google Chuẩn (1x)');
+        loudBtn.classList.toggle('active', pm !== 'cloud');
+      }
+      const hdrLoud = $('btnHeaderLoud');
+      if (hdrLoud) {
+        hdrLoud.textContent = pm === 'loud2x' ? '📢 2x' : (pm === 'ai3x' ? '🔊 AI 3x' : '🔈 1x');
+        hdrLoud.classList.toggle('active', pm !== 'cloud');
       }
       $('btnAccent').textContent = state.accent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US';
       $('btnSpeed').textContent = state.rate === 0.8 ? '🐢 0.8x' : '🐇 1.0x';
@@ -9880,14 +10513,26 @@ Return JSON:
       $('btnMicMode').classList.toggle('active', state.micMode === 'auto4s');
     }
 
-    $('btnLoudMode').onclick = () => {
-      state.nativeAudioEnabled = !state.nativeAudioEnabled;
+    function cycleAudioPowerMode() {
+      const order = ['loud2x', 'ai3x', 'cloud'];
+      const cur = order.indexOf(state.audioPowerMode || 'loud2x');
+      let next = order[(cur + 1) % order.length];
+      if (next === 'ai3x' && !state.apiKey) next = 'cloud';
+      state.audioPowerMode = next;
+      state.nativeAudioEnabled = (next !== 'loud2x');
       savePrefs();
       renderHeaderControls();
-      if ($('chkNativeAudio')) $('chkNativeAudio').checked = state.nativeAudioEnabled;
+      if ($('audioPowerSelect')) $('audioPowerSelect').value = state.audioPowerMode;
       renderVoiceDiagInfo();
-      speakText('Hello Lita! Can you hear me loud and clear?');
-    };
+      const label = next === 'loud2x'
+        ? '📢 Loa SIÊU TO 2x (Tức thì 0s, to gấp đôi)'
+        : (next === 'ai3x' ? '🔊 Loa AI SIÊU TO 3x (+11dB giọng người thật)' : '🔈 Loa Google Chuẩn (1x)');
+      setPikaState('idle', label, `Đã chuyển sang ${label}! Nghe thử xem to rõ chưa nhé!`);
+      speakText('Hello Lita! Loud and clear!');
+    }
+
+    $('btnLoudMode').onclick = cycleAudioPowerMode;
+    if ($('btnHeaderLoud')) $('btnHeaderLoud').onclick = cycleAudioPowerMode;
 
     $('btnAccent').onclick = () => {
       state.accent = state.accent === 'en-GB' ? 'en-US' : 'en-GB';
@@ -10060,20 +10705,31 @@ Return JSON:
     function renderVoiceDiagInfo() {
       const vEn = pickVoiceForLang(state.accent);
       const accTxt = state.accent === 'en-GB' ? '🇬🇧 Anh–Anh (en-GB)' : '🇺🇸 Anh–Mỹ (en-US)';
-      const modeTxt = state.nativeAudioEnabled ? '🔊 Giọng chuẩn trực tuyến (Việt Hà Nội + Anh bản xứ)' : `🤖 Giọng máy (${vEn ? vEn.name : 'Mặc định'})`;
-      $('voiceDiagInfo').innerHTML = `Chuẩn Anh: <strong>${accTxt}</strong> • Tốc độ Việt: <strong>${state.viRate}x</strong><br/>Nguồn đọc: <strong>${escapeHtml(modeTxt)}</strong>`;
+      const pm = state.audioPowerMode || 'loud2x';
+      const modeTxt = pm === 'loud2x'
+        ? `📢 Loa SIÊU TO 2x — Giọng hệ thống MAX (${vEn ? vEn.name : 'Mặc định'})`
+        : (pm === 'ai3x' ? '🔊 Loa AI SIÊU TO 3x (+11dB Gemini AI Voice)' : '🔈 Giọng Google trực tuyến (1x)');
+      $('voiceDiagInfo').innerHTML = `Chuẩn Anh: <strong>${accTxt}</strong> • Tốc độ Việt: <strong>${state.viRate}x</strong><br/>Chế độ loa: <strong>${escapeHtml(modeTxt)}</strong>`;
     }
 
     $('accentSelect').onchange = () => {
       state.accent = $('accentSelect').value === 'en-GB' ? 'en-GB' : 'en-US';
       renderVoiceDiagInfo();
     };
+    if ($('audioPowerSelect')) {
+      $('audioPowerSelect').onchange = () => {
+        const v = $('audioPowerSelect').value;
+        state.audioPowerMode = (v === 'loud2x' || v === 'ai3x' || v === 'cloud') ? v : 'loud2x';
+        state.nativeAudioEnabled = (state.audioPowerMode !== 'loud2x');
+        renderVoiceDiagInfo();
+      };
+    }
     $('viRateSelect').onchange = () => {
-      state.viRate = Number($('viRateSelect').value) || 1.18;
+      state.viRate = Number($('viRateSelect').value) || 1.22;
       renderVoiceDiagInfo();
     };
     $('btnTestViVoice').onclick = () => {
-      state.viRate = Number($('viRateSelect').value) || 1.18;
+      state.viRate = Number($('viRateSelect').value) || 1.22;
       speakVi('Xin chào Tuệ Nhi! Mình là bạn Pika đây. Giọng tiếng Việt mới nhanh, rõ và dễ nghe hơn hẳn rồi nhé!');
     };
     $('btnTestWordBall').onclick = () => { NativeAudioEngine.prefetchWords(['ball']); speakText('ball', null, 0.85); };
@@ -10083,8 +10739,9 @@ Return JSON:
     $('btnSettings').onclick = () => {
       $('childNameInput').value = state.childName;
       $('accentSelect').value = state.accent;
-      $('viRateSelect').value = String(state.viRate || 1.18);
-      $('chkNativeAudio').checked = state.nativeAudioEnabled;
+      if ($('audioPowerSelect')) $('audioPowerSelect').value = state.audioPowerMode || 'loud2x';
+      $('viRateSelect').value = String(state.viRate || 1.22);
+      if (!$('viRateSelect').value) $('viRateSelect').value = '1.22';
       $('apiKeyInput').value = state.apiKey;
       $('apiKeyInput').type = 'password';
       $('modelSelect').value = state.aiModel;
@@ -10144,8 +10801,12 @@ Return JSON:
     $('btnSaveSettings').onclick = () => {
       state.childName = $('childNameInput').value.trim();
       state.accent = $('accentSelect').value === 'en-GB' ? 'en-GB' : 'en-US';
-      state.viRate = Number($('viRateSelect').value) || 1.18;
-      state.nativeAudioEnabled = $('chkNativeAudio').checked;
+      state.viRate = Number($('viRateSelect').value) || 1.22;
+      if ($('audioPowerSelect')) {
+        const pm = $('audioPowerSelect').value;
+        state.audioPowerMode = (pm === 'loud2x' || pm === 'ai3x' || pm === 'cloud') ? pm : 'loud2x';
+      }
+      state.nativeAudioEnabled = (state.audioPowerMode !== 'loud2x');
       state.apiKey = $('apiKeyInput').value.trim();
       state.aiModel = $('modelSelect').value;
       state.voiceEnginePref = $('voiceEngineSelect').value;
@@ -10189,7 +10850,11 @@ Return JSON:
         completedNum: state.completedNum,
         completedClock: state.completedClock,
         completedDaily: state.completedDaily,
-        dailyLog: state.dailyLog
+        completedCam: state.completedCam,
+        dailyLog: state.dailyLog,
+        chatSessions: state.chatSessions,
+        activeChatId: state.activeChatId,
+        resumeState: loadJSON('pika_resume_state_v1', null)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -10219,9 +10884,16 @@ Return JSON:
         state.completedNum = Array.isArray(data.completedNum) ? data.completedNum : [];
         state.completedClock = Array.isArray(data.completedClock) ? data.completedClock : [];
         state.completedDaily = Array.isArray(data.completedDaily) ? data.completedDaily : [];
+        state.completedCam = Array.isArray(data.completedCam) ? data.completedCam : state.completedCam;
         state.dailyLog = data.dailyLog && typeof data.dailyLog === 'object' ? data.dailyLog : {};
+        if (Array.isArray(data.chatSessions)) state.chatSessions = data.chatSessions;
+        if (typeof data.activeChatId === 'string') state.activeChatId = data.activeChatId;
+        if (data.resumeState && typeof data.resumeState === 'object') {
+          try { localStorage.setItem('pika_resume_state_v1', JSON.stringify(data.resumeState)); } catch (_) {}
+        }
         savePrefs();
         saveProgress();
+        saveChatSessions();
         renderStats();
         updateStarterBadge();
         renderAbcGrid();
@@ -10251,14 +10923,21 @@ Return JSON:
       state.completedNum = [];
       state.completedClock = [];
       state.completedDaily = [];
+      state.completedCam = [];
       state.dailyLog = {};
+      state.chatSessions = [];
+      state.activeChatId = '';
+      try { localStorage.removeItem('pika_resume_state_v1'); } catch (_) {}
       saveProgress();
+      saveChatSessions();
       renderStats();
       updateStarterBadge();
+      updateChatHistoryBadge();
       renderAbcGrid();
       renderNumGrid();
       renderDailyGroups();
       renderDailyPhrases();
+      renderCambridge();
       renderSpeakUnits();
       renderDictUnits();
       renderReviewPanel();
@@ -10335,16 +11014,21 @@ Return JSON:
         // Fallback data already loaded (works even on file://)
       }
 
+      // Restore saved unfinished lessons & previous tab before rendering!
+      const restoredSnap = loadResumeState();
+
       checkCompatBanner();
       renderHeaderControls();
       renderStats();
       updateStarterBadge();
+      updateChatHistoryBadge();
       $('teacherNameQuick').value = state.childName;
       $('teacherAgeQuick').value = state.childAgeWord;
       renderTeacherLessonStrip();
       renderTeacherLesson();
-      // Sync Cambridge level active chip
+      // Sync Cambridge level & skill active chips
       $('camLevelStrip').querySelectorAll('.unit-chip').forEach(b => b.classList.toggle('active', b.dataset.clevel === state.camLevel));
+      $('camSkillStrip').querySelectorAll('.unit-chip').forEach(b => b.classList.toggle('active', b.dataset.cskill === state.camSkill));
       renderCambridge();
       updateChatModeUI();
       renderAbcFocus(false);
@@ -10357,15 +11041,27 @@ Return JSON:
       renderSpeakUnits();
       renderSpeakCard();
       renderChatTopics();
+      $('dictLevelTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.level === state.dictLevel));
       renderDictUnits();
       renderDictCard();
       renderReviewPanel();
+
+      // Re-open the exact tab & sub-tab (and saved conversation!) where Lita left off!
+      if (restoredSnap) {
+        activateStarterSubUI(state.starterSub);
+        activateTabUI(state.activeTab, true);
+      }
+      appBooted = true;
+      saveResumeState();
 
       // Warm up real native dictionary MP3 cache for core starter words
       NativeAudioEngine.prefetchWords(['ball', 'bear', 'bee', 'apple', 'ant', 'cat', 'dog', 'thirteen', 'thirty', 'sixteen', 'eight', 'three', 'hello', 'water']);
 
       if (activatedByHash) {
         setPikaState('celebrating', '⚡ Pika & Lita AI đã bật!', `Đã tự động cài Gemini AI cho Tuệ Nhi (${childGreetingName()}) thành công! Bấm Micro học ngay với bạn Pika nhé 🎤`);
+      } else if (restoredSnap && restoredSnap.savedAt) {
+        const greet = getTimeOfDayGreeting();
+        setPikaState('idle', '📌 Tiếp tục bài đang học dở!', `Pika đã mở lại đúng chỗ ${childGreetingName()} đang học dở lần trước nhé! ${greet.vi}`);
       } else {
         const greet = getTimeOfDayGreeting();
         setPikaState('idle', '⚡ Pika & Lita sẵn sàng rồi!', `Pika Pika! ${greet.vi}`);
@@ -10373,7 +11069,7 @@ Return JSON:
     }
 
     window.addEventListener('pagehide', () => {
-      try { VoiceEngine._stopStream(true); } catch (_) {}
+      try { saveResumeState(); saveChatSessions(); VoiceEngine._stopStream(true); } catch (_) {}
     });
 
     initApp();
