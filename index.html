@@ -2842,7 +2842,7 @@
       <div class="topic-bar">
         <div class="topic-chips" id="chatTopics"></div>
         <div class="chat-mini-actions">
-          <button class="pill-btn active" id="btnChatViMode" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;" title="Bé nói Tiếng Việt, Pika dịch ngược sang Tiếng Anh chuẩn Cambridge và dạy phát âm">🇻🇳 Bé nói Việt → Pika dạy Anh</button>
+          <button class="pill-btn active" id="btnChatViMode" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;" title="Tự nhận diện Tiếng Anh và Tiếng Việt: nói Anh Pika trò chuyện, nói Việt Pika dịch và dạy đọc">🌐 Tự nhận Anh + Việt</button>
           <div style="display:flex;gap:5px;flex-shrink:0;">
             <button class="pill-btn" id="btnHandsFree" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;">🔄 Rảnh tay</button>
             <button class="pill-btn" id="btnChatReset" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Bắt đầu lại cuộc trò chuyện">🔁 Mới</button>
@@ -3868,7 +3868,10 @@
       camLevel: localStorage.getItem('pika_cam_level') || 'starters',
       camSkill: 'tf',
       camIdx: 0,
-      chatViMode: localStorage.getItem('pika_chat_vi_mode') !== '0',
+      chatLangMode: (() => {
+        const m = localStorage.getItem('pika_chat_lang_mode');
+        return (m === 'auto' || m === 'vi' || m === 'en') ? m : 'auto';
+      })(),
       rate: Number(localStorage.getItem('pika_rate') || 0.8),
       viRate: Number(localStorage.getItem('pika_vi_rate') || 1.18),
       accent: localStorage.getItem('pika_accent') === 'en-US' ? 'en-US' : 'en-GB',
@@ -3930,7 +3933,7 @@
         localStorage.setItem('pika_vi_rate', String(state.viRate));
         localStorage.setItem('pika_accent', state.accent);
         localStorage.setItem('pika_cam_level', state.camLevel);
-        localStorage.setItem('pika_chat_vi_mode', state.chatViMode ? '1' : '0');
+        localStorage.setItem('pika_chat_lang_mode', state.chatLangMode || 'auto');
         localStorage.setItem('pika_native_audio', state.nativeAudioEnabled ? '1' : '0');
         localStorage.setItem('pika_mic_mode', state.micMode);
         localStorage.setItem('pika_voice_engine', state.voiceEnginePref);
@@ -5076,15 +5079,16 @@
     }
 
     async function transcribeWithGeminiAudio(blob, mime, langMode = 'en') {
-      if (!state.apiKey || !blob || blob.size < 200) return '';
+      if (!state.apiKey || !blob || blob.size < 200) return { text: '', lang: '' };
       const b64 = await blobToBase64(blob);
       const cleanMime = (mime || blob.type || 'audio/wav').split(';')[0] || 'audio/wav';
       const models = getGeminiModelChain(state.aiModel);
-      const promptTxt = langMode === 'vi'
-        ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child or parent, even if short or soft). Transcribe the EXACT spoken words. If Vietnamese, use exact standard Vietnamese with full diacritics (e.g. "Con thích con mèo", "Xin chào"). If English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text"}. Do NOT output timestamps or extra notes. If truly only silence/noise with zero speech, return {"text": ""}.'
-        : (langMode === 'auto'
-          ? 'Listen carefully to the speech in this audio (spoken by a Vietnamese child practicing English). They may speak EITHER Vietnamese OR English. Transcribe EXACTLY in the language spoken (with full Vietnamese diacritics if Vietnamese, or exact English if English). Return ONLY JSON: {"text": "exact spoken text"}. If only silence/noise, return {"text": ""}.'
-          : 'Listen carefully to the English speech in this audio (spoken by a Vietnamese child or parent practicing English). Return ONLY JSON: {"text": "exact spoken english words"}. Do NOT output timestamps. If only silence/noise, return {"text": ""}.');
+      const childN = state.childName || 'Lita';
+      const promptTxt = langMode === 'auto'
+        ? `Listen carefully to the speech in this audio (spoken by a 7-year-old Vietnamese child named Tuệ Nhi / ${childN} or her parent talking with Pika). They may speak EITHER English OR Vietnamese (or mix both). Transcribe EXACTLY what was spoken in its original language — DO NOT translate! Use exact standard Vietnamese with full diacritics if Vietnamese, or exact English words if English. Recognise common names "Pika", "${childN}", "Tuệ Nhi". Also tag "lang" as "en" (English), "vi" (Vietnamese), or "mixed" (Vietnamese sentence containing English words). Return ONLY JSON: {"text": "exact spoken text", "lang": "en"|"vi"|"mixed"}. If truly only silence/noise, return {"text": "", "lang": ""}.`
+        : (langMode === 'vi'
+          ? `Listen carefully to the speech in this audio (spoken by a Vietnamese child named ${childN} or parent talking with Pika, even if short or soft). Transcribe the EXACT spoken words. If Vietnamese, use exact standard Vietnamese with full diacritics (e.g. "Con thích con mèo", "Xin chào Pika"). If English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text", "lang": "vi"|"en"|"mixed"}. Do NOT output timestamps. If truly only silence/noise, return {"text": "", "lang": ""}.`
+          : `Listen carefully to the English speech in this audio (spoken by a Vietnamese child named ${childN} or parent practicing English with Pika). Return ONLY JSON: {"text": "exact spoken english words", "lang": "en"}. Do NOT output timestamps. If only silence/noise, return {"text": "", "lang": ""}.`);
 
       let lastErr = '';
       let hadValidResponse = false;
@@ -5116,23 +5120,26 @@
           if (!raw) continue;
           const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
           let textOut = '';
+          let langOut = '';
           try {
             const parsed = JSON.parse(cleaned);
             textOut = String(parsed?.text || '').trim();
+            langOut = String(parsed?.lang || '').trim().toLowerCase();
           } catch (_) {
             const m = cleaned.match(/\{[\s\S]*\}/);
             if (m) {
               try {
                 const parsed2 = JSON.parse(m[0]);
                 textOut = String(parsed2?.text || '').trim();
+                langOut = String(parsed2?.lang || '').trim().toLowerCase();
               } catch (_) {}
             }
             if (!textOut && cleaned.length < 180 && !cleaned.startsWith('{')) {
               textOut = cleaned.replace(/^["']|["']$/g, '').trim();
             }
           }
-          if (textOut) return textOut;
-          return '';
+          if (textOut) return { text: textOut, lang: langOut };
+          return { text: '', lang: '' };
         } catch (err) {
           lastErr = (err && err.message) ? err.message : 'Lỗi kết nối mạng';
         }
@@ -5141,7 +5148,7 @@
       if (!hadValidResponse && lastErr) {
         throw new Error(lastErr);
       }
-      return '';
+      return { text: '', lang: '' };
     }
 
     const VoiceEngine = {
@@ -5149,6 +5156,7 @@
       finishing: false,
       mode: 'stt', // 'stt' | 'gemini-audio' | 'whisper'
       langMode: 'en', // 'en' | 'vi' | 'auto'
+      lastDetectedLang: '',
       lastOpts: null,
       recognition: null,
       mediaRecorder: null,
@@ -5199,8 +5207,8 @@
       _fallbackPcmEngine() {
         if (!this.canRecordAudio()) return null;
         if (state.apiKey) return 'gemini-audio';
-        // Whisper tiny.en is English-only; never route Vietnamese to whisper!
-        return this.langMode === 'vi' ? null : 'whisper';
+        // Whisper tiny.en is English-only; never route Vietnamese/bilingual auto to whisper!
+        return (this.langMode === 'vi' || this.langMode === 'auto') ? null : 'whisper';
       },
 
       _showDiag(msg, showRetry = true) {
@@ -5221,9 +5229,11 @@
         $('btnVoiceRetry').style.display = 'none';
         $('liveFallbackRow').classList.remove('show');
         $('liveFallbackInput').value = '';
-        $('liveFallbackInput').placeholder = this.langMode === 'vi'
-          ? 'Gõ câu Tiếng Việt (vd: Con thích con mèo)...'
-          : 'Gõ tạm tiếng Anh nếu micro lỗi...';
+        $('liveFallbackInput').placeholder = this.langMode === 'auto'
+          ? 'Gõ Tiếng Anh hoặc Tiếng Việt đều được...'
+          : (this.langMode === 'vi'
+            ? 'Gõ câu Tiếng Việt (vd: Con thích con mèo)...'
+            : 'Gõ tạm tiếng Anh nếu micro lỗi...');
         $('liveMeterWrap').classList.remove('show');
       },
 
@@ -5234,6 +5244,7 @@
         this.lastCallback = onComplete;
         this.lastOpts = opts || {};
         this.langMode = (opts && opts.langMode) ? opts.langMode : 'en';
+        this.lastDetectedLang = '';
         this.active = true;
         this.finishing = false;
         this.cancelled = false;
@@ -5249,13 +5260,21 @@
         this.pcmBackupChunks = [];
         this.onComplete = onComplete;
 
+        const isAuto = this.langMode === 'auto';
+        const isVi = this.langMode === 'vi';
         this._clearDiag();
         $('liveVoicePanel').classList.add('active');
-        $('liveStatusText').textContent = this.langMode === 'vi' ? '🟡 Đang bật micro nghe Tiếng Việt...' : '🟡 Đang bật micro...';
-        $('liveTranscript').innerHTML = this.langMode === 'vi'
-          ? '<span class="interim">🇻🇳 Bé cứ nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh &amp; dạy đọc nhé!</span>'
-          : '<span class="interim">Đang kết nối micro, chờ 1 chút nhé...</span>';
-        setPikaState('listening', this.langMode === 'vi' ? '🇻🇳 Pika đang nghe Tiếng Việt...' : '🎙️ Đang mở micro...', `Pika đang lắng nghe ${childGreetingName()} đây! 👂`);
+        $('liveStatusText').textContent = isAuto
+          ? '🟡 Đang bật micro song ngữ (Anh + Việt)...'
+          : (isVi ? '🟡 Đang bật micro nghe Tiếng Việt...' : '🟡 Đang bật micro...');
+        $('liveTranscript').innerHTML = isAuto
+          ? '<span class="interim">🌐 Bé nói <strong>Tiếng Anh</strong> hay <strong>Tiếng Việt</strong> đều được — Pika tự nhận diện ngay!</span>'
+          : (isVi
+            ? '<span class="interim">🇻🇳 Bé cứ nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh &amp; dạy đọc nhé!</span>'
+            : '<span class="interim">Đang kết nối micro, chờ 1 chút nhé...</span>');
+        setPikaState('listening',
+          isAuto ? '🌐 Pika đang nghe Anh / Việt...' : (isVi ? '🇻🇳 Pika đang nghe Tiếng Việt...' : '🎙️ Đang mở micro...'),
+          `Pika đang lắng nghe ${childGreetingName()} đây! 👂`);
 
         // 1. Check insecure HTTP context
         if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
@@ -5265,11 +5284,11 @@
 
         const pref = state.voiceEnginePref || 'auto';
 
-        // Special routing for Vietnamese speech mode (🇻🇳 Bé nói Việt -> Pika dạy Anh):
-        // Always prefer Gemini AI Audio when API Key is set (Whisper tiny.en is English-only, and iOS Safari STT often stalls for vi-VN!)
-        if (this.langMode === 'vi') {
-          const preferGeminiVi = state.apiKey && this.canRecordAudio() && (pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
-          if (preferGeminiVi) {
+        // Special routing for Bilingual Auto (EN+VI) and Vietnamese speech modes:
+        // Always prefer Gemini AI Audio when API Key is set (listens to BOTH English & Vietnamese in 1 tap!)
+        if (isAuto || isVi) {
+          const preferGeminiBilingual = state.apiKey && this.canRecordAudio() && (isAuto || pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
+          if (preferGeminiBilingual) {
             this._startPcmMode('gemini-audio');
             return;
           }
@@ -5282,18 +5301,18 @@
                 if (state.apiKey && this.canRecordAudio()) {
                   this._switchToPcmMode('gemini-audio');
                 } else {
-                  $('liveStatusText').textContent = '⚠️ Micro trình duyệt chưa nghe được Tiếng Việt';
+                  $('liveStatusText').textContent = '⚠️ Micro trình duyệt chưa khởi động được';
                   this._showDiag(
                     Platform.isIOS
-                      ? '📱 Trên <strong>iPhone Safari</strong> để nói Tiếng Việt siêu chuẩn: bấm <strong>⚙️ Cài đặt</strong> gắn <strong>Gemini API Key</strong> (hoặc bật <em>Cài đặt iPhone → Cài đặt chung → Bàn phím → Đọc chính tả</em>). Hoặc gõ câu Tiếng Việt ngay ở ô bên dưới nhé!'
-                      : '⚠️ Trình duyệt chưa khởi động được Micro Tiếng Việt! Bố mẹ mở bằng <strong>Google Chrome</strong>, hoặc gắn <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong>, hoặc gõ câu Tiếng Việt ngay bên dưới nhé!'
+                      ? '📱 Trên <strong>iPhone Safari</strong> để tự nhận diện cả Tiếng Anh & Tiếng Việt: bấm <strong>⚙️ Cài đặt</strong> gắn <strong>Gemini API Key</strong> (hoặc gõ Anh / Việt ngay ô bên dưới nhé!).'
+                      : '⚠️ Trình duyệt chưa khởi động được Micro! Bố mẹ mở bằng <strong>Google Chrome</strong>, hoặc gắn <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong>, hoặc gõ ngay bên dưới nhé!'
                   );
                 }
               }
             }, 2500);
             if (state.micMode === 'auto4s') {
               $('countdownWrap').style.display = 'block';
-              this._resetTimer(8000, 'Chờ bé nói tiếng Việt');
+              this._resetTimer(8000, isAuto ? 'Chờ bé nói Anh / Việt' : 'Chờ bé nói tiếng Việt');
             } else {
               $('countdownWrap').style.display = 'none';
               $('liveTimerLabel').textContent = '✋ Tự bấm dừng khi nói xong';
@@ -5304,7 +5323,7 @@
             this._startPcmMode('gemini-audio');
             return;
           }
-          this._showDiag('🇻🇳 Trình duyệt này không hỗ trợ nhận diện Tiếng Việt trực tiếp. Bố mẹ dán <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong> để nói Tiếng Việt cực chuẩn (hoặc gõ Tiếng Việt ngay ô bên dưới) nhé!');
+          this._showDiag('🌐 Để Pika tự nghe song ngữ Tiếng Anh + Tiếng Việt, bố mẹ dán <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong> (hoặc gõ Anh / Việt ngay ô bên dưới) nhé!');
           return;
         }
 
@@ -5425,6 +5444,7 @@
         this.vadLastSpeechTs = Date.now();
 
         const isVi = this.langMode === 'vi';
+        const isAuto = this.langMode === 'auto';
 
         // Start loading Whisper model in parallel while child is speaking!
         if (targetMode === 'whisper' && !WhisperLocal.pipe) {
@@ -5518,11 +5538,13 @@
               this.sawSound = true;
               if (!this.vadHasSpeech) {
                 this.vadHasSpeech = true;
-                $('liveStatusText').textContent = isVi
-                  ? '🗣️ Đang nghe rõ bé nói Tiếng Việt...'
-                  : (targetMode === 'gemini-audio'
-                    ? '🗣️ Đang nghe bé nói (Gemini AI)...'
-                    : '🗣️ Đang nghe bé nói (AI trên máy)...');
+                $('liveStatusText').textContent = isAuto
+                  ? '🗣️ Đang nghe rõ giọng bé (Anh / Việt)...'
+                  : (isVi
+                    ? '🗣️ Đang nghe rõ bé nói Tiếng Việt...'
+                    : (targetMode === 'gemini-audio'
+                      ? '🗣️ Đang nghe bé nói (Gemini AI)...'
+                      : '🗣️ Đang nghe bé nói (AI trên máy)...'));
               }
               this.vadLastSpeechTs = now;
               if (state.micMode === 'auto4s') {
@@ -5554,21 +5576,25 @@
           $('liveDiagMsg').classList.remove('show');
           $('liveMeterWrap').classList.add('show');
 
-          const badge = isVi
-            ? '🟢 Micro ĐANG NGHE Tiếng Việt — Bé nói đi nhé!'
-            : (targetMode === 'gemini-audio'
-              ? '🟢 Micro Gemini AI ĐANG NGHE — Bé nói đi nhé!'
-              : (WhisperLocal.pipe
-                ? '🟢 Micro AI Miễn Phí ĐANG NGHE — Bé nói đi nhé!'
-                : '🟢 Micro ĐANG NGHE — Bé nói đi nhé! (AI tải lần đầu ở nền)'));
+          const badge = isAuto
+            ? '🟢 Micro ĐANG NGHE — Nói Anh hay Việt đều được!'
+            : (isVi
+              ? '🟢 Micro ĐANG NGHE Tiếng Việt — Bé nói đi nhé!'
+              : (targetMode === 'gemini-audio'
+                ? '🟢 Micro Gemini AI ĐANG NGHE — Bé nói đi nhé!'
+                : (WhisperLocal.pipe
+                  ? '🟢 Micro AI Miễn Phí ĐANG NGHE — Bé nói đi nhé!'
+                  : '🟢 Micro ĐANG NGHE — Bé nói đi nhé! (AI tải lần đầu ở nền)')));
           $('liveStatusText').textContent = badge;
-          $('liveTranscript').innerHTML = isVi
-            ? '<span class="interim">🇻🇳 Thanh sóng màu nhảy lên là đang thu tốt! Bé nói câu Tiếng Việt rồi chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong> nhé!</span>'
-            : '<span class="interim">🎙️ Nhìn thanh sóng màu nhảy lên là mic đang thu tốt! Nói xong chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong>.</span>';
+          $('liveTranscript').innerHTML = isAuto
+            ? '<span class="interim">🌐 Bé nói <strong>Tiếng Anh</strong> (Pika trò chuyện) hay <strong>Tiếng Việt</strong> (Pika dịch &amp; dạy đọc) đều được! Nói xong chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong>.</span>'
+            : (isVi
+              ? '<span class="interim">🇻🇳 Thanh sóng màu nhảy lên là đang thu tốt! Bé nói câu Tiếng Việt rồi chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong> nhé!</span>'
+              : '<span class="interim">🎙️ Nhìn thanh sóng màu nhảy lên là mic đang thu tốt! Nói xong chờ 2 giây hoặc bấm <strong>✅ Nói xong rồi</strong>.</span>');
 
           if (state.micMode === 'auto4s') {
             $('countdownWrap').style.display = 'block';
-            this._resetTimer(8000, isVi ? 'Chờ bé nói tiếng Việt' : 'Chờ bé bắt đầu');
+            this._resetTimer(8000, isAuto ? 'Chờ bé nói Anh / Việt' : (isVi ? 'Chờ bé nói tiếng Việt' : 'Chờ bé bắt đầu'));
           } else {
             $('countdownWrap').style.display = 'none';
             $('liveTimerLabel').textContent = '✋ Tự bấm "✅ Nói xong rồi"';
@@ -5913,6 +5939,7 @@
       async _finishPcmMode() {
         const currentMode = this.mode;
         const isVi = this.langMode === 'vi';
+        const isAuto = this.langMode === 'auto';
         this.finishing = true;
         this.active = false;
         clearTimeout(this.pcmWatchdog);
@@ -5993,16 +6020,24 @@
         $('liveMeterWrap').classList.remove('show');
 
         let text = '';
+        let detectedLang = '';
         let unsub = null;
         try {
           if (currentMode === 'gemini-audio') {
-            $('liveStatusText').textContent = isVi
-              ? '🤖 Gemini AI đang nghe câu Tiếng Việt...'
-              : '🤖 Gemini AI đang nghe & chấm điểm...';
-            $('liveTranscript').innerHTML = isVi
-              ? `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang nghe Tiếng Việt &amp; dịch sang Anh...</span>`
-              : `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`;
-            text = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
+            $('liveStatusText').textContent = isAuto
+              ? '🤖 Pika AI đang nhận diện ngôn ngữ Anh / Việt...'
+              : (isVi
+                ? '🤖 Gemini AI đang nghe câu Tiếng Việt...'
+                : '🤖 Gemini AI đang nghe & chấm điểm...');
+            $('liveTranscript').innerHTML = isAuto
+              ? `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Pika đang tự phân biệt Tiếng Anh hay Tiếng Việt...</span>`
+              : (isVi
+                ? `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang nghe Tiếng Việt &amp; dịch sang Anh...</span>`
+                : `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`);
+            const aiRes = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
+            text = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
+            detectedLang = (aiRes && typeof aiRes === 'object') ? (aiRes.lang || '') : '';
+            this.lastDetectedLang = detectedLang;
           } else {
             if (!WhisperLocal.pipe) {
               $('liveStatusText').textContent = `🧠 Đang tải AI nghe lần đầu (${WhisperLocal.lastPct || 10}%)...`;
@@ -6027,17 +6062,19 @@
 
         this.finishing = false;
         if (!text) {
-          $('liveStatusText').textContent = isVi ? '⚠️ Pika chưa nghe rõ câu Tiếng Việt' : '⚠️ AI chưa nghe rõ từ tiếng Anh';
+          $('liveStatusText').textContent = isAuto
+            ? '⚠️ Pika chưa nghe rõ câu bé nói'
+            : (isVi ? '⚠️ Pika chưa nghe rõ câu Tiếng Việt' : '⚠️ AI chưa nghe rõ từ tiếng Anh');
           $('liveTranscript').innerHTML = `<span class="interim">Đã thu ${durSec}s (mức sóng Mic: ${peakPct}%) nhưng chưa nhận ra lời nói rõ ràng.</span>`;
           this._showDiag(
-            `${isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ gần micro hơn chút'} rồi bấm <strong>🔄 Thử lại</strong> (hoặc gõ ngay bên dưới) nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="new Audio(\'' + audioUrl + '\').play()">▶️ Nghe lại đoạn vừa thu</button>' : ''}`
+            `${isAuto ? '🌐 Bé hãy nói to và rõ (Tiếng Anh hay Tiếng Việt đều được)' : (isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ gần micro hơn chút')} rồi bấm <strong>🔄 Thử lại</strong> (hoặc gõ ngay bên dưới) nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="new Audio(\'' + audioUrl + '\').play()">▶️ Nghe lại đoạn vừa thu</button>' : ''}`
           );
           return;
         }
 
         $('liveVoicePanel').classList.remove('active', 'mic-ready', 'mic-error');
         setPikaState('idle', '⚡ Pika sẵn sàng rồi!');
-        if (cb) cb(text, audioUrl);
+        if (cb) cb(text, audioUrl, detectedLang);
       },
 
       _finalizeSttResult() {
@@ -6118,7 +6155,8 @@
             if (!wasCancelled && !isManualText && currentMode === 'gemini-audio') {
               $('liveStatusText').textContent = '🤖 Pika AI đang nghe & chấm điểm...';
               $('liveTranscript').innerHTML = '<span class="interim">⏳ Đang phân tích giọng bé...</span>';
-              const aiText = await transcribeWithGeminiAudio(blob, mime, this.langMode);
+              const aiRes = await transcribeWithGeminiAudio(blob, mime, this.langMode);
+              const aiText = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
               closeAndDeliver(aiText, url);
             } else {
               closeAndDeliver(transcript, url);
@@ -6536,38 +6574,78 @@
     }
 
     function updateChatModeUI() {
+      const m = state.chatLangMode || 'auto';
       const btn = $('btnChatViMode');
       if (btn) {
-        btn.classList.toggle('active', state.chatViMode);
-        btn.textContent = state.chatViMode ? '🇻🇳 Bé nói Việt → Pika dạy Anh' : '🇬🇧 Bé nói Tiếng Anh';
+        btn.classList.toggle('active', m !== 'en');
+        btn.textContent = m === 'auto'
+          ? '🌐 Tự nhận Anh + Việt'
+          : (m === 'vi' ? '🇻🇳 Chỉ nói Việt → Dạy Anh' : '🇬🇧 Chỉ nói Tiếng Anh');
       }
       const vBtn = $('btnChatVoice');
-      if (vBtn) vBtn.textContent = state.chatViMode ? '🎤 Nói Việt' : '🎤 Nói Anh';
+      if (vBtn) vBtn.textContent = m === 'auto' ? '🎤 Anh / Việt' : (m === 'vi' ? '🎤 Nói Việt' : '🎤 Nói Anh');
       const inp = $('chatInput');
-      if (inp) inp.placeholder = state.chatViMode ? 'Nói hoặc gõ tiếng Việt (vd: Con thích mèo)...' : 'Gõ tiếng Anh trả lời Pika...';
+      if (inp) {
+        inp.placeholder = m === 'auto'
+          ? 'Nói hoặc gõ Anh / Việt đều được...'
+          : (m === 'vi' ? 'Nói hoặc gõ tiếng Việt (vd: Con thích mèo)...' : 'Gõ tiếng Anh trả lời Pika...');
+      }
     }
 
     $('btnChatViMode').onclick = () => {
-      state.chatViMode = !state.chatViMode;
+      const order = ['auto', 'vi', 'en'];
+      const idx = order.indexOf(state.chatLangMode || 'auto');
+      state.chatLangMode = order[(idx + 1) % order.length];
       savePrefs();
       updateChatModeUI();
+      const m = state.chatLangMode;
       setPikaState('idle',
-        state.chatViMode ? '🇻🇳 Chế độ: Bé nói Việt → Pika dạy Anh' : '🇬🇧 Chế độ: Trò chuyện Tiếng Anh Cambridge',
-        state.chatViMode
-          ? `${childGreetingName()} cứ nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy từng từ nhé!`
-          : `Bây giờ ${childGreetingName()} nói trực tiếp bằng Tiếng Anh để Pika chấm điểm chuẩn Cambridge nhé!`
+        m === 'auto' ? '🌐 Chế độ Song ngữ: Tự nhận Anh + Việt' : (m === 'vi' ? '🇻🇳 Chế độ: Chỉ nói Việt → Dạy Anh' : '🇬🇧 Chế độ: Chỉ nói Tiếng Anh'),
+        m === 'auto'
+          ? `${childGreetingName()} nói Tiếng Anh hay Tiếng Việt đều được! Nói Anh Pika trò chuyện, nói Việt Pika dịch chuẩn Cambridge & dạy đọc nhé!`
+          : (m === 'vi'
+            ? `${childGreetingName()} nói Tiếng Việt tự nhiên, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy từng từ nhé!`
+            : `Bây giờ ${childGreetingName()} nói trực tiếp bằng Tiếng Anh để Pika chấm điểm chuẩn Cambridge nhé!`)
       );
     };
 
-    function isVietnameseInput(text) {
+    function detectChatLanguage(text, detectedLangHint = '') {
       const s = String(text || '').trim();
-      if (!s) return false;
-      // Contains Vietnamese diacritics
-      if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(s)) return true;
-      // Clearly common unaccented Vietnamese words
-      const low = s.toLowerCase();
-      if (/\b(con|toi|minh|thich|muon|ten|tuoi|meo|cho|ban|chao|khong|uong|nha|hoc|mau|dep|vui|doi|khat|bo|me|di|choi|qua|cam on|xin loi|tam biet)\b/.test(low) && !/\b(i am|my name|i like|it is|hello|good|what|how|yes|thank|have)\b/.test(low)) return true;
-      return false;
+      if (!s) return 'en';
+      // Strip the child's Vietnamese proper name ("Tuệ Nhi") before checking Vietnamese diacritics so "My name is Tuệ Nhi" counts as English!
+      const withoutProperName = s.replace(/\btuệ\s+nhi\b/gi, '').trim();
+      const hasViDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(withoutProperName);
+
+      // 1. High-confidence AI audio language tag from Gemini Audio
+      const hint = String(detectedLangHint || '').toLowerCase();
+      if (hint === 'en' && !hasViDiacritics) return 'en';
+      if (hint === 'vi' || hint === 'mixed') return 'vi';
+
+      // 2. Explicit Vietnamese diacritics outside proper name -> Vietnamese
+      if (hasViDiacritics) return 'vi';
+
+      // 3. Unaccented text scoring: compare known English vocabulary vs common unaccented Vietnamese words
+      const tokens = withoutProperName.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean);
+      if (!tokens.length) return 'en';
+      const viCommon = new Set([
+        'con', 'toi', 'minh', 'thich', 'muon', 'ten', 'tuoi', 'meo', 'cho', 'ban', 'chao', 'khong',
+        'uong', 'nha', 'hoc', 'mau', 'dep', 'vui', 'doi', 'khat', 'bo', 'di', 'choi', 'qua', 'cam',
+        'xin', 'loi', 'tam', 'biet', 'hom', 'nay', 'troi', 'mua', 'nang', 'lam', 'cua', 'bao', 'nhieu',
+        'ngu', 'ngon', 'buoi', 'sang', 'chieu', 'toi', 'yeu', 'gia', 'dinh', 'sua', 'tao', 'kem', 'nuoc',
+        'vang', 'hong', 'xanh', 'den', 'trang', 'gau', 'tho', 'voi', 'chim', 'ca', 'bong', 'da', 'truong'
+      ]);
+      let enScore = 0;
+      let viScore = 0;
+      for (const tok of tokens) {
+        const isEn = !!(WORD_VIET_READ[tok] || WORD_GLOSS_VI[tok] || EN_ONES.includes(tok) || EN_TENS.includes(tok) || tok === 'pika' || tok === 'lita' || /^(i'm|it's|don't|can't|what's|that's|let's|she's|he's|we're|you're|yes|no|hi|hello|bye|ok|okay|thanks|please|sorry)$/.test(tok));
+        const isViWord = viCommon.has(tok);
+        if (isEn && !isViWord) enScore += 1.2;
+        else if (isViWord && !isEn) viScore += 1.2;
+        else if (isEn && isViWord) enScore += 0.5;
+      }
+      if (enScore > 0 && enScore >= viScore) return 'en';
+      if (viScore > enScore) return 'vi';
+      return state.chatLangMode === 'vi' ? 'vi' : 'en';
     }
 
     function offlineTranslateViToEn(viText) {
@@ -6771,14 +6849,17 @@ Return ONLY valid JSON:
         ? `Chào ${state.childName}! Mình là Pika. Hôm nay bạn có khỏe không?`
         : t.openerVi;
       const suggs = (t.suggestions || []).map(formatChildPlaceholder);
-      const openerCard = appendBotMessage(opener, openerVi, state.chatViMode ? `Lita có thể bấm "🎤 Nói Việt" nói bất kỳ câu nào bằng Tiếng Việt, Pika sẽ dịch sang Tiếng Anh chuẩn Cambridge và dạy Lita đọc nhé!` : '', suggs);
+      const openerTip = state.chatLangMode === 'en'
+        ? ''
+        : `Lita bấm "🎤 Anh / Việt" nói Tiếng Anh hay Tiếng Việt đều được nhé — Pika tự nhận diện cả 2 ngôn ngữ luôn!`;
+      const openerCard = appendBotMessage(opener, openerVi, openerTip, suggs);
       const openerLineEl = openerCard ? openerCard.querySelector('.gloss-line') : null;
       if (state.teacherMode) {
         const firstSug = suggs[0] || '';
         speakQueue([
           { text: opener, lang: state.accent, highlightEl: openerLineEl },
           { text: openerVi, lang: 'vi-VN' },
-          ...(firstSug && !state.chatViMode ? [
+          ...(firstSug && state.chatLangMode === 'en' ? [
             { text: 'Bé có thể trả lời là:', lang: 'vi-VN' },
             { text: firstSug, lang: state.accent, rate: 0.8 }
           ] : [])
@@ -6823,7 +6904,7 @@ Return ONLY valid JSON:
       div.className = 'msg user';
       const stars = score >= 85 ? '⭐⭐⭐' : (score >= 60 ? '⭐⭐' : '⭐');
       div.innerHTML = `
-        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#1565C0;">👧 ${escapeHtml(state.childName || 'Lita')}:</div>
+        <div style="margin-bottom:4px;font-size:13px;font-weight:900;color:#1565C0;">🇬🇧 ${escapeHtml(state.childName || 'Lita')} nói Tiếng Anh:</div>
         <div class="gloss-line">${renderGlossHtml(text, true)}</div>
         <div class="msg-meta">
           ${audioUrl ? `<button class="pill-btn btn-sm js-play" type="button">▶️ Nghe giọng bé</button>` : ''}
@@ -6851,12 +6932,13 @@ Return ONLY valid JSON:
       });
     }
 
-    async function handleUserChat(text, audioUrl, forcedScore, forceEnglish = false) {
+    async function handleUserChat(text, audioUrl, forcedScore, forceEnglish = false, detectedLangHint = '') {
       const clean = (text || '').trim();
       if (!clean) return;
 
-      // Check if child spoke/typed Vietnamese -> Reverse translate to Cambridge English & teach pronunciation!
-      const treatAsVietnamese = !forceEnglish && (isVietnameseInput(clean) || (state.chatViMode && !/^(hi|hello|yes|no|i |my |it |she |he |we |they |what|how|can |do |good|thank|bye|please|sorry)/i.test(clean)));
+      // Smart bilingual routing: automatically detects BOTH English and Vietnamese!
+      const lang = forceEnglish ? 'en' : detectChatLanguage(clean, detectedLangHint);
+      const treatAsVietnamese = (lang === 'vi');
       if (treatAsVietnamese) {
         appendUserViMessage(clean, audioUrl);
         setPikaState('listening', '🎓 Pika đang dịch sang Tiếng Anh Cambridge...', `Chờ 1 giây nhé ${childGreetingName()}, Pika đang soạn cách đọc thật dễ cho bé!`);
@@ -7037,13 +7119,14 @@ Return JSON:
         VoiceEngine.finish();
         return;
       }
-      VoiceEngine.start((transcript, audioUrl) => {
+      const mode = state.chatLangMode || 'auto';
+      VoiceEngine.start((transcript, audioUrl, detectedLang) => {
         if (transcript) {
-          handleUserChat(transcript, audioUrl);
+          handleUserChat(transcript, audioUrl, null, false, detectedLang || '');
         } else {
-          setPikaState('idle', '⚡ Chưa nghe rõ', state.chatViMode ? 'Pika chưa nghe rõ, bé bấm 🎤 Nói Việt nói to hơn chút nhé!' : 'Pika chưa nghe rõ bé nói, bé bấm 🎤 Nói Anh thử lại nhé!');
+          setPikaState('idle', '⚡ Chưa nghe rõ', 'Pika chưa nghe rõ, bé bấm 🎤 Anh / Việt nói to hơn chút nhé!');
         }
-      }, { langMode: state.chatViMode ? 'vi' : 'en' });
+      }, { langMode: mode });
     }
 
     $('btnChatVoice').onclick = triggerChatVoice;
