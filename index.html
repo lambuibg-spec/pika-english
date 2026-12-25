@@ -453,19 +453,78 @@
       box-shadow: 0 3px 8px rgba(255, 152, 0, 0.2);
     }
 
-    /* LIVE VOICE PANEL */
+    /* LIVE VOICE PANEL (FLOATING - ALWAYS VISIBLE ON SCREEN) */
     .live-voice-panel {
       display: none;
-      margin-bottom: 14px;
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(640px, calc(100vw - 24px));
+      z-index: 8000;
       background: linear-gradient(135deg, #FFF5F5 0%, #FFF8E1 100%);
       border: 3px solid var(--red);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 14px 16px;
-      box-shadow: 0 8px 20px rgba(255, 82, 82, 0.16);
+      box-shadow: 0 14px 36px rgba(62, 39, 35, 0.28), 0 0 0 4px rgba(255, 82, 82, 0.16);
       animation: fadeIn 0.2s ease;
     }
 
     .live-voice-panel.active { display: block; }
+    .live-voice-panel.mic-ready {
+      border-color: var(--green);
+      box-shadow: 0 14px 36px rgba(30, 158, 84, 0.26), 0 0 0 4px rgba(46, 204, 113, 0.18);
+    }
+    .live-voice-panel.mic-error {
+      border-color: var(--orange-dark);
+      background: #FFF8E1;
+    }
+
+    .live-diag-msg {
+      display: none;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #FFEBEE;
+      border: 1.5px solid #FFCDD2;
+      color: #B71C1C;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .live-diag-msg.show { display: block; }
+
+    .mic-meter-wrap {
+      display: none;
+      height: 10px;
+      background: #EFEBE9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .mic-meter-wrap.show { display: block; }
+    .mic-meter-bar {
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, #2ECC71, #FFB300, #FF5252);
+      transition: width 0.06s linear;
+    }
+
+    .live-fallback-row {
+      display: none;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .live-fallback-row.show { display: flex; }
+    .live-fallback-row input {
+      flex: 1;
+      border: 2px solid #FFD54F;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+    }
 
     .live-top {
       display: flex;
@@ -1662,22 +1721,30 @@
       </button>
     </nav>
 
-    <!-- SHARED LIVE VOICE PANEL -->
+    <!-- SHARED LIVE VOICE PANEL (FLOATING) -->
     <div class="live-voice-panel" id="liveVoicePanel">
       <div class="live-top">
         <div class="live-indicator">
-          <div class="wave-bars"><span></span><span></span><span></span><span></span></div>
-          <span id="liveStatusText">Pika đang lắng nghe bé nói...</span>
+          <div class="wave-bars" id="liveWaveBars"><span></span><span></span><span></span><span></span></div>
+          <span id="liveStatusText">🟡 Đang bật micro...</span>
         </div>
         <span style="font-size:13px;font-weight:800;color:#8D4E00;" id="liveTimerLabel">Chờ 4.0s</span>
       </div>
+      <div class="live-diag-msg" id="liveDiagMsg"></div>
+      <div class="mic-meter-wrap" id="liveMeterWrap"><div class="mic-meter-bar" id="liveMeterBar"></div></div>
       <div class="live-transcript" id="liveTranscript">
-        <span class="interim">Bé cứ nói chậm rãi bằng tiếng Anh nhé...</span>
+        <span class="interim">Đang kết nối micro...</span>
+      </div>
+      <div class="live-fallback-row" id="liveFallbackRow">
+        <input type="text" id="liveFallbackInput" placeholder="Gõ tạm tiếng Anh nếu micro lỗi..." autocomplete="off" />
+        <button class="btn btn-primary btn-sm" id="btnVoiceFallbackSubmit" type="button">Chấm ⚡</button>
       </div>
       <div class="countdown-wrap" id="countdownWrap">
         <div class="countdown-bar" id="countdownBar"></div>
       </div>
       <div class="live-actions">
+        <button class="btn btn-soft btn-sm" id="btnVoiceRetry" type="button" style="display:none;">🔄 Thử lại</button>
+        <button class="btn btn-soft btn-sm" id="btnVoiceTypeToggle" type="button" title="Gõ chữ thay nếu không có mic">⌨️ Gõ tạm</button>
         <button class="btn btn-soft btn-sm" id="btnVoiceCancel" type="button">❌ Hủy</button>
         <button class="btn btn-green btn-sm" id="btnVoiceDone" type="button">✅ Nói xong rồi</button>
       </div>
@@ -1991,17 +2058,23 @@
       </div>
 
       <div class="field-group">
-        <span class="field-label">🔊 Âm thanh &amp; Tương thích thiết bị</span>
+        <span class="field-label">🎙️ Kiểm tra Micro &amp; Tương thích thiết bị</span>
+        <div id="micDiagInfo" style="font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.5;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-mic btn-sm" id="btnTestMic" type="button">🎙️ Thử Micro ngay</button>
+          <span id="micTestResult" style="font-size:13px;font-weight:800;color:var(--brown);"></span>
+        </div>
+        <div class="mic-meter-wrap" id="settingsMeterWrap"><div class="mic-meter-bar" id="settingsMeterBar"></div></div>
         <label class="toggle-row">
           <span>Hiệu ứng âm thanh vui nhộn (ting / chúc mừng)</span>
           <input type="checkbox" id="chkSfx" checked style="width:20px;height:20px;" />
         </label>
-        <label class="toggle-row" id="iosRecordRow" style="display:none;">
-          <span>iOS: Thử ghi âm lại giọng bé (tắt nếu mic hay bị ngắt)</span>
+        <label class="toggle-row" id="iosRecordRow">
+          <span>Ghi âm song song để nghe lại giọng bé (chỉ bật nếu không bị mất mic)</span>
           <input type="checkbox" id="chkIosRecord" style="width:20px;height:20px;" />
         </label>
         <p style="margin-bottom:0;">
-          📱 <strong>Cài như app trên iPhone/iPad:</strong> Mở bằng <strong>Safari</strong> → bấm nút <em>Chia sẻ</em> → <em>Thêm vào MH chính</em>.
+          📱 <strong>iPhone/iPad:</strong> Mở bằng <strong>Safari</strong> (bật <em>Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả</em>). <strong>Android:</strong> Mở bằng <strong>Chrome</strong> (tránh mở trong Zalo/Facebook).
         </p>
       </div>
 
@@ -2029,10 +2102,13 @@
     const Platform = (() => {
       const ua = navigator.userAgent || '';
       const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line|TikTok|WebView|; wv\)/i.test(ua);
+      const isSafari = /^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(ua) && !isInApp;
+      const isEdge = /Edg\//i.test(ua);
       const isIOSChromeOrOther = isIOS && !isSafari;
-      const isMobile = isIOS || /Android|Mobile/i.test(ua);
-      return { isIOS, isSafari, isIOSChromeOrOther, isMobile };
+      const isMobile = isIOS || isAndroid || /Mobile/i.test(ua);
+      return { isIOS, isAndroid, isInApp, isSafari, isEdge, isIOSChromeOrOther, isMobile };
     })();
 
     const SFX = {
@@ -2515,7 +2591,7 @@
     }
 
     // =========================================================
-    // 5. MOBILE & iOS-SAFE CONTINUOUS VOICE ENGINE
+    // 5. VOICE ENGINE v3.0 (Sync User-Gesture STT + Anti-Conflict + Gemini Audio Fallback)
     // =========================================================
     function pickSupportedAudioMime() {
       if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
@@ -2539,7 +2615,6 @@
       const aLow = a.toLowerCase();
       if (bLow.endsWith(aLow)) return b;
       if (aLow.startsWith(bLow)) return a;
-      // Avoid overlap on restart
       const bWords = b.split(/\s+/);
       const aWords = a.split(/\s+/);
       const maxOverlap = Math.min(4, bWords.length, aWords.length);
@@ -2553,85 +2628,296 @@
       return b + ' ' + a;
     }
 
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = String(reader.result || '');
+          resolve(dataUrl.split(',')[1] || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function transcribeWithGeminiAudio(blob, mime) {
+      if (!state.apiKey || !blob || blob.size < 200) return '';
+      const b64 = await blobToBase64(blob);
+      const cleanMime = (mime || 'audio/webm').split(';')[0];
+      const primary = state.aiModel || 'gemini-2.5-flash';
+      const models = primary === 'gemini-2.5-flash'
+        ? ['gemini-2.5-flash', 'gemini-2.0-flash']
+        : ['gemini-2.0-flash', 'gemini-2.5-flash'];
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { inline_data: { mime_type: cleanMime, data: b64 } },
+                  { text: 'Transcribe exactly what the child speaks in English. Return ONLY JSON: {"text": "spoken english words"}. If silence or unintelligible, return {"text": ""}.' }
+                ]
+              }],
+              generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+            })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+          return (parsed.text || '').trim();
+        } catch (_) {}
+      }
+      return '';
+    }
+
     const VoiceEngine = {
       active: false,
+      mode: 'stt', // 'stt' | 'gemini-audio'
       recognition: null,
       mediaRecorder: null,
       mediaStream: null,
+      meterCtx: null,
+      meterRaf: null,
       audioChunks: [],
       audioMime: '',
       finalTranscript: '',
       interimTranscript: '',
       hasSpoken: false,
+      startedOk: false,
       restartCount: 0,
       restartTimer: null,
+      startWatchdog: null,
       countdownInterval: null,
       deadlineTs: 0,
       totalWaitMs: 8000,
       onComplete: null,
+      lastCallback: null,
       cancelled: false,
 
       isSupported() {
         return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
       },
 
-      async start(onComplete) {
+      canRecordAudio() {
+        return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+      },
+
+      _showDiag(msg, showRetry = true) {
+        const panel = $('liveVoicePanel');
+        panel.classList.remove('mic-ready');
+        panel.classList.add('mic-error');
+        $('liveDiagMsg').innerHTML = msg;
+        $('liveDiagMsg').classList.add('show');
+        $('btnVoiceRetry').style.display = showRetry ? 'inline-flex' : 'none';
+        $('liveFallbackRow').classList.add('show');
+      },
+
+      _clearDiag() {
+        const panel = $('liveVoicePanel');
+        panel.classList.remove('mic-error', 'mic-ready');
+        $('liveDiagMsg').textContent = '';
+        $('liveDiagMsg').classList.remove('show');
+        $('btnVoiceRetry').style.display = 'none';
+        $('liveFallbackRow').classList.remove('show');
+        $('liveFallbackInput').value = '';
+        $('liveMeterWrap').classList.remove('show');
+      },
+
+      start(onComplete) {
         if (this.active) this.cancel();
-        if (!this.isSupported()) {
-          const msg = Platform.isIOS
-            ? 'Trên iPhone/iPad, bố mẹ hãy mở app Pika bằng trình duyệt Safari để dùng Micro chấm điểm nhé!'
-            : 'Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy mở bằng Google Chrome, Edge hoặc Safari nhé!';
-          alert(msg);
-          return;
-        }
-
         stopSpeaking();
-        SFX.unlock();
 
+        this.lastCallback = onComplete;
         this.active = true;
         this.cancelled = false;
         this.finalTranscript = '';
         this.interimTranscript = '';
         this.hasSpoken = false;
+        this.startedOk = false;
         this.restartCount = 0;
         this.audioChunks = [];
         this.onComplete = onComplete;
 
+        this._clearDiag();
         $('liveVoicePanel').classList.add('active');
-        $('liveTranscript').innerHTML = '<span class="interim">Bé cứ nói chậm rãi bằng tiếng Anh nhé...</span>';
-        setPikaState('listening', '🎙️ Pika đang lắng nghe bé...', `Pika đang nghe ${childGreetingName()} nói đây! Cứ đọc hết câu nhé 👂`);
+        $('liveStatusText').textContent = '🟡 Đang bật micro...';
+        $('liveTranscript').innerHTML = '<span class="interim">Đang kết nối micro, chờ 1 chút nhé...</span>';
+        setPikaState('listening', '🎙️ Đang mở micro...', `Pika đang lắng nghe ${childGreetingName()} đây! 👂`);
 
-        // On iOS Safari, running MediaRecorder + SpeechRecognition simultaneously can lock the mic session.
-        // Only start MediaRecorder on non-iOS devices (or when parent explicitly enables iOS experimental recording).
-        const shouldRecordAudio = (!Platform.isIOS || state.iosAllowRecord) && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
-        if (shouldRecordAudio) {
-          try {
-            this.mediaStream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-            });
-            this.audioMime = pickSupportedAudioMime();
-            this.mediaRecorder = this.audioMime
-              ? new MediaRecorder(this.mediaStream, { mimeType: this.audioMime })
-              : new MediaRecorder(this.mediaStream);
-            this.mediaRecorder.ondataavailable = (e) => {
-              if (e.data && e.data.size > 0) this.audioChunks.push(e.data);
-            };
-            this.mediaRecorder.start(250);
-          } catch (err) {
-            console.warn('MediaRecorder skipped:', err);
-            this._stopStream();
-          }
+        // 1. Check insecure HTTP context
+        if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          this._showDiag('⚠️ Trình duyệt chặn Micro vì trang không chạy HTTPS. Hãy mở qua link <strong>https://lambuibg-spec.github.io/pika-english/</strong> nhé!');
+          return;
         }
 
-        if (!this.active) return;
+        // 2. If inside Zalo / Facebook / Messenger in-app browser
+        if (Platform.isInApp && !this.isSupported()) {
+          if (state.apiKey && this.canRecordAudio()) {
+            this._startGeminiAudioMode();
+            return;
+          }
+          this._showDiag('⚠️ Bạn đang mở link trong <strong>Zalo / Facebook</strong> nên bị khóa Micro! Hãy bấm dấu <strong>⋮ hoặc Chia sẻ</strong> góc trên → chọn <strong>Mở bằng Safari / Chrome</strong> nhé!');
+          return;
+        }
+
+        // 3. If browser has NO Web Speech API (e.g. Chrome on iOS, Firefox) -> use Gemini Audio if key exists
+        if (!this.isSupported()) {
+          if (state.apiKey && this.canRecordAudio()) {
+            this._startGeminiAudioMode();
+            return;
+          }
+          const tip = Platform.isIOS
+            ? '📱 Trên iPhone/iPad, chỉ trình duyệt <strong>Safari</strong> mới hỗ trợ Micro trực tiếp (Chrome trên iOS bị Apple chặn). Hãy mở link này bằng <strong>Safari</strong>, hoặc gắn <strong>Gemini API Key</strong> trong ⚙️ Cài đặt để nói trên mọi trình duyệt!'
+            : '🎙️ Trình duyệt này không có sẵn nhận diện giọng nói. Hãy mở bằng <strong>Google Chrome / Safari</strong>, hoặc gắn <strong>Gemini API Key</strong> trong ⚙️ Cài đặt nhé!';
+          this._showDiag(tip);
+          return;
+        }
+
+        // 4. CRITICAL FIX: Start SpeechRecognition SYNCHRONOUSLY inside user click!
+        // Never await getUserMedia() before rec.start() — it loses user-gesture & hijacks mic!
+        this.mode = 'stt';
         this._spawnRecognition();
+
+        // Watchdog if browser silently fails to start recognition
+        clearTimeout(this.startWatchdog);
+        this.startWatchdog = setTimeout(() => {
+          if (this.active && !this.startedOk && this.mode === 'stt') {
+            if (state.apiKey && this.canRecordAudio()) {
+              this._switchToGeminiAudio('Web Speech không phản hồi, tự chuyển sang chế độ nghe bằng Gemini AI...');
+            } else {
+              $('liveStatusText').textContent = '⚠️ Micro chưa nhận tín hiệu';
+              this._showDiag(
+                Platform.isIOS
+                  ? '⚠️ Safari chưa bật Micro. Kiểm tra: <strong>Cài đặt iPhone → Cài đặt chung → Bàn phím → Bật "Đọc chính tả" (Enable Dictation)</strong> và cấp quyền Micro cho Safari nhé!'
+                  : '⚠️ Micro chưa khởi động được. Kiểm tra biểu tượng 🔒/🎙️ trên thanh địa chỉ đã <strong>Cho phép Micro</strong> chưa, hoặc bấm <strong>⚙️ Cài đặt → Thử Micro ngay</strong> để kiểm tra nhé!'
+              );
+            }
+          }
+        }, 2600);
 
         if (state.micMode === 'auto4s') {
           $('countdownWrap').style.display = 'block';
           this._resetTimer(8000, 'Chờ bé bắt đầu');
         } else {
           $('countdownWrap').style.display = 'none';
-          $('liveTimerLabel').textContent = '✋ Chế độ tự bấm dừng';
+          $('liveTimerLabel').textContent = '✋ Tự bấm dừng khi nói xong';
+        }
+      },
+
+      _tryOptionalDualRecord() {
+        // Only run dual MediaRecorder on Desktop when user explicitly enabled it in Settings
+        if (!state.iosAllowRecord || Platform.isMobile || !this.canRecordAudio() || this.mediaRecorder) return;
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+          if (!this.active || this.mode !== 'stt') {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+          }
+          this.mediaStream = stream;
+          this.audioMime = pickSupportedAudioMime();
+          this.mediaRecorder = this.audioMime
+            ? new MediaRecorder(stream, { mimeType: this.audioMime })
+            : new MediaRecorder(stream);
+          this.mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) this.audioChunks.push(e.data);
+          };
+          this.mediaRecorder.start(250);
+        }).catch(() => {});
+      },
+
+      _switchToGeminiAudio(noticeText) {
+        try {
+          if (this.recognition) {
+            this.recognition.onend = null;
+            this.recognition.onerror = null;
+            this.recognition.abort();
+          }
+        } catch (_) {}
+        this.recognition = null;
+        clearTimeout(this.startWatchdog);
+        clearTimeout(this.restartTimer);
+        if (noticeText) {
+          $('liveStatusText').textContent = '🤖 Đang bật chế độ nghe AI...';
+        }
+        this._startGeminiAudioMode();
+      },
+
+      async _startGeminiAudioMode() {
+        this.mode = 'gemini-audio';
+        clearTimeout(this.startWatchdog);
+        clearInterval(this.countdownInterval);
+        this.audioChunks = [];
+        try {
+          this.mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+          if (!this.active) { this._stopStream(); return; }
+          this.audioMime = pickSupportedAudioMime();
+          this.mediaRecorder = this.audioMime
+            ? new MediaRecorder(this.mediaStream, { mimeType: this.audioMime })
+            : new MediaRecorder(this.mediaStream);
+          this.mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) this.audioChunks.push(e.data);
+          };
+          this.mediaRecorder.start(250);
+          this.startedOk = true;
+
+          $('liveVoicePanel').classList.remove('mic-error');
+          $('liveVoicePanel').classList.add('mic-ready');
+          $('liveDiagMsg').classList.remove('show');
+          $('liveStatusText').textContent = '🟢 Micro AI ĐANG NGHE — Bé nói đi nhé!';
+          $('liveTranscript').innerHTML = '<span class="interim">🎙️ Đang ghi âm giọng bé (chế độ Gemini AI). Nói xong bấm "✅ Nói xong rồi"!</span>';
+          this._startVolumeMeter(this.mediaStream, 'liveMeterWrap', 'liveMeterBar');
+
+          $('countdownWrap').style.display = 'block';
+          this._resetTimer(6500, 'Tự chốt sau');
+        } catch (err) {
+          const name = (err && err.name) || '';
+          const msg = name === 'NotAllowedError'
+            ? '❌ Bạn chưa cho phép quyền Micro! Bấm biểu tượng 🔒/🎙️ cạnh thanh địa chỉ → chọn <strong>Cho phép Micro</strong> rồi bấm Thử lại.'
+            : (name === 'NotFoundError'
+              ? '❌ Không tìm thấy Micro nào cắm trên máy. Bố mẹ kiểm tra lại tai nghe/micro nhé!'
+              : '❌ Không mở được Micro: ' + (err.message || err));
+          this._showDiag(msg);
+        }
+      },
+
+      _startVolumeMeter(stream, wrapId, barId) {
+        this._stopVolumeMeter();
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.meterCtx = new AC();
+          const src = this.meterCtx.createMediaStreamSource(stream);
+          const analyser = this.meterCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          $(wrapId).classList.add('show');
+          const tick = () => {
+            if (!this.meterCtx) return;
+            analyser.getByteTimeDomainData(data);
+            let peak = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = Math.abs(data[i] - 128) / 128;
+              if (v > peak) peak = v;
+            }
+            const pct = Math.min(100, Math.max(4, Math.round(peak * 220)));
+            $(barId).style.width = pct + '%';
+            this.meterRaf = requestAnimationFrame(tick);
+          };
+          tick();
+        } catch (_) {}
+      },
+
+      _stopVolumeMeter() {
+        if (this.meterRaf) { cancelAnimationFrame(this.meterRaf); this.meterRaf = null; }
+        if (this.meterCtx) {
+          try { this.meterCtx.close(); } catch (_) {}
+          this.meterCtx = null;
         }
       },
 
@@ -2639,15 +2925,34 @@
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         const rec = new SR();
         rec.lang = 'en-US';
-        // iOS Safari works more reliably with continuous=false + smart stitching or gentle continuous
-        rec.continuous = !Platform.isIOS;
+        rec.continuous = !Platform.isMobile;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
 
-        let sessionFinal = '';
+        rec.onstart = () => {
+          if (!this.active) return;
+          this.startedOk = true;
+          clearTimeout(this.startWatchdog);
+          $('liveVoicePanel').classList.remove('mic-error');
+          $('liveVoicePanel').classList.add('mic-ready');
+          $('liveStatusText').textContent = '🟢 Micro ĐANG NGHE — Bé nói to lên nhé!';
+          if (!this.hasSpoken) {
+            $('liveTranscript').innerHTML = '<span class="interim">🎤 Micro đã sẵn sàng! Bé đọc câu tiếng Anh nhé...</span>';
+          }
+        };
+
+        rec.onaudiostart = () => {
+          if (!this.active) return;
+          this.startedOk = true;
+          clearTimeout(this.startWatchdog);
+          $('liveVoicePanel').classList.add('mic-ready');
+          $('liveStatusText').textContent = '🟢 Micro ĐANG NGHE — Bé nói to lên nhé!';
+          this._tryOptionalDualRecord();
+        };
 
         rec.onresult = (event) => {
           if (!this.active) return;
+          this.startedOk = true;
           let interim = '';
           let newFinal = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -2659,7 +2964,6 @@
             }
           }
           if (newFinal) {
-            sessionFinal = mergeTranscript(sessionFinal, newFinal);
             this.finalTranscript = mergeTranscript(this.finalTranscript, newFinal);
           }
           this.interimTranscript = interim.trim();
@@ -2677,30 +2981,81 @@
         };
 
         rec.onerror = (e) => {
-          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-            alert('Vui lòng cấp quyền Micro cho trình duyệt để nói chuyện cùng Pika nhé!');
-            this.cancel();
-          } else if (e.error === 'audio-capture') {
-            setPikaState('idle', '🎙️ Kiểm tra micro', 'Không thấy micro hoặc ứng dụng khác đang dùng micro. Bố mẹ kiểm tra lại nhé!');
-            this.cancel();
+          if (!this.active) return;
+          clearTimeout(this.startWatchdog);
+          const err = e.error || 'unknown';
+          console.warn('SpeechRecognition error:', err);
+
+          if (err === 'no-speech') {
+            $('liveStatusText').textContent = '🟡 Chưa nghe thấy tiếng — Bé nói to hơn chút nhé!';
+            return;
           }
+          if (err === 'aborted') return;
+
+          if (err === 'network') {
+            if (state.apiKey && this.canRecordAudio()) {
+              this._switchToGeminiAudio('Trình duyệt không kết nối được máy chủ giọng nói, chuyển sang Gemini AI...');
+              return;
+            }
+            clearInterval(this.countdownInterval);
+            $('liveStatusText').textContent = '🔴 Lỗi kết nối giọng nói (network)';
+            this._showDiag(
+              '⚠️ Trình duyệt này (thường gặp trên Edge / Cốc Cốc / mạng chặn Google Speech) bị lỗi <strong>network</strong> khi nhận giọng nói. Bố mẹ thử mở bằng <strong>Google Chrome</strong> (hoặc gắn <strong>Gemini API Key</strong> trong ⚙️ Cài đặt để AI nghe trực tiếp không bị chặn)!'
+            );
+            this.restartCount = 99;
+            return;
+          }
+
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            clearInterval(this.countdownInterval);
+            $('liveStatusText').textContent = '🔴 Micro bị chặn quyền';
+            const msg = Platform.isInApp
+              ? '⚠️ Mở trong <strong>Zalo / Facebook</strong> bị chặn Micro! Bấm dấu <strong>⋮ / Chia sẻ</strong> góc trên → chọn <strong>Mở bằng Safari / Chrome</strong> nhé!'
+              : (Platform.isIOS
+                ? '⚠️ Micro/Đọc chính tả trên Safari đang bị tắt! Vào <strong>Cài đặt iPhone → Cài đặt chung → Bàn phím → Bật "Đọc chính tả"</strong> và cho phép Micro cho Safari nhé!'
+                : '❌ Trình duyệt đang chặn quyền Micro! Bấm biểu tượng 🔒 hoặc 🎙️ trên thanh địa chỉ → chọn <strong>Cho phép Micro</strong> rồi tải lại trang.');
+            this._showDiag(msg);
+            this.restartCount = 99;
+            return;
+          }
+
+          if (err === 'audio-capture') {
+            clearInterval(this.countdownInterval);
+            $('liveStatusText').textContent = '🔴 Không tìm thấy Micro';
+            this._showDiag('❌ Không thấy Micro trên thiết bị hoặc có app khác đang chiếm Micro. Bố mẹ kiểm tra lại tai nghe/micro rồi bấm <strong>🔄 Thử lại</strong> nhé!');
+            this.restartCount = 99;
+            return;
+          }
+
+          clearInterval(this.countdownInterval);
+          $('liveStatusText').textContent = `🔴 Lỗi micro (${err})`;
+          this._showDiag(`⚠️ Không thể nhận diện giọng nói (mã lỗi: <strong>${escapeHtml(err)}</strong>). Bố mẹ thử bấm <strong>🔄 Thử lại</strong> hoặc dùng nút <strong>⌨️ Gõ tạm</strong> nhé!`);
+          this.restartCount = 99;
         };
 
         rec.onend = () => {
-          if (!this.active || this.cancelled) return;
-          // Fold any trailing interim into final before reconnecting
+          if (!this.active || this.cancelled || this.mode !== 'stt') return;
           if (this.interimTranscript) {
             this.finalTranscript = mergeTranscript(this.finalTranscript, this.interimTranscript);
             this.interimTranscript = '';
           }
-          if (this.restartCount < 5) {
+          // If we got an unrecoverable error, keep panel open so user reads the diagnostic message!
+          if (this.restartCount >= 99) return;
+
+          // On iOS Safari, auto-restarting without user tap is blocked, so if child already spoke, finish cleanly
+          if (Platform.isIOS && this.hasSpoken) {
+            this.finish();
+            return;
+          }
+
+          if (this.restartCount < 4 && !Platform.isIOS) {
             this.restartCount++;
             this.restartTimer = setTimeout(() => {
-              if (this.active && !this.cancelled) {
+              if (this.active && !this.cancelled && this.mode === 'stt') {
                 try { this._spawnRecognition(); } catch (_) {}
               }
-            }, 220);
-          } else {
+            }, 250);
+          } else if (this.hasSpoken) {
             this.finish();
           }
         };
@@ -2709,7 +3064,12 @@
         try {
           rec.start();
         } catch (err) {
-          console.warn('Recognition start error:', err);
+          console.warn('Recognition start exception:', err);
+          if (state.apiKey && this.canRecordAudio()) {
+            this._switchToGeminiAudio();
+          } else {
+            this._showDiag('⚠️ Không khởi động được Micro (' + escapeHtml(err.message || err) + '). Bấm <strong>🔄 Thử lại</strong> nhé!');
+          }
         }
       },
 
@@ -2731,10 +3091,20 @@
       },
 
       _stopStream() {
+        this._stopVolumeMeter();
         if (this.mediaStream) {
           this.mediaStream.getTracks().forEach(t => t.stop());
           this.mediaStream = null;
         }
+      },
+
+      submitFallbackText(text) {
+        if (!this.active) return;
+        this.active = false;
+        clearInterval(this.countdownInterval);
+        clearTimeout(this.restartTimer);
+        clearTimeout(this.startWatchdog);
+        this._cleanupAndEmit((text || '').trim(), false, true);
       },
 
       finish() {
@@ -2742,8 +3112,9 @@
         this.active = false;
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
+        clearTimeout(this.startWatchdog);
         const finalText = mergeTranscript(this.finalTranscript, this.interimTranscript);
-        this._cleanupAndEmit(finalText, false);
+        this._cleanupAndEmit(finalText, false, false);
       },
 
       cancel() {
@@ -2752,13 +3123,12 @@
         this.cancelled = true;
         clearInterval(this.countdownInterval);
         clearTimeout(this.restartTimer);
-        this._cleanupAndEmit('', true);
+        clearTimeout(this.startWatchdog);
+        this._cleanupAndEmit('', true, false);
       },
 
-      _cleanupAndEmit(transcript, wasCancelled) {
-        $('liveVoicePanel').classList.remove('active');
-        setPikaState('idle', '⚡ Pika sẵn sàng rồi!');
-
+      _cleanupAndEmit(transcript, wasCancelled, isManualText) {
+        const currentMode = this.mode;
         try {
           if (this.recognition) {
             this.recognition.onend = null;
@@ -2771,10 +3141,12 @@
         const cb = this.onComplete;
         this.onComplete = null;
 
-        const finishAudio = (audioUrl) => {
+        const closeAndDeliver = (finalTxt, audioUrl) => {
+          $('liveVoicePanel').classList.remove('active', 'mic-ready', 'mic-error');
+          setPikaState('idle', '⚡ Pika sẵn sàng rồi!');
           this._stopStream();
           if (!wasCancelled && cb) {
-            cb(transcript, audioUrl);
+            cb(finalTxt, audioUrl);
           }
         };
 
@@ -2782,29 +3154,52 @@
           const mr = this.mediaRecorder;
           this.mediaRecorder = null;
           let done = false;
-          const safeFinish = (url) => {
+          const safeFinish = async (blob, mime) => {
             if (done) return;
             done = true;
-            finishAudio(url);
+            const url = blob && blob.size > 0 ? URL.createObjectURL(blob) : null;
+            if (!wasCancelled && !isManualText && currentMode === 'gemini-audio') {
+              $('liveStatusText').textContent = '🤖 Pika AI đang nghe & chấm điểm...';
+              $('liveTranscript').innerHTML = '<span class="interim">⏳ Đang phân tích giọng bé...</span>';
+              const aiText = await transcribeWithGeminiAudio(blob, mime);
+              closeAndDeliver(aiText, url);
+            } else {
+              closeAndDeliver(transcript, url);
+            }
           };
-          const fallbackTimer = setTimeout(() => safeFinish(null), 900);
+          const fallbackTimer = setTimeout(() => safeFinish(null, ''), 1200);
           mr.onstop = () => {
             clearTimeout(fallbackTimer);
             const mime = mr.mimeType || this.audioMime || (Platform.isIOS ? 'audio/mp4' : 'audio/webm');
             const blob = new Blob(this.audioChunks, { type: mime });
-            const url = blob.size > 0 ? URL.createObjectURL(blob) : null;
-            safeFinish(url);
+            safeFinish(blob, mime);
           };
-          try { mr.stop(); } catch (_) { clearTimeout(fallbackTimer); safeFinish(null); }
+          try { mr.stop(); } catch (_) { clearTimeout(fallbackTimer); safeFinish(null, ''); }
         } else {
           this.mediaRecorder = null;
-          finishAudio(null);
+          closeAndDeliver(transcript, null);
         }
       }
     };
 
     $('btnVoiceDone').onclick = () => VoiceEngine.finish();
     $('btnVoiceCancel').onclick = () => VoiceEngine.cancel();
+    $('btnVoiceRetry').onclick = () => {
+      const cb = VoiceEngine.lastCallback;
+      VoiceEngine.cancel();
+      if (cb) VoiceEngine.start(cb);
+    };
+    $('btnVoiceTypeToggle').onclick = () => {
+      $('liveFallbackRow').classList.toggle('show');
+      if ($('liveFallbackRow').classList.contains('show')) $('liveFallbackInput').focus();
+    };
+    $('btnVoiceFallbackSubmit').onclick = () => {
+      const v = $('liveFallbackInput').value.trim();
+      if (v) VoiceEngine.submitFallbackText(v);
+    };
+    $('liveFallbackInput').onkeydown = (e) => {
+      if (e.key === 'Enter') $('btnVoiceFallbackSubmit').click();
+    };
 
     // =========================================================
     // 6. SMART SCORING, NORMALIZATION & ENDING SOUND COACH
@@ -4408,7 +4803,51 @@ Return JSON:
       setTimeout(() => setPikaState('idle'), 2400);
     };
 
-    // Settings Modal
+    // Settings Modal + Mic Diagnostic Tester
+    let micTestStream = null;
+    let micTestTimer = null;
+
+    function stopMicTest() {
+      clearTimeout(micTestTimer);
+      VoiceEngine._stopVolumeMeter();
+      if (micTestStream) {
+        micTestStream.getTracks().forEach(t => t.stop());
+        micTestStream = null;
+      }
+      $('settingsMeterWrap').classList.remove('show');
+      $('btnTestMic').textContent = '🎙️ Thử Micro ngay';
+    }
+
+    function renderMicDiagInfo() {
+      const env = Platform.isInApp ? 'Trình duyệt trong App (Zalo/FB - dễ chặn mic!)'
+        : (Platform.isIOS ? (Platform.isSafari ? 'iOS Safari ✅' : 'iOS Chrome/Khác ⚠️ (nên dùng Safari)')
+        : (Platform.isAndroid ? 'Android Mobile' : (Platform.isEdge ? 'Windows Edge' : 'Máy tính Desktop')));
+      const stt = VoiceEngine.isSupported() ? 'Có ✅' : 'Không ❌ (cần Safari/Chrome hoặc Gemini Key)';
+      const sec = window.isSecureContext ? 'HTTPS an toàn ✅' : 'Không phải HTTPS ❌';
+      $('micDiagInfo').innerHTML = `Thiết bị: <strong>${env}</strong> • Kết nối: <strong>${sec}</strong><br/>Nhận diện giọng nói: <strong>${stt}</strong>`;
+    }
+
+    $('btnTestMic').onclick = async () => {
+      if (micTestStream) {
+        stopMicTest();
+        $('micTestResult').textContent = 'Đã dừng kiểm tra.';
+        return;
+      }
+      $('micTestResult').textContent = '⏳ Đang xin quyền Micro...';
+      try {
+        micTestStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        $('btnTestMic').textContent = '⏹️ Dừng thử';
+        $('micTestResult').textContent = '🟢 Micro ĐÃ BẬT! Thử nói "Hello" xem thanh sóng nhảy nhé!';
+        VoiceEngine._startVolumeMeter(micTestStream, 'settingsMeterWrap', 'settingsMeterBar');
+        micTestTimer = setTimeout(() => {
+          stopMicTest();
+          $('micTestResult').textContent = '✅ Kiểm tra Micro xong! Nếu thanh màu vừa nhảy là Micro máy hoạt động tốt.';
+        }, 6000);
+      } catch (err) {
+        $('micTestResult').textContent = '❌ Không bật được Micro: ' + (err.name || err.message);
+      }
+    };
+
     $('btnSettings').onclick = () => {
       $('childNameInput').value = state.childName;
       $('apiKeyInput').value = state.apiKey;
@@ -4416,15 +4855,17 @@ Return JSON:
       $('modelSelect').value = state.aiModel;
       $('chkSfx').checked = state.sfxEnabled;
       $('chkIosRecord').checked = state.iosAllowRecord;
-      $('iosRecordRow').style.display = Platform.isIOS ? 'flex' : 'none';
+      $('iosRecordRow').style.display = Platform.isMobile ? 'none' : 'flex';
       $('keyTestStatus').textContent = '';
       $('keyTestStatus').className = 'key-test-status';
+      $('micTestResult').textContent = '';
+      renderMicDiagInfo();
       $('settingsModal').classList.add('open');
     };
 
-    $('btnCloseModal').onclick = () => $('settingsModal').classList.remove('open');
+    $('btnCloseModal').onclick = () => { stopMicTest(); $('settingsModal').classList.remove('open'); };
     $('settingsModal').onclick = (e) => {
-      if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open');
+      if (e.target === $('settingsModal')) { stopMicTest(); $('settingsModal').classList.remove('open'); }
     };
 
     $('btnToggleKey').onclick = () => {
@@ -4567,16 +5008,21 @@ Return JSON:
       setPikaState('idle', '🔄 Đã làm mới', 'Tiến độ học đã được đặt lại từ đầu. Mình bắt đầu hành trình mới nhé!');
     };
 
-    // Compatibility Banner for iOS / non-STT browsers
+    // Compatibility Banner for Zalo/FB in-app, iOS Chrome, or non-STT browsers
     function checkCompatBanner() {
-      if (localStorage.getItem('pika_banner_closed') === '1') return;
       const banner = $('compatBanner');
       const txt = $('compatBannerText');
+      if (Platform.isInApp) {
+        txt.innerHTML = '⚠️ Bạn đang mở link trong <strong>Zalo / Facebook</strong> nên bị khóa Micro! Hãy bấm dấu <strong>⋮ hoặc Chia sẻ</strong> góc trên → chọn <strong>Mở bằng Safari / Chrome</strong> để bấm Nói được nhé!';
+        banner.classList.add('show');
+        return;
+      }
+      if (localStorage.getItem('pika_banner_closed') === '1') return;
       if (Platform.isIOSChromeOrOther) {
-        txt.textContent = '📱 Mẹo iPhone/iPad: Bố mẹ nên mở link này bằng Safari để Micro nhận diện giọng nói của bé ổn định nhất nhé!';
+        txt.innerHTML = '📱 Mẹo iPhone/iPad: Hãy mở link này bằng <strong>Safari</strong> (vì Chrome trên iPhone bị chặn Micro chấm điểm) nhé!';
         banner.classList.add('show');
       } else if (!VoiceEngine.isSupported()) {
-        txt.textContent = '🎙️ Trình duyệt này chưa hỗ trợ Micro chấm điểm tự động. Bố mẹ hãy dùng Chrome, Edge hoặc Safari nhé!';
+        txt.innerHTML = '🎙️ Trình duyệt này không hỗ trợ nhận diện giọng nói sẵn. Bố mẹ mở bằng <strong>Chrome / Safari</strong> hoặc gắn <strong>Gemini API Key</strong> trong ⚙️ Cài đặt nhé!';
         banner.classList.add('show');
       }
     }
