@@ -487,10 +487,11 @@
     .live-voice-panel {
       display: none;
       position: fixed;
-      left: 50%;
+      left: 12px;
+      right: 12px;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%);
-      width: min(640px, calc(100vw - 24px));
+      margin: 0 auto;
+      max-width: 640px;
       z-index: 8000;
       background: linear-gradient(135deg, #FFF5F5 0%, #FFF8E1 100%);
       border: 3px solid var(--red);
@@ -839,7 +840,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .chat-mini-actions::-webkit-scrollbar { display: none; }
+    .chat-mini-actions .pill-btn { white-space: nowrap; flex-shrink: 0; }
 
     .topic-chip {
       border: 2px solid #FFE082;
