@@ -1260,11 +1260,10 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 2;
+      z-index: 5;
     }
     .pika-win-stage {
       position: relative;
-      z-index: 3;
       text-align: center;
       max-width: 420px;
       width: 100%;
@@ -1275,15 +1274,15 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 4px 12px;
-      transform-style: preserve-3d;
       pointer-events: none;
     }
     .pika-show-top {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      z-index: 6;
+      z-index: 8;
     }
     .pika-combo-badge {
       display: inline-flex;
@@ -1328,10 +1327,12 @@
     }
     .pika-actors-stage {
       position: relative;
+      z-index: 3;
       width: 100%;
       flex: 1;
       min-height: 280px;
       max-height: 410px;
+      perspective: 1100px;
       transform-style: preserve-3d;
       display: flex;
       align-items: center;
@@ -1386,36 +1387,36 @@
       filter: drop-shadow(0 0 18px rgba(255, 109, 0, 0.88)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
     }
     .pika-action-caption {
-      position: absolute;
-      bottom: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 7;
+      position: relative;
+      z-index: 8;
+      max-width: 92vw;
       background: linear-gradient(135deg, rgba(255, 214, 0, 0.96), rgba(255, 145, 0, 0.96));
       color: #3E2723;
       border: 2.5px solid #FFF;
       border-radius: 999px;
-      padding: 4px 16px;
+      padding: 4px 14px;
       font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 900;
-      white-space: nowrap;
+      text-align: center;
+      line-height: 1.25;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
       opacity: 0;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .pika-action-caption.visible {
       opacity: 1;
-      transform: translateX(-50%) scale(1.03);
+      transform: scale(1.03);
     }
     .pika-show-bottom {
+      position: relative;
       width: 100%;
       max-width: 370px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 7px;
-      z-index: 6;
+      z-index: 8;
     }
     .pika-win-banner {
       width: 100%;
@@ -3398,6 +3399,7 @@
 
       <div class="chat-box" id="chatBox"></div>
 
+      <div id="chatSuggestionsTitle" style="display:none;font-size:11.5px;font-weight:900;color:#8D4E00;margin:0 0 4px 2px;line-height:1.3;"></div>
       <div class="suggestions" id="chatSuggestions"></div>
 
       <div class="photo-picker-bar" id="photoPickerBar">
@@ -3731,9 +3733,9 @@
         <img class="pika-actor ball" id="actorBall3" src="./assets/pokeball_3d.png" alt="Quả cầu Pokéball 3D 3" />
         <img class="pika-actor hero" id="actorPika" src="./assets/pikachu_3d.png" alt="Pikachu 3D hoạt hình" />
         <img class="pika-actor enemy" id="actorEnemy" src="./assets/charmander_3d.png" alt="Pokémon đối thủ 3D" />
-        <div class="pika-action-caption" id="pikaActionCaption">⚡ PIKA! PIKA! ⚡</div>
       </div>
       <div class="pika-show-bottom">
+        <div class="pika-action-caption" id="pikaActionCaption">⚡ PIKA! PIKA! ⚡</div>
         <div class="pika-win-banner">
           <div class="pika-win-sub" id="pikaWinSub">🎉 Giỏi quá Lita ơi!</div>
           <div class="pika-win-stars" id="pikaWinStars">⭐⭐⭐</div>
@@ -5850,27 +5852,28 @@
           } else if (tier === 3) {
             // TIER 3 (7.2s): POKÉMON BATTLE — Pikachu (Left) Thunderbolt VS Charmander (Right) Fireball!
             const tSec = elapsed / 1000;
-            const sep = Math.min(115, w * 0.28);
-            const pikaX = tSec < 0.5 ? (-240 + (tSec / 0.5) * (240 - sep)) : (tSec > 4.9 ? (-sep * Math.max(0, 1 - (tSec - 4.9) * 1.4)) : -sep);
-            const charX = tSec < 0.5 ? (240 - (tSec / 0.5) * (240 - sep)) : (tSec > 4.65 ? (sep + Math.min(95, (tSec - 4.65) * 90)) : sep);
+            const sep = Math.min(92, w * 0.22);
+            const bSc = w < 430 ? 0.78 : 0.90;
+            const pikaX = tSec < 0.5 ? (-220 + (tSec / 0.5) * (220 - sep)) : (tSec > 4.9 ? (-sep * Math.max(0, 1 - (tSec - 4.9) * 1.4)) : -sep);
+            const charX = tSec < 0.5 ? (220 - (tSec / 0.5) * (220 - sep)) : (tSec > 4.65 ? (sep + Math.min(80, (tSec - 4.65) * 80)) : sep);
             const clash = (tSec >= 1.55 && tSec <= 4.7);
-            const pShake = clash ? (Math.random() - 0.5) * 9 : 0;
-            const cShake = (tSec >= 4.2 && tSec <= 5.0) ? (Math.random() - 0.5) * 14 : 0;
+            const pShake = clash ? (Math.random() - 0.5) * 8 : 0;
+            const cShake = (tSec >= 4.2 && tSec <= 5.0) ? (Math.random() - 0.5) * 12 : 0;
             if (pika) {
               pika.style.opacity = '1';
-              pika.style.transform = `translate3d(${pikaX + pShake}px, ${Math.sin(tSec * 7) * 10}px, 70px) scale(${tSec > 4.9 ? 1.15 : 0.92})`;
+              pika.style.transform = `translate3d(${pikaX + pShake}px, ${Math.sin(tSec * 7) * 10}px, 70px) scale(${tSec > 4.9 ? 1.08 : bSc})`;
             }
             if (enemy) {
               enemy.style.opacity = tSec > 5.8 ? String(Math.max(0.25, 1 - (tSec - 5.8) * 0.6)) : '1';
-              enemy.style.transform = `translate3d(${charX + cShake}px, ${Math.cos(tSec * 6.5) * 9}px, 55px) scale(${tSec > 4.7 ? 0.78 : 0.88}) rotateZ(${tSec > 4.65 && tSec < 5.3 ? 16 : 0}deg)`;
+              enemy.style.transform = `translate3d(${charX + cShake}px, ${Math.cos(tSec * 6.5) * 9}px, 55px) scale(${tSec > 4.7 ? (bSc * 0.85) : (bSc * 0.95)}) rotateZ(${tSec > 4.65 && tSec < 5.3 ? 16 : 0}deg)`;
             }
             // Beam clash between left Pikachu & right Charmander!
             if (tSec >= 1.0 && tSec <= 4.85) {
-              const pOrigX = cx - sep + 48, pOrigY = cy - 6;
-              const cOrigX = cx + sep - 48, cOrigY = cy - 12;
+              const pOrigX = cx - sep + 32, pOrigY = cy - 6;
+              const cOrigX = cx + sep - 32, cOrigY = cy - 12;
               // Clash midpoint shifts right as Pikachu overpowers Charmander!
               const push = tSec < 3.3 ? 0 : Math.min(1, (tSec - 3.3) / 1.35);
-              const clashX = cx + push * (sep - 35);
+              const clashX = cx + push * (sep - 28);
               const clashY = cy - 8;
               // Charmander Fireball stream (right -> clash point)
               if (tSec < 4.65) {
@@ -5890,7 +5893,7 @@
               }
               // Pikachu 100,000V Thunderbolt stream (left -> clash point)
               if (tSec >= 1.52) {
-                for (let i = 0; i < 5; i++) {
+                for (let i = 0; i < 6; i++) {
                   this._drawBolt(ctx, pOrigX, pOrigY, clashX, clashY, 40, 4, i % 2 === 0 ? '#FFD600' : '#40C4FF', 3.2);
                 }
                 // Blazing collision orb!
@@ -5909,36 +5912,37 @@
           } else if (tier === 4) {
             // TIER 4 (7.6s): MEOWTH TEAM ROCKET ZAPPED 100,000V -> SPINS & BLASTS OFF INTO A SKY STAR "TING!"
             const tSec = elapsed / 1000;
-            const sep = Math.min(108, w * 0.26);
+            const sep = Math.min(90, w * 0.215);
+            const bSc = w < 430 ? 0.78 : 0.90;
             // Pikachu rushes in at 1.25s
             if (pika) {
               if (tSec < 1.15) {
                 pika.style.opacity = '0';
               } else {
                 const inP = Math.min(1, (tSec - 1.15) / 0.32);
-                const px = tSec > 5.8 ? (-sep * Math.max(0, 1 - (tSec - 5.8) * 1.5)) : (-220 + inP * (220 - sep));
+                const px = tSec > 5.8 ? (-sep * Math.max(0, 1 - (tSec - 5.8) * 1.5)) : (-210 + inP * (210 - sep));
                 const py = Math.sin(tSec * 8) * 10;
                 pika.style.opacity = '1';
-                pika.style.transform = `translate3d(${px}px, ${py}px, 75px) scale(${tSec > 5.8 ? 1.16 : 0.94})`;
+                pika.style.transform = `translate3d(${px}px, ${py}px, 75px) scale(${tSec > 5.8 ? 1.08 : bSc})`;
               }
             }
             // Meowth sneaks in (0-1.45s) -> ZAPPED shaking wildly (1.45-4.25s) -> SPINS SKYWARD (4.25-5.65s) -> STAR TING!
             if (enemy) {
               if (tSec < 1.45) {
-                const mx = 220 - Math.min(1, tSec / 0.55) * (220 - (sep * 0.35));
+                const mx = 210 - Math.min(1, tSec / 0.55) * (210 - (sep * 0.35));
                 enemy.style.opacity = '1';
                 enemy.style.filter = 'drop-shadow(0 12px 16px rgba(0,0,0,0.4))';
-                enemy.style.transform = `translate3d(${mx}px, ${Math.abs(Math.sin(tSec * 6)) * -18}px, 60px) scale(0.92)`;
+                enemy.style.transform = `translate3d(${mx}px, ${Math.abs(Math.sin(tSec * 6)) * -18}px, 60px) scale(${bSc * 1.02})`;
               } else if (tSec < 4.25) {
-                const jx = (Math.random() - 0.5) * 28;
-                const jy = (Math.random() - 0.5) * 24;
+                const jx = (Math.random() - 0.5) * 22;
+                const jy = (Math.random() - 0.5) * 20;
                 const bright = frame % 3 === 0 ? 'brightness(2.4) saturate(0.2)' : 'brightness(1.2)';
                 enemy.style.opacity = '1';
                 enemy.style.filter = `${bright} drop-shadow(0 0 30px #FFD600) drop-shadow(0 0 46px #40C4FF)`;
-                enemy.style.transform = `translate3d(${sep + jx}px, ${jy}px, 65px) rotateZ(${(Math.random() - 0.5) * 26}deg) scale(0.95)`;
+                enemy.style.transform = `translate3d(${sep + jx}px, ${jy}px, 65px) rotateZ(${(Math.random() - 0.5) * 24}deg) scale(${bSc * 1.02})`;
                 // High-voltage thunderbolt blasting Meowth!
-                for (let i = 0; i < 7; i++) {
-                  this._drawBolt(ctx, cx - sep + 42, cy - 8, cx + sep + (Math.random() - 0.5) * 55, cy + (Math.random() - 0.5) * 65, 50, 4, i % 2 === 0 ? '#FFD600' : '#40C4FF', 3.0);
+                for (let i = 0; i < 8; i++) {
+                  this._drawBolt(ctx, cx - sep + 28, cy - 8, cx + sep + (Math.random() - 0.5) * 52, cy + (Math.random() - 0.5) * 62, 48, 4, i % 2 === 0 ? '#FFD600' : '#40C4FF', 3.1);
                 }
               } else if (tSec < 5.65) {
                 // BLASTING OFF INTO THE SKY!
@@ -9951,13 +9955,17 @@ Return ONLY valid JSON:
     }
 
     function renderSuggestions(list) {
+      const titleEl = $('chatSuggestionsTitle');
       if (!list || !list.length) {
+        if (titleEl) titleEl.style.display = 'none';
         $('chatSuggestions').innerHTML = '';
         return;
       }
-      $('chatSuggestions').innerHTML = `
-        <div style="width:100%;font-size:11.5px;font-weight:900;color:#8D4E00;margin-bottom:2px;padding-left:2px;">💡 Gợi ý câu trả lời Tiếng Anh cho ${escapeHtml(childGreetingName())} (🔊 nghe chậm • 🎤 đọc theo chấm điểm):</div>
-      ` + list.map(s => `
+      if (titleEl) {
+        titleEl.style.display = 'block';
+        titleEl.textContent = `💡 Gợi ý câu trả lời Tiếng Anh cho ${childGreetingName()} (🔊 nghe chậm • 🎤 đọc theo chấm điểm):`;
+      }
+      $('chatSuggestions').innerHTML = list.map(s => `
         <div class="sugg-item" style="border-radius:16px;padding:6px 9px;">
           <button class="js-listen" type="button" title="Nghe Pika đọc chậm câu gợi ý">🔊</button>
           <div class="gloss-line" style="gap:3px;">${renderGlossHtml(s, true)}</div>
