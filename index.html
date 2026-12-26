@@ -9086,14 +9086,17 @@
         rawMsg = String(errTxt || '').replace(/\s+/g, ' ').trim();
       }
       const combined = `${rawStatus} ${rawMsg}`;
+      const isDepleted = status === 402 || /prepayment credits are depleted|credits are depleted|insufficient.*credit/i.test(combined);
       const isKeyExpired = /API_KEY_EXPIRED|API key expired/i.test(combined);
       const isKeyInvalid = status === 401 || /API_KEY_INVALID|API key not valid|INVALID_API_KEY/i.test(combined);
       const isPermDenied = status === 403 || /PERMISSION_DENIED|CONSUMER_SUSPENDED|BILLING/i.test(combined);
       const isQuota = status === 429 || /RESOURCE_EXHAUSTED|QUOTA/i.test(combined);
-      const isKeyError = isKeyExpired || isKeyInvalid || isPermDenied;
+      const isKeyError = isDepleted || isKeyExpired || isKeyInvalid || isPermDenied;
       const shortMsg = rawMsg.slice(0, 120);
       let friendly = '';
-      if (isKeyExpired) {
+      if (isDepleted) {
+        friendly = `Tài khoản Gemini AI Studio đã hết tiền trả trước (HTTP 402) — cần nạp thêm ở aistudio.google.com/billing, tạo Key Free tier mới, hoặc dùng Micro Miễn Phí 0đ`;
+      } else if (isKeyExpired) {
         friendly = `API Key đã hết hạn (HTTP ${status}) — bố mẹ tạo hoặc dán Key mới trong Cài đặt`;
       } else if (isKeyInvalid) {
         friendly = `Gemini API Key không đúng (HTTP ${status}) — kiểm tra lại Key trong Cài đặt`;
@@ -9104,7 +9107,7 @@
       } else {
         friendly = `HTTP ${status}${model ? ' [' + model + ']' : ''}${shortMsg ? ': ' + shortMsg : ''}`;
       }
-      return { friendly, rawMsg: shortMsg, isKeyError, isQuota, status };
+      return { friendly, rawMsg: shortMsg, isKeyError, isDepleted, isQuota, status };
     }
 
     function getGeminiModelChain(preferred, keyForCache = '') {
@@ -9292,6 +9295,7 @@
               if (parsedErr.isKeyError) {
                 const e = new Error(parsedErr.friendly);
                 e.isKeyError = true;
+                if (parsedErr.isDepleted) e.isDepleted = true;
                 throw e;
               }
               continue;
@@ -9392,7 +9396,7 @@
 
       _fallbackPcmEngine() {
         if (!this.canRecordAudio()) return null;
-        if (state.apiKey) return 'gemini-audio';
+        if (state.apiKey && !this._sessionGeminiKeyBroken) return 'gemini-audio';
         // Whisper tiny.en is English-only; never route Vietnamese/bilingual auto to whisper!
         return (this.langMode === 'vi' || this.langMode === 'auto') ? null : 'whisper';
       },
@@ -9483,7 +9487,11 @@
           return;
         }
 
-        const pref = (opts && opts.forceEngine) ? opts.forceEngine : (state.voiceEnginePref || 'auto');
+        const rawPref = (opts && opts.forceEngine) ? opts.forceEngine : (state.voiceEnginePref || 'auto');
+        // If Gemini API Key already returned 402 (depleted) / 401 / 403 in this session, NEVER keep looping into dead Gemini Audio — auto-switch to Free Direct Mic (stt) or Free Whisper!
+        const pref = (rawPref === 'gemini-audio' && this._sessionGeminiKeyBroken)
+          ? (this.isSupported() && !Platform.isInApp ? 'stt' : (this.langMode === 'en' ? 'whisper' : 'stt'))
+          : rawPref;
 
         // Explicit browser direct STT override (e.g. one-tap rescue button when Gemini Key is expired/offline)
         if (pref === 'stt') {
@@ -9524,7 +9532,7 @@
             clearTimeout(this.startWatchdog);
             this.startWatchdog = setTimeout(() => {
               if (this.active && !this.startedOk && this.mode === 'stt') {
-                if (state.apiKey && this.canRecordAudio()) {
+                if (state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken) {
                   this._switchToPcmMode('gemini-audio');
                 } else {
                   $('liveStatusText').textContent = '⚠️ Micro trình duyệt chưa khởi động được';
@@ -9545,7 +9553,7 @@
             }
             return;
           }
-          if (state.apiKey && this.canRecordAudio()) {
+          if (state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken) {
             this._startPcmMode('gemini-audio');
             return;
           }
@@ -9601,7 +9609,7 @@
         // 5. Desktop / Android Chrome: Synchronous Web Speech API (0s load time, auto-fallback to AI on error)
         if (!this.isSupported()) {
           if (this.canRecordAudio()) {
-            this._startPcmMode(state.apiKey ? 'gemini-audio' : 'whisper');
+            this._startPcmMode((state.apiKey && !this._sessionGeminiKeyBroken) ? 'gemini-audio' : 'whisper');
             return;
           }
           this._showDiag('🎙️ Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy mở bằng <strong>Google Chrome / Safari</strong> nhé!');
@@ -10340,22 +10348,51 @@
         } catch (err) {
           console.warn('AI transcribe error:', err);
           if (unsub) unsub();
+          if (err && (err.isKeyError || err.isDepleted)) this._sessionGeminiKeyBroken = true;
+
+          // Zero-loss auto-rescue for English speech: if Gemini API is depleted/error (402/401/403/429), immediately transcribe the ALREADY-RECORDED audio offline with Free Whisper AI!
+          if (currentMode === 'gemini-audio' && !isVi && !isAuto && samples16k.length >= 3200 && (err && (err.isDepleted || err.isKeyError || err.isQuota))) {
+            try {
+              $('liveStatusText').textContent = '🧠 Gemini hết tín dụng — Tự chuyển sang AI Miễn Phí 0đ...';
+              $('liveTranscript').innerHTML = `<span class="interim">⚡ Không cần nạp tiền! Pika đang chấm luôn đoạn ${durSec}s bé vừa nói bằng AI Miễn Phí trên máy...</span>`;
+              unsub = WhisperLocal.onProgress((pct, label) => {
+                $('liveStatusText').textContent = `🧠 ${label}`;
+              });
+              const wTxt = await WhisperLocal.transcribe(samples16k);
+              if (unsub) { unsub(); unsub = null; }
+              if (wTxt) {
+                this.finishing = false;
+                $('liveVoicePanel').classList.remove('active', 'mic-ready', 'mic-error');
+                setPikaState('idle', '⚡ Pika sẵn sàng rồi!');
+                if (cb) cb(wTxt, audioUrl, 'en');
+                return;
+              }
+            } catch (wErr) {
+              if (unsub) { unsub(); unsub = null; }
+              console.warn('Whisper auto-rescue fallback failed:', wErr);
+            }
+          }
+
           this.finishing = false;
-          if (err && err.isKeyError) this._sessionGeminiKeyBroken = true;
           const errDetail = escapeHtml((err && err.message) ? err.message : String(err || 'Không rõ nguyên nhân'));
           const btns = [];
           if (this.isSupported() && !Platform.isInApp) {
-            btns.push(`<button class="btn btn-green btn-sm" type="button" onclick="VoiceEngine.switchToDirectSttAndRetry()">🎙️ Dùng Micro trực tiếp (Không cần AI Key)</button>`);
+            if (isAuto) {
+              btns.push(`<button class="btn btn-green btn-sm" type="button" onclick="VoiceEngine.switchToFreeDirectMic('en')">🎙️ Nói Tiếng Anh (Miễn phí 0đ)</button>`);
+              btns.push(`<button class="btn btn-green btn-sm" type="button" onclick="VoiceEngine.switchToFreeDirectMic('vi')">🇻🇳 Nói Tiếng Việt (Miễn phí 0đ)</button>`);
+            } else {
+              btns.push(`<button class="btn btn-green btn-sm" type="button" onclick="VoiceEngine.switchToFreeDirectMic()">🎙️ Chuyển Micro Miễn Phí 0đ (Dùng ngay!)</button>`);
+            }
           }
-          btns.push(`<button class="btn btn-blue btn-sm" type="button" onclick="openSettingsAndTestKey()">⚙️ Kiểm tra / Đổi API Key</button>`);
+          btns.push(`<button class="btn btn-blue btn-sm" type="button" onclick="openSettingsAndTestKey()">⚙️ Đổi API Key</button>`);
           if (audioUrl) {
             btns.push(`<button class="btn btn-soft btn-sm" type="button" onclick="playLoudBlobUrl('${audioUrl}')">▶️ Nghe lại đoạn vừa thu</button>`);
           }
-          $('liveStatusText').textContent = (err && err.isKeyError)
-            ? '🔴 Lỗi Gemini API Key'
-            : '🔴 AI nghe gặp sự cố kết nối';
+          $('liveStatusText').textContent = (err && err.isDepleted)
+            ? '💳 Gemini AI Studio đã hết tiền trả trước (402)'
+            : ((err && err.isKeyError) ? '🔴 Lỗi Gemini API Key' : '🔴 AI nghe gặp sự cố kết nối');
           this._showDiag(
-            `❌ <strong>Lỗi xử lý AI nghe:</strong> ${errDetail}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${btns.join('')}</div>`
+            `❌ <strong>${(err && err.isDepleted) ? 'Gemini hết tín dụng (402):' : 'Lỗi xử lý AI nghe:'}</strong> ${errDetail}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${btns.join('')}</div>`
           );
           return;
         }
@@ -10408,12 +10445,29 @@
         this._cleanupAndEmit(finalText, false, false);
       },
 
-      switchToDirectSttAndRetry() {
+      switchToFreeDirectMic(overrideLangMode) {
         const cb = this.lastCallback;
-        const opts = Object.assign({}, this.lastOpts || {}, { forceEngine: 'stt' });
+        // Persist free direct mic mode so subsequent taps & reloads work smoothly at 0 cost until parent adds a new key / tops up billing!
+        state.voiceEnginePref = 'stt';
+        try { localStorage.setItem('pika_voice_engine', 'stt'); } catch (_) {}
+        if (overrideLangMode === 'en' || overrideLangMode === 'vi') {
+          if (state.activeTab === 'chat') {
+            state.chatLangMode = overrideLangMode;
+            try { localStorage.setItem('pika_chat_lang_mode', overrideLangMode); } catch (_) {}
+            if (typeof updateChatModeUI === 'function') updateChatModeUI();
+          }
+        }
+        const opts = Object.assign({}, this.lastOpts || {}, {
+          forceEngine: 'stt',
+          ...(overrideLangMode ? { langMode: overrideLangMode } : {})
+        });
         this.cancel();
         this._stopStream(true);
         if (cb) this.start(cb, opts);
+      },
+
+      switchToDirectSttAndRetry() {
+        this.switchToFreeDirectMic();
       },
 
       cancel() {
@@ -10964,6 +11018,10 @@
     async function callGemini(prompt, overrideKey, overrideModel) {
       const key = overrideKey !== undefined ? overrideKey : state.apiKey;
       if (!key) return null;
+      // Fast-skip dead key in background chat/coaching calls (explicit overrideKey like btnTestKey always tests live!)
+      if (overrideKey === undefined && typeof VoiceEngine !== 'undefined' && VoiceEngine._sessionGeminiKeyBroken) {
+        throw new Error('Gemini API Key đang tạm dừng (hết tín dụng / lỗi Key)');
+      }
 
       const sendOne = async (model, relaxed) => {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
@@ -11015,7 +11073,12 @@
               const errTxt = await res.text().catch(() => '');
               const p = parseGeminiHttpError(res.status, errTxt, model);
               lastErr = new Error(p.friendly);
-              if (p.isKeyError) { lastErr.isKeyError = true; throw lastErr; }
+              if (p.isKeyError) {
+                lastErr.isKeyError = true;
+                if (p.isDepleted) lastErr.isDepleted = true;
+                if (overrideKey === undefined && typeof VoiceEngine !== 'undefined') VoiceEngine._sessionGeminiKeyBroken = true;
+                throw lastErr;
+              }
               continue;
             }
             const data = await res.json();
