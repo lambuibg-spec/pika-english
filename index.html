@@ -4198,9 +4198,11 @@
         </div>
         <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;">
           <select id="modelSelect" style="flex:1;min-width:170px;">
-            <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Siêu nhanh 1.3s — Khuyên dùng)</option>
+            <option value="gemini-flash-lite-latest">Tự động nhanh nhất (gemini-flash-lite-latest)</option>
+            <option value="gemini-flash-latest">Thông minh nhất (gemini-flash-latest)</option>
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh &amp; chuẩn)</option>
-            <option value="gemini-flash-latest">gemini-flash-latest (Thông minh nhất)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
           </select>
           <button class="btn btn-blue btn-sm" id="btnTestKey" type="button">🧪 Kiểm tra Key</button>
         </div>
@@ -5785,9 +5787,8 @@
       childName: localStorage.getItem('pika_child_name') || 'Lita',
       apiKey: localStorage.getItem('pika_gemini_key') || '',
       aiModel: (() => {
-        const saved = localStorage.getItem('pika_gemini_model') || '';
-        const allowed = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
-        return allowed.includes(saved) ? saved : 'gemini-flash-lite-latest';
+        const saved = (localStorage.getItem('pika_gemini_model') || '').trim();
+        return /^gemini-[a-z0-9.\-]+$/i.test(saved) ? saved : 'gemini-flash-lite-latest';
       })(),
       stars: Number(localStorage.getItem('pika_stars') || 0),
       comboStreak: Number(localStorage.getItem('pika_combo_streak') || 0),
@@ -8972,16 +8973,170 @@
       });
     }
 
-    function getGeminiModelChain(preferred) {
-      const defaults = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
-      const p = defaults.includes(preferred) ? preferred : defaults[0];
-      return [p, ...defaults.filter(m => m !== p)];
+    const GeminiModelDiscovery = {
+      keyHash: '',
+      models: [],
+      fetchedAt: 0,
+      lastWorking: '',
+      inflight: null,
+
+      _hashKey(key) {
+        const k = String(key || '').trim();
+        return k ? `${k.slice(0, 8)}:${k.slice(-6)}:${k.length}` : '';
+      },
+
+      getCached(key) {
+        const h = this._hashKey(key);
+        if (!h || this.keyHash !== h) return { models: [], lastWorking: '' };
+        return { models: this.models.slice(), lastWorking: this.lastWorking };
+      },
+
+      noteSuccess(key, model) {
+        const h = this._hashKey(key);
+        if (!h || !model) return;
+        if (this.keyHash !== h) {
+          this.keyHash = h;
+          this.models = [];
+          this.fetchedAt = 0;
+        }
+        this.lastWorking = model;
+      },
+
+      async discover(key, force = false) {
+        const k = String(key || '').trim();
+        if (!k) return [];
+        const h = this._hashKey(k);
+        if (!force && this.keyHash === h && this.models.length && (Date.now() - this.fetchedAt) < 10 * 60 * 1000) {
+          return this.models.slice();
+        }
+        if (this.inflight && this.keyHash === h && !force) return this.inflight;
+        if (this.keyHash !== h) {
+          this.keyHash = h;
+          this.models = [];
+          this.lastWorking = '';
+          this.fetchedAt = 0;
+        }
+        this.inflight = (async () => {
+          try {
+            const res = await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}&pageSize=100`,
+              { method: 'GET' },
+              5500
+            );
+            if (!res.ok) return [];
+            const data = await res.json();
+            const list = Array.isArray(data?.models) ? data.models : [];
+            const usable = list
+              .filter(m => m && typeof m.name === 'string' && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map(m => m.name.replace(/^models\//, '').trim())
+              .filter(id => /^gemini-/i.test(id))
+              .filter(id => !/(tts|image|imagen|veo|embed|aqa|robotics|computer-use|deep-research|live|native-audio|vision-only|thinking-exp|learnlm|gemma)/i.test(id));
+            const scoreModel = (id) => {
+              const s = id.toLowerCase();
+              let sc = 0;
+              if (s === 'gemini-flash-lite-latest') sc += 140;
+              else if (s === 'gemini-flash-latest') sc += 125;
+              if (s.includes('flash-lite')) sc += 95;
+              else if (s.includes('flash')) sc += 80;
+              else if (s.includes('pro')) sc += 30;
+              const vm = s.match(/gemini-(\d+)(?:\.(\d+))?/);
+              if (vm) sc += Number(vm[1]) * 12 + Number(vm[2] || 0) * 1.5;
+              if (s.includes('preview') || s.includes('exp')) sc -= 14;
+              if (/-\d{3}$/.test(s)) sc -= 6;
+              return sc;
+            };
+            usable.sort((a, b) => scoreModel(b) - scoreModel(a));
+            const unique = [...new Set(usable)].slice(0, 8);
+            this.models = unique;
+            this.fetchedAt = Date.now();
+            return unique.slice();
+          } catch (_) {
+            return [];
+          } finally {
+            this.inflight = null;
+          }
+        })();
+        return this.inflight;
+      }
+    };
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 14000) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, ctrl ? { ...options, signal: ctrl.signal } : options);
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Quá thời gian phản hồi mạng (timeout)');
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
-    function buildGeminiGenConfig(model, baseCfg) {
+    function parseGeminiHttpError(status, errTxt, model) {
+      let rawMsg = '';
+      let rawStatus = '';
+      try {
+        const j = JSON.parse(errTxt);
+        rawMsg = String(j?.error?.message || '').trim();
+        rawStatus = String(j?.error?.status || '').trim();
+      } catch (_) {
+        rawMsg = String(errTxt || '').replace(/\s+/g, ' ').trim();
+      }
+      const combined = `${rawStatus} ${rawMsg}`;
+      const isKeyExpired = /API_KEY_EXPIRED|API key expired/i.test(combined);
+      const isKeyInvalid = status === 401 || /API_KEY_INVALID|API key not valid|INVALID_API_KEY/i.test(combined);
+      const isPermDenied = status === 403 || /PERMISSION_DENIED|CONSUMER_SUSPENDED|BILLING/i.test(combined);
+      const isQuota = status === 429 || /RESOURCE_EXHAUSTED|QUOTA/i.test(combined);
+      const isKeyError = isKeyExpired || isKeyInvalid || isPermDenied;
+      const shortMsg = rawMsg.slice(0, 120);
+      let friendly = '';
+      if (isKeyExpired) {
+        friendly = `API Key đã hết hạn (HTTP ${status}) — bố mẹ tạo hoặc dán Key mới trong Cài đặt`;
+      } else if (isKeyInvalid) {
+        friendly = `Gemini API Key không đúng (HTTP ${status}) — kiểm tra lại Key trong Cài đặt`;
+      } else if (isPermDenied) {
+        friendly = `API Key bị từ chối quyền (HTTP ${status}${shortMsg ? ': ' + shortMsg : ''})`;
+      } else if (isQuota) {
+        friendly = `API Key tạm hết hạn mức (HTTP 429${shortMsg ? ': ' + shortMsg : ''})`;
+      } else {
+        friendly = `HTTP ${status}${model ? ' [' + model + ']' : ''}${shortMsg ? ': ' + shortMsg : ''}`;
+      }
+      return { friendly, rawMsg: shortMsg, isKeyError, isQuota, status };
+    }
+
+    function getGeminiModelChain(preferred, keyForCache = '') {
+      const defaults = [
+        'gemini-flash-lite-latest',
+        'gemini-flash-latest',
+        'gemini-3.5-flash-lite',
+        'gemini-3.6-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-2.0-flash'
+      ];
+      const cached = keyForCache ? GeminiModelDiscovery.getCached(keyForCache) : { models: [], lastWorking: '' };
+      const ordered = [];
+      const pushUnique = (m) => {
+        const clean = String(m || '').trim();
+        if (clean && !ordered.includes(clean)) ordered.push(clean);
+      };
+      if (cached.lastWorking) pushUnique(cached.lastWorking);
+      if (preferred && /^gemini-[a-z0-9.\-]+$/i.test(preferred)) pushUnique(preferred);
+      cached.models.forEach(pushUnique);
+      defaults.forEach(pushUnique);
+      return ordered.slice(0, 8);
+    }
+
+    function buildGeminiGenConfig(model, baseCfg, relaxed = false) {
+      if (relaxed) {
+        return { temperature: (baseCfg && typeof baseCfg.temperature === 'number') ? baseCfg.temperature : 0.1 };
+      }
       const cfg = { ...baseCfg };
-      // CRITICAL: Disable thinking tokens on Gemini 2.5+ models so voice transcription & JSON replies return in <0.6s and NEVER put thought text in parts[0]!
-      if (/gemini-2\.5|gemini-3/i.test(String(model || ''))) {
+      // Only send thinkingBudget:0 on explicit Gemini 2.5 models (newer Gemini 3.x / aliases may reject thinkingBudget:0 with HTTP 400; extractGeminiReplyText already strips thought parts!)
+      if (/^gemini-2\.5/i.test(String(model || ''))) {
         cfg.thinkingConfig = { thinkingBudget: 0 };
       }
       return cfg;
@@ -8995,11 +9150,61 @@
       return parts.filter(p => p && typeof p.text === 'string').map(p => p.text).join('\n').trim();
     }
 
+    // Normalize non-WAV MediaRecorder blobs (especially iOS Safari audio/mp4 which Gemini REST inline_data rejects with HTTP 400!) into standard 16kHz PCM WAV
+    async function decodeBlobToWav16k(blob) {
+      if (!blob || blob.size < 200) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      let ctx = null;
+      try {
+        const arr = await blob.arrayBuffer();
+        if (!arr || arr.byteLength < 200) return null;
+        ctx = new AC();
+        const audioBuf = await new Promise((resolve, reject) => {
+          let settled = false;
+          const ok = (b) => { if (!settled) { settled = true; resolve(b); } };
+          const fail = (e) => { if (!settled) { settled = true; reject(e); } };
+          try {
+            const p = ctx.decodeAudioData(arr.slice(0), ok, fail);
+            if (p && typeof p.then === 'function') p.then(ok, fail);
+          } catch (e) { fail(e); }
+        });
+        if (!audioBuf || !audioBuf.length) return null;
+        const ch0 = audioBuf.getChannelData(0);
+        const samples16k = downsampleTo16k([ch0], audioBuf.sampleRate || 48000);
+        if (!samples16k || samples16k.length < 1600) return null;
+        return encodeWav16k(samples16k);
+      } catch (_) {
+        return null;
+      } finally {
+        if (ctx) { try { ctx.close(); } catch (_) {} }
+      }
+    }
+
+    function normalizeGeminiAudioMime(mime) {
+      const raw = String(mime || '').split(';')[0].trim().toLowerCase();
+      if (!raw || raw === 'application/octet-stream') return 'audio/wav';
+      // Gemini Developer API does NOT accept 'audio/mp4' for standalone inline audio — map to 'audio/aac' (or 'audio/m4a') if WAV conversion wasn't possible
+      if (raw === 'audio/mp4' || raw === 'audio/x-m4a') return 'audio/aac';
+      if (raw === 'audio/wave' || raw === 'audio/x-wav') return 'audio/wav';
+      return raw;
+    }
+
     async function transcribeWithGeminiAudio(blob, mime, langMode = 'en') {
       if (!state.apiKey || !blob || blob.size < 200) return { text: '', lang: '' };
-      const b64 = await blobToBase64(blob);
-      const cleanMime = (mime || blob.type || 'audio/wav').split(';')[0] || 'audio/wav';
-      const models = getGeminiModelChain(state.aiModel);
+      let workBlob = blob;
+      let rawMime = String(mime || blob.type || 'audio/wav').split(';')[0].trim().toLowerCase();
+      if (rawMime !== 'audio/wav' && rawMime !== 'audio/wave' && rawMime !== 'audio/x-wav') {
+        const wavConverted = await decodeBlobToWav16k(blob);
+        if (wavConverted && wavConverted.size >= 400) {
+          workBlob = wavConverted;
+          rawMime = 'audio/wav';
+        }
+      }
+      const b64 = String(await blobToBase64(workBlob) || '').replace(/\s+/g, '');
+      if (!b64 || b64.length < 120) return { text: '', lang: '' };
+
+      const cleanMime = normalizeGeminiAudioMime(rawMime);
       const childN = state.childName || 'Lita';
       const promptTxt = langMode === 'auto'
         ? `Listen carefully to the speech in this audio (spoken by a 7-year-old Vietnamese child named Tuệ Nhi / ${childN} or her parent talking with Pika). They may speak EITHER English OR Vietnamese (or mix both). STRICTLY transcribe EXACTLY what was spoken in its ORIGINAL spoken language — NEVER translate Vietnamese into English and NEVER translate English into Vietnamese! If the speaker speaks Vietnamese, output exact standard Vietnamese with full diacritics and set "lang": "vi". If the speaker speaks English, output exact English words and set "lang": "en". Recognise common names "Pika", "${childN}", "Tuệ Nhi". Return ONLY JSON: {"text": "exact spoken text", "lang": "en"|"vi"|"mixed"}. If truly only silence/noise, return {"text": "", "lang": ""}.`
@@ -9007,63 +9212,125 @@
           ? `Listen carefully to the speech in this audio (spoken by a Vietnamese child named ${childN} or parent talking with Pika, even if short or soft). Transcribe the EXACT spoken words. If Vietnamese, use exact standard Vietnamese with full diacritics (e.g. "Con thích con mèo", "Xin chào Pika"). If English, transcribe exact English words. Return ONLY JSON: {"text": "exact spoken text", "lang": "vi"|"en"|"mixed"}. Do NOT output timestamps. If truly only silence/noise, return {"text": "", "lang": ""}.`
           : `Listen carefully to the English speech in this audio (spoken by a Vietnamese child named ${childN} or parent practicing English with Pika). Return ONLY JSON: {"text": "exact spoken english words", "lang": "en"}. Do NOT output timestamps. If only silence/noise, return {"text": "", "lang": ""}.`);
 
-      let lastErr = '';
-      let hadValidResponse = false;
-
-      for (const model of models) {
+      const parseTranscribeText = (raw) => {
+        const cleaned = String(raw || '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        let textOut = '';
+        let langOut = '';
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { inline_data: { mime_type: cleanMime, data: b64 } },
-                  { text: promptTxt }
-                ]
-              }],
-              generationConfig: buildGeminiGenConfig(model, { temperature: 0.1, responseMimeType: 'application/json' })
-            })
-          });
-          if (!res.ok) {
-            const errTxt = await res.text().catch(() => '');
-            lastErr = `HTTP ${res.status}${errTxt.includes('API_KEY') || res.status === 400 || res.status === 403 ? ' (kiểm tra lại Gemini API Key)' : ''}`;
-            continue;
+          const parsed = JSON.parse(cleaned);
+          textOut = String(parsed?.text || '').trim();
+          langOut = String(parsed?.lang || '').trim().toLowerCase();
+        } catch (_) {
+          const m = cleaned.match(/\{[\s\S]*\}/);
+          if (m) {
+            try {
+              const parsed2 = JSON.parse(m[0]);
+              textOut = String(parsed2?.text || '').trim();
+              langOut = String(parsed2?.lang || '').trim().toLowerCase();
+            } catch (_) {}
           }
-          const data = await res.json();
-          const raw = extractGeminiReplyText(data);
-          hadValidResponse = true;
-          if (!raw) continue;
-          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-          let textOut = '';
-          let langOut = '';
+          if (!textOut && cleaned.length < 180 && !cleaned.startsWith('{')) {
+            textOut = cleaned.replace(/^["']|["']$/g, '').trim();
+          }
+        }
+        return { text: textOut, lang: langOut };
+      };
+
+      const sendOne = async (model, sendMime, relaxed) => {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        return fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inline_data: { mime_type: sendMime, data: b64 } },
+                { text: promptTxt }
+              ]
+            }],
+            generationConfig: buildGeminiGenConfig(model, { temperature: 0.1, responseMimeType: 'application/json' }, relaxed)
+          })
+        }, 14000);
+      };
+
+      let lastErrObj = null;
+      let hadValidResponse = false;
+      const tried = new Set();
+
+      const runModelList = async (modelList) => {
+        for (const model of modelList) {
+          if (tried.has(model)) continue;
+          tried.add(model);
           try {
-            const parsed = JSON.parse(cleaned);
-            textOut = String(parsed?.text || '').trim();
-            langOut = String(parsed?.lang || '').trim().toLowerCase();
-          } catch (_) {
-            const m = cleaned.match(/\{[\s\S]*\}/);
-            if (m) {
-              try {
-                const parsed2 = JSON.parse(m[0]);
-                textOut = String(parsed2?.text || '').trim();
-                langOut = String(parsed2?.lang || '').trim().toLowerCase();
-              } catch (_) {}
+            let res = await sendOne(model, cleanMime, false);
+            if (!res.ok && res.status === 400) {
+              const errTxt0 = await res.text().catch(() => '');
+              const parsed0 = parseGeminiHttpError(res.status, errTxt0, model);
+              if (parsed0.isKeyError) {
+                const e = new Error(parsed0.friendly);
+                e.isKeyError = true;
+                throw e;
+              }
+              // Auto-retry same model with minimal payload (no thinkingConfig, no responseMimeType) & alternate audio MIME if applicable
+              const altMime = cleanMime === 'audio/aac' ? 'audio/m4a' : cleanMime;
+              res = await sendOne(model, altMime, true);
+              if (!res.ok) {
+                const errTxt1 = await res.text().catch(() => '');
+                const parsed1 = parseGeminiHttpError(res.status, errTxt1, model);
+                lastErrObj = parsed1;
+                if (parsed1.isKeyError) {
+                  const e = new Error(parsed1.friendly);
+                  e.isKeyError = true;
+                  throw e;
+                }
+                continue;
+              }
+            } else if (!res.ok) {
+              const errTxt = await res.text().catch(() => '');
+              const parsedErr = parseGeminiHttpError(res.status, errTxt, model);
+              lastErrObj = parsedErr;
+              if (parsedErr.isKeyError) {
+                const e = new Error(parsedErr.friendly);
+                e.isKeyError = true;
+                throw e;
+              }
+              continue;
             }
-            if (!textOut && cleaned.length < 180 && !cleaned.startsWith('{')) {
-              textOut = cleaned.replace(/^["']|["']$/g, '').trim();
-            }
+            const data = await res.json();
+            const raw = extractGeminiReplyText(data);
+            hadValidResponse = true;
+            GeminiModelDiscovery.noteSuccess(state.apiKey, model);
+            if (!raw) continue;
+            const out = parseTranscribeText(raw);
+            if (out.text) return out;
+            return { text: '', lang: '' };
+          } catch (err) {
+            if (err && err.isKeyError) throw err;
+            lastErrObj = { friendly: (err && err.message) ? err.message : 'Lỗi kết nối mạng', isKeyError: false };
           }
-          if (textOut) return { text: textOut, lang: langOut };
-          return { text: '', lang: '' };
-        } catch (err) {
-          lastErr = (err && err.message) ? err.message : 'Lỗi kết nối mạng';
+        }
+        return null;
+      };
+
+      const initialModels = getGeminiModelChain(state.aiModel, state.apiKey);
+      const firstPass = await runModelList(initialModels);
+      if (firstPass !== null) return firstPass;
+
+      // Auto-discover currently active Gemini models on this API Key if the static list failed (handles retired 2.x/2.5 models automatically!)
+      if (!hadValidResponse && (!lastErrObj || !lastErrObj.isKeyError)) {
+        const discovered = await GeminiModelDiscovery.discover(state.apiKey, true);
+        const freshModels = discovered.filter(m => !tried.has(m));
+        if (freshModels.length) {
+          const secondPass = await runModelList(freshModels);
+          if (secondPass !== null) return secondPass;
         }
       }
 
-      if (!hadValidResponse && lastErr) {
-        throw new Error(lastErr);
+      if (!hadValidResponse && lastErrObj && lastErrObj.friendly) {
+        const e = new Error(lastErrObj.friendly);
+        if (lastErrObj.isKeyError) e.isKeyError = true;
+        if (lastErrObj.isQuota) e.isQuota = true;
+        throw e;
       }
       return { text: '', lang: '' };
     }
@@ -9074,6 +9341,7 @@
       mode: 'stt', // 'stt' | 'gemini-audio' | 'whisper'
       langMode: 'en', // 'en' | 'vi' | 'auto'
       lastDetectedLang: '',
+      _sessionGeminiKeyBroken: false,
       lastMicReleaseTs: 0,
       lastOpts: null,
       recognition: null,
@@ -9215,12 +9483,37 @@
           return;
         }
 
-        const pref = state.voiceEnginePref || 'auto';
+        const pref = (opts && opts.forceEngine) ? opts.forceEngine : (state.voiceEnginePref || 'auto');
+
+        // Explicit browser direct STT override (e.g. one-tap rescue button when Gemini Key is expired/offline)
+        if (pref === 'stt') {
+          if (this.isSupported() && !Platform.isInApp) {
+            this.mode = 'stt';
+            this._spawnRecognition();
+            clearTimeout(this.startWatchdog);
+            this.startWatchdog = setTimeout(() => {
+              if (this.active && !this.startedOk && this.mode === 'stt') {
+                $('liveStatusText').textContent = '⚠️ Micro trình duyệt chưa khởi động được';
+                this._showDiag('⚠️ Micro trình duyệt chưa khởi động được! Bố mẹ kiểm tra quyền Micro cho Safari/Chrome hoặc gõ tạm ở ô bên dưới nhé!');
+              }
+            }, 2500);
+            if (state.micMode === 'auto4s') {
+              $('countdownWrap').style.display = 'block';
+              this._resetTimer(8000, isAuto ? 'Chờ bé nói Anh / Việt' : (isVi ? 'Chờ bé nói tiếng Việt' : 'Chờ bé bắt đầu'));
+            } else {
+              $('countdownWrap').style.display = 'none';
+              $('liveTimerLabel').textContent = '✋ Tự bấm dừng khi nói xong';
+            }
+            return;
+          }
+          this._showDiag('⚠️ Trình duyệt hiện tại không hỗ trợ Micro trực tiếp. Bố mẹ mở bằng <strong>Safari / Chrome</strong> hoặc kiểm tra <strong>Gemini API Key</strong> nhé!');
+          return;
+        }
 
         // Special routing for Bilingual Auto (EN+VI) and Vietnamese speech modes:
         // Always prefer Gemini AI Audio when API Key is set (listens to BOTH English & Vietnamese in 1 tap!)
         if (isAuto || isVi) {
-          const preferGeminiBilingual = state.apiKey && this.canRecordAudio() && (isAuto || pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
+          const preferGeminiBilingual = state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken && (isAuto || pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
           if (preferGeminiBilingual) {
             this._startPcmMode('gemini-audio');
             return;
@@ -9281,24 +9574,27 @@
         }
 
         // 4. Smart Auto Mode:
-        // On iPhone/iPad (iOS Safari/Chrome/PWA), Apple webkitSpeechRecognition frequently stays silent for en-US on VN devices,
-        // whereas getUserMedia mic works 100%! So automatically use PCM WAV -> Gemini AI (if Key) or Free Whisper AI (if no Key)!
+        // On iPhone/iPad (iOS Safari/Chrome/PWA), use PCM WAV -> Gemini AI when API Key is healthy;
+        // if no Key (or Key broken), gracefully use Safari Web Speech STT if supported, otherwise Free Whisper AI!
         if (pref === 'auto') {
+          if (Platform.isInApp && !this.canRecordAudio()) {
+            this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
+            return;
+          }
           if (Platform.isIOS || !this.isSupported() || Platform.isInApp) {
-            if (state.apiKey && this.canRecordAudio()) {
+            if (state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken) {
               this._startPcmMode('gemini-audio');
               return;
             }
-            if (!state.apiKey && !this.isSupported() && this.canRecordAudio()) {
+            if (!this.isSupported() && this.canRecordAudio()) {
               this._startPcmMode('whisper');
               return;
             }
-            if (Platform.isInApp && !this.canRecordAudio()) {
+            if (!this.isSupported()) {
               this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
               return;
             }
-            this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
-            return;
+            // Fall through cleanly to native Safari/browser Web Speech STT below!
           }
         }
 
@@ -10003,16 +10299,30 @@
               : (isVi
                 ? `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang nghe Tiếng Việt &amp; dịch sang Anh...</span>`
                 : `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`);
-            let aiRes = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
-            text = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
-            detectedLang = (aiRes && typeof aiRes === 'object') ? (aiRes.lang || '') : '';
-            // Auto-rescue: if PCM WAV came back empty (common on iOS Safari after TTS) and we have a separate MediaRecorder MP4/WebM recording, retry immediately with backupBlob!
-            if (!text && sendBlob === wavBlob && backupBlob && backupBlob.size > 800) {
-              const bMime = backupMime || backupBlob.type || (Platform.isIOS ? 'audio/mp4' : 'audio/webm');
-              aiRes = await transcribeWithGeminiAudio(backupBlob, bMime, this.langMode);
+            let aiRes = null;
+            let primaryErr = null;
+            try {
+              aiRes = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
               text = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
               detectedLang = (aiRes && typeof aiRes === 'object') ? (aiRes.lang || '') : '';
+            } catch (e1) {
+              primaryErr = e1;
+              if (e1 && e1.isKeyError) throw e1;
             }
+            // Auto-rescue: if primary WAV failed (non-key error) or came back empty, immediately retry with MediaRecorder backupBlob (auto-converted to WAV 16kHz)!
+            if (!text && sendBlob === wavBlob && backupBlob && backupBlob.size > 800) {
+              try {
+                const bMime = backupMime || backupBlob.type || (Platform.isIOS ? 'audio/mp4' : 'audio/webm');
+                aiRes = await transcribeWithGeminiAudio(backupBlob, bMime, this.langMode);
+                text = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
+                detectedLang = (aiRes && typeof aiRes === 'object') ? (aiRes.lang || '') : '';
+                primaryErr = null;
+              } catch (e2) {
+                if (!primaryErr || (e2 && e2.isKeyError)) primaryErr = e2;
+              }
+            }
+            if (!text && primaryErr) throw primaryErr;
+            this._sessionGeminiKeyBroken = false;
             this.lastDetectedLang = detectedLang;
           } else {
             if (!WhisperLocal.pipe) {
@@ -10031,7 +10341,22 @@
           console.warn('AI transcribe error:', err);
           if (unsub) unsub();
           this.finishing = false;
-          this._showDiag('❌ Lỗi xử lý AI nghe: ' + escapeHtml(err.message || err) + '. Bố mẹ kiểm tra mạng/Key rồi bấm <strong>🔄 Thử lại</strong> nhé!');
+          if (err && err.isKeyError) this._sessionGeminiKeyBroken = true;
+          const errDetail = escapeHtml((err && err.message) ? err.message : String(err || 'Không rõ nguyên nhân'));
+          const btns = [];
+          if (this.isSupported() && !Platform.isInApp) {
+            btns.push(`<button class="btn btn-green btn-sm" type="button" onclick="VoiceEngine.switchToDirectSttAndRetry()">🎙️ Dùng Micro trực tiếp (Không cần AI Key)</button>`);
+          }
+          btns.push(`<button class="btn btn-blue btn-sm" type="button" onclick="openSettingsAndTestKey()">⚙️ Kiểm tra / Đổi API Key</button>`);
+          if (audioUrl) {
+            btns.push(`<button class="btn btn-soft btn-sm" type="button" onclick="playLoudBlobUrl('${audioUrl}')">▶️ Nghe lại đoạn vừa thu</button>`);
+          }
+          $('liveStatusText').textContent = (err && err.isKeyError)
+            ? '🔴 Lỗi Gemini API Key'
+            : '🔴 AI nghe gặp sự cố kết nối';
+          this._showDiag(
+            `❌ <strong>Lỗi xử lý AI nghe:</strong> ${errDetail}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${btns.join('')}</div>`
+          );
           return;
         }
         if (unsub) unsub();
@@ -10083,6 +10408,14 @@
         this._cleanupAndEmit(finalText, false, false);
       },
 
+      switchToDirectSttAndRetry() {
+        const cb = this.lastCallback;
+        const opts = Object.assign({}, this.lastOpts || {}, { forceEngine: 'stt' });
+        this.cancel();
+        this._stopStream(true);
+        if (cb) this.start(cb, opts);
+      },
+
       cancel() {
         const panelOpen = $('liveVoicePanel').classList.contains('active');
         if (!this.active && !panelOpen) return;
@@ -10131,9 +10464,13 @@
             if (!wasCancelled && !isManualText && currentMode === 'gemini-audio') {
               $('liveStatusText').textContent = '🤖 Pika AI đang nghe & chấm điểm...';
               $('liveTranscript').innerHTML = '<span class="interim">⏳ Đang phân tích giọng bé...</span>';
-              const aiRes = await transcribeWithGeminiAudio(blob, mime, this.langMode);
-              const aiText = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
-              closeAndDeliver(aiText, url);
+              try {
+                const aiRes = await transcribeWithGeminiAudio(blob, mime, this.langMode);
+                const aiText = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
+                closeAndDeliver(aiText, url);
+              } catch (_) {
+                closeAndDeliver('', url);
+              }
             } else {
               closeAndDeliver(transcript, url);
             }
@@ -10152,6 +10489,18 @@
         }
       }
     };
+
+    function openSettingsAndTestKey() {
+      VoiceEngine.cancel();
+      $('btnSettings').click();
+      setTimeout(() => {
+        if ($('apiKeyInput').value.trim()) {
+          $('btnTestKey').click();
+        } else {
+          $('apiKeyInput').focus();
+        }
+      }, 150);
+    }
 
     $('btnVoiceDone').onclick = () => VoiceEngine.finish();
     $('btnVoiceCancel').onclick = () => VoiceEngine.cancel();
@@ -10616,36 +10965,81 @@
       const key = overrideKey !== undefined ? overrideKey : state.apiKey;
       if (!key) return null;
 
-      const models = getGeminiModelChain(overrideModel || state.aiModel);
+      const sendOne = async (model, relaxed) => {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        return fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: buildGeminiGenConfig(model, { temperature: 0.7, responseMimeType: 'application/json' }, relaxed)
+          })
+        }, 16000);
+      };
+
+      const parseJsonReply = (raw) => {
+        const cleaned = String(raw || '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        try { return JSON.parse(cleaned); } catch (_) {
+          const m = cleaned.match(/\{[\s\S]*\}/);
+          if (m) return JSON.parse(m[0]);
+          throw new Error('Phản hồi AI không phải JSON hợp lệ');
+        }
+      };
 
       let lastErr = null;
-      for (const model of models) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: buildGeminiGenConfig(model, { temperature: 0.7, responseMimeType: 'application/json' })
-            })
-          });
-          if (!res.ok) {
-            const errTxt = await res.text().catch(() => '');
-            lastErr = new Error(`HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 120) : ''}`);
-            if (res.status === 400 || res.status === 403 || res.status === 401) {
-              // Bad API key or permission error -> don't retry other models
-              if (/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(errTxt)) throw lastErr;
+      const tried = new Set();
+
+      const runList = async (list) => {
+        for (const model of list) {
+          if (tried.has(model)) continue;
+          tried.add(model);
+          try {
+            let res = await sendOne(model, false);
+            if (!res.ok && res.status === 400) {
+              const errTxt0 = await res.text().catch(() => '');
+              const p0 = parseGeminiHttpError(res.status, errTxt0, model);
+              if (p0.isKeyError) {
+                const e = new Error(p0.friendly);
+                e.isKeyError = true;
+                throw e;
+              }
+              res = await sendOne(model, true);
+              if (!res.ok) {
+                const errTxt1 = await res.text().catch(() => '');
+                const p1 = parseGeminiHttpError(res.status, errTxt1, model);
+                lastErr = new Error(p1.friendly);
+                if (p1.isKeyError) { lastErr.isKeyError = true; throw lastErr; }
+                continue;
+              }
+            } else if (!res.ok) {
+              const errTxt = await res.text().catch(() => '');
+              const p = parseGeminiHttpError(res.status, errTxt, model);
+              lastErr = new Error(p.friendly);
+              if (p.isKeyError) { lastErr.isKeyError = true; throw lastErr; }
+              continue;
             }
-            continue;
+            const data = await res.json();
+            const raw = extractGeminiReplyText(data);
+            const parsed = parseJsonReply(raw);
+            GeminiModelDiscovery.noteSuccess(key, model);
+            return parsed;
+          } catch (err) {
+            lastErr = err;
+            if (err && err.isKeyError) throw err;
           }
-          const data = await res.json();
-          const raw = extractGeminiReplyText(data);
-          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-          return JSON.parse(cleaned);
-        } catch (err) {
-          lastErr = err;
-          if (/API_KEY_INVALID|API key not valid/i.test(String(err))) throw err;
+        }
+        return null;
+      };
+
+      const first = await runList(getGeminiModelChain(overrideModel || state.aiModel, key));
+      if (first !== null) return first;
+
+      if (!lastErr || !lastErr.isKeyError) {
+        const discovered = await GeminiModelDiscovery.discover(key, true);
+        const fresh = discovered.filter(m => !tried.has(m));
+        if (fresh.length) {
+          const second = await runList(fresh);
+          if (second !== null) return second;
         }
       }
       throw lastErr || new Error('Không kết nối được Gemini API');
@@ -12412,37 +12806,57 @@ Return ONLY valid JSON:
   "suggestions": ["3 very short English reply ideas about the photo"]
 }`;
 
-      const models = getGeminiModelChain(state.aiModel);
+      const models = getGeminiModelChain(state.aiModel, state.apiKey);
       let lastErr = null;
-      for (const model of models) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } },
-                  { text: promptTxt }
-                ]
-              }],
-              generationConfig: buildGeminiGenConfig(model, { temperature: 0.5, responseMimeType: 'application/json' })
-            })
-          });
-          if (!res.ok) {
-            lastErr = new Error('HTTP ' + res.status);
-            continue;
+      const tried = new Set();
+      const runPhotoModels = async (list) => {
+        for (const model of list) {
+          if (tried.has(model)) continue;
+          tried.add(model);
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+            const sendPhoto = (relaxed) => fetchWithTimeout(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } },
+                    { text: promptTxt }
+                  ]
+                }],
+                generationConfig: buildGeminiGenConfig(model, { temperature: 0.5, responseMimeType: 'application/json' }, relaxed)
+              })
+            }, 16000);
+            let res = await sendPhoto(false);
+            if (!res.ok && res.status === 400) {
+              res = await sendPhoto(true);
+            }
+            if (!res.ok) {
+              const errTxt = await res.text().catch(() => '');
+              lastErr = new Error(parseGeminiHttpError(res.status, errTxt, model).friendly);
+              continue;
+            }
+            const data = await res.json();
+            const raw = extractGeminiReplyText(data);
+            const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            const m = cleaned.match(/\{[\s\S]*\}/);
+            const parsed = JSON.parse(m ? m[0] : cleaned);
+            if (parsed && (parsed.userEn || parsed.reply)) {
+              GeminiModelDiscovery.noteSuccess(state.apiKey, model);
+              return parsed;
+            }
+          } catch (err) {
+            lastErr = err;
           }
-          const data = await res.json();
-          const raw = extractGeminiReplyText(data);
-          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-          const parsed = JSON.parse(cleaned);
-          if (parsed && (parsed.userEn || parsed.reply)) return parsed;
-        } catch (err) {
-          lastErr = err;
         }
-      }
+        return null;
+      };
+      const photoOut = await runPhotoModels(models);
+      if (photoOut) return photoOut;
+      const discPhoto = await GeminiModelDiscovery.discover(state.apiKey, true);
+      const photoOut2 = await runPhotoModels(discPhoto.filter(m => !tried.has(m)));
+      if (photoOut2) return photoOut2;
       console.warn('Gemini photo vision fallback:', lastErr);
       return {
         photoDescVi: 'Pika nhận được ảnh rồi nhưng mạng hơi chậm nên chưa soi rõ hết — bạn thử gửi lại 1 lần nữa nhé!',
@@ -15680,7 +16094,15 @@ Return ONLY valid JSON:
       if (!$('viRateSelect').value) $('viRateSelect').value = '1.22';
       $('apiKeyInput').value = state.apiKey;
       $('apiKeyInput').type = 'password';
-      $('modelSelect').value = state.aiModel;
+      const selModel = $('modelSelect');
+      if (state.aiModel && !Array.from(selModel.options).some(o => o.value === state.aiModel)) {
+        const opt = document.createElement('option');
+        opt.value = state.aiModel;
+        opt.textContent = `${state.aiModel} (Tự dò từ Key)`;
+        selModel.appendChild(opt);
+      }
+      selModel.value = state.aiModel || 'gemini-flash-lite-latest';
+      if (!selModel.value) selModel.selectedIndex = 0;
       $('voiceEngineSelect').value = state.voiceEnginePref;
       $('chkSfx').checked = state.sfxEnabled;
       $('chkVietRead').checked = state.vietReadEnabled;
@@ -15714,20 +16136,37 @@ Return ONLY valid JSON:
         st.className = 'key-test-status err';
         return;
       }
-      st.textContent = '⏳ Đang kiểm tra kết nối với Gemini AI...';
+      st.textContent = '⏳ Đang dò danh sách model đang hoạt động & kiểm tra Key...';
       st.className = 'key-test-status';
       $('btnTestKey').disabled = true;
       try {
+        const discovered = await GeminiModelDiscovery.discover(key, true);
+        const sel = $('modelSelect');
+        if (discovered.length) {
+          discovered.slice(0, 4).forEach(m => {
+            if (!Array.from(sel.options).some(o => o.value === m)) {
+              const opt = document.createElement('option');
+              opt.value = m;
+              opt.textContent = `${m} (Khả dụng trên Key)`;
+              sel.appendChild(opt);
+            }
+          });
+        }
         const res = await callGemini('Return JSON {"ok": true}', key, model);
+        const activeM = GeminiModelDiscovery.getCached(key).lastWorking || discovered[0] || model;
+        if (activeM && Array.from(sel.options).some(o => o.value === activeM)) {
+          sel.value = activeM;
+        }
+        VoiceEngine._sessionGeminiKeyBroken = false;
         if (res && res.ok) {
-          st.textContent = '✅ Kết nối thành công! Key hoạt động tốt, bấm Lưu cài đặt nhé.';
+          st.textContent = `✅ Kết nối thành công với ${activeM}! Bấm Lưu cài đặt nhé.`;
           st.className = 'key-test-status ok';
         } else {
-          st.textContent = '✅ API phản hồi thành công!';
+          st.textContent = `✅ API phản hồi thành công (${activeM})!`;
           st.className = 'key-test-status ok';
         }
       } catch (err) {
-        st.textContent = '❌ Chưa kết nối được: ' + err.message;
+        st.textContent = '❌ Chưa kết nối được: ' + (err && err.message ? err.message : err);
         st.className = 'key-test-status err';
       } finally {
         $('btnTestKey').disabled = false;
@@ -15746,6 +16185,7 @@ Return ONLY valid JSON:
       state.apiKey = $('apiKeyInput').value.trim();
       state.aiModel = $('modelSelect').value;
       state.voiceEnginePref = $('voiceEngineSelect').value;
+      VoiceEngine._sessionGeminiKeyBroken = false;
       state.sfxEnabled = $('chkSfx').checked;
       state.vietReadEnabled = $('chkVietRead').checked;
       state.iosAllowRecord = $('chkIosRecord').checked;
