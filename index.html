@@ -3081,9 +3081,9 @@
       <div class="suggestions" id="chatSuggestions"></div>
 
       <div class="photo-picker-bar" id="photoPickerBar">
-        <div class="photo-picker-actions">
-          <button class="btn btn-blue btn-sm" id="btnTakePhoto" type="button" style="min-height:34px;padding:5px 11px;font-size:12.5px;">📸 Chụp ảnh mới</button>
-          <button class="btn btn-soft btn-sm" id="btnPickGallery" type="button" style="min-height:34px;padding:5px 11px;font-size:12.5px;">🖼️ Chọn từ thư viện</button>
+        <div class="photo-picker-actions" style="flex-wrap:nowrap;">
+          <button class="btn btn-blue btn-sm" id="btnTakePhoto" type="button" style="min-height:34px;padding:5px 10px;font-size:12px;flex:1;">📸 Chụp ảnh</button>
+          <button class="btn btn-soft btn-sm" id="btnPickGallery" type="button" style="min-height:34px;padding:5px 10px;font-size:12px;flex:1;">🖼️ Thư viện</button>
         </div>
         <button class="pill-btn btn-sm" id="btnClosePhotoBar" type="button" style="min-height:30px;padding:3px 9px;" title="Đóng">✕</button>
       </div>
@@ -9126,7 +9126,11 @@ Return ONLY valid JSON:
 
     $('btnChatVoice').onclick = triggerChatVoice;
     $('btnChatCamera').onclick = () => {
-      $('photoPickerBar').classList.toggle('open');
+      const bar = $('photoPickerBar');
+      bar.classList.toggle('open');
+      if (bar.classList.contains('open')) {
+        try { bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+      }
     };
     $('btnClosePhotoBar').onclick = () => $('photoPickerBar').classList.remove('open');
     $('btnTakePhoto').onclick = () => {
