@@ -601,7 +601,7 @@
       bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       margin: 0 auto;
       max-width: 640px;
-      z-index: 8000;
+      z-index: 11000;
       background: linear-gradient(135deg, #FFF5F5 0%, #FFF8E1 100%);
       border: 3px solid var(--red);
       border-radius: 22px;
@@ -1289,7 +1289,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 300;
+      z-index: 12000;
       background: radial-gradient(circle at 50% 45%, rgba(255, 214, 0, 0.30) 0%, rgba(18, 22, 52, 0.90) 64%, rgba(6, 8, 22, 0.96) 100%);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
@@ -2925,6 +2925,225 @@
       .target-sentence { font-size: 21px; }
       .chat-box { height: clamp(320px, 50dvh, 470px); }
     }
+
+    /* =====================================================
+       2-WAY RECALL QUIZ MODAL (EN -> VI & VI -> EN BY WORD)
+       ===================================================== */
+    .modal-backdrop.recall-modal {
+      z-index: 9500;
+      padding: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+    .recall-card {
+      max-width: 500px;
+      width: 100%;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF8E1 100%);
+      border: 3px solid #FF9800;
+      border-radius: 22px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 18px 46px rgba(62, 39, 35, 0.34);
+    }
+    .recall-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .recall-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #8D4E00;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .recall-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .recall-step-pill {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 5px 4px;
+      border-radius: 10px;
+      background: #FFF3C4;
+      color: #8D6E63;
+      border: 1.5px solid #FFE082;
+    }
+    .recall-step-pill.active {
+      background: linear-gradient(135deg, #FF9800, #FFB300);
+      color: #fff;
+      border-color: #E65100;
+      box-shadow: 0 3px 10px rgba(255, 152, 0, 0.30);
+    }
+    .recall-step-pill.done {
+      background: #E8F5E9;
+      color: #1B7A43;
+      border-color: #66BB6A;
+    }
+    .recall-prompt-box {
+      background: #fff;
+      border: 2.5px solid #FFD54F;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(255, 160, 0, 0.12);
+    }
+    .recall-badge-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .recall-mini-badge {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFF3E0;
+      color: #E65100;
+      border: 1.5px solid #FFCC80;
+    }
+    .recall-en-sentence {
+      font-size: 21px;
+      font-weight: 900;
+      color: #3E2723;
+      line-height: 1.4;
+      margin: 4px 0 8px;
+      word-break: break-word;
+    }
+    .recall-en-word {
+      display: inline-block;
+      padding: 2px 5px;
+      margin: 1px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .recall-en-word:hover, .recall-en-word:active {
+      background: #FFF3C4;
+      transform: scale(1.04);
+    }
+    .recall-blank-slot {
+      display: inline-block;
+      padding: 2px 10px;
+      margin: 0 3px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FFF59D, #FFD54F);
+      color: #B71C1C;
+      border: 2px dashed #E65100;
+      font-weight: 900;
+      animation: recallPulse 1.2s ease-in-out infinite;
+    }
+    .recall-solved-word {
+      display: inline-block;
+      padding: 2px 7px;
+      margin: 0 2px;
+      border-radius: 9px;
+      background: #E8F5E9;
+      color: #1B7A43;
+      border: 1.5px solid #66BB6A;
+      font-weight: 900;
+    }
+    @keyframes recallPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .recall-vi-big {
+      font-size: 23px;
+      font-weight: 900;
+      color: #1565C0;
+      background: #E3F2FD;
+      border: 2px solid #90CAF9;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 8px 0 6px;
+      line-height: 1.3;
+    }
+    .recall-hint-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #F1F8E9;
+      border: 1.5px dashed #81C784;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #2E7D32;
+      line-height: 1.45;
+    }
+    .recall-hint-box.show { display: block; }
+    .recall-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .recall-type-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .recall-type-row input {
+      flex: 1;
+      min-width: 0;
+      border: 2px solid #FFE082;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #fff;
+      color: #3E2723;
+      font-family: inherit;
+    }
+    .recall-type-row input:focus {
+      outline: none;
+      border-color: #FF9800;
+    }
+    .recall-result {
+      display: none;
+      margin-top: 11px;
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: #fff;
+      border: 2.5px solid #FFE082;
+      text-align: left;
+    }
+    .recall-result.show { display: block; }
+    .recall-result.good {
+      background: #F1FBF3;
+      border-color: #4CAF50;
+    }
+    .recall-result.fix {
+      background: #FFF8E7;
+      border-color: #FF9800;
+    }
+    .recall-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #FFE082;
+    }
+    .btn-recall-cta {
+      background: linear-gradient(135deg, #7E57C2, #5E35B1);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(94, 53, 177, 0.28);
+    }
+    .btn-recall-cta:hover { filter: brightness(1.06); }
   </style>
 </head>
 <body>
@@ -3174,6 +3393,9 @@
                 <div class="word-chips" id="teacherWordChips"></div>
                 <div id="teacherDiagBox"></div>
                 <div style="margin-top:8px;font-size:14px;font-weight:800;color:#8D4E00;" id="teacherFeedback"></div>
+                <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-recall-cta btn-sm" id="btnTeacherRecallQuiz" type="button" style="min-height:32px;padding:4px 11px;font-size:12.5px;">🧠 Pika đố nhớ câu &amp; từ!</button>
+                </div>
               </div>
             </div>
           </div>
@@ -3507,6 +3729,7 @@
             <button class="btn btn-soft btn-sm" id="btnSpeakPrev" type="button">⬅️ Trước</button>
             <button class="btn btn-soft btn-sm" id="btnSpeakNext" type="button">Tiếp ➡️</button>
             <button class="btn btn-primary btn-sm" id="btnSpeakAI" type="button">✨ Tạo câu AI</button>
+            <button class="btn btn-recall-cta btn-sm" id="btnSpeakRecallTop" type="button">🧠 Đố nhớ</button>
           </div>
         </div>
 
@@ -3533,6 +3756,9 @@
           <div class="word-chips" id="speakWordChips"></div>
           <div id="speakEndingTip"></div>
           <div style="margin-top:10px;font-size:14px;font-weight:800;color:#8D4E00;" id="speakFeedback"></div>
+          <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn btn-recall-cta btn-sm" id="btnSpeakRecallQuiz" type="button" style="min-height:34px;padding:5px 12px;font-size:12.5px;">🧠 Pika đố nhớ câu &amp; từ ngay!</button>
+          </div>
         </div>
       </div>
     </section>
@@ -3544,6 +3770,7 @@
         <div class="chat-mini-actions">
           <button class="pill-btn active" id="btnChatViMode" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;" title="Tự nhận diện Tiếng Anh và Tiếng Việt: nói Anh Pika trò chuyện, nói Việt Pika dịch và dạy đọc">🌐 Tự nhận Anh + Việt</button>
           <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="pill-btn" id="btnChatRecallQuiz" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;background:#EDE7F6;color:#4527A0;border-color:#B39DDB;font-weight:900;" title="Pika hỏi câu Tiếng Anh bất kỳ → bé trả lời Tiếng Việt → hỏi từ Tiếng Việt trả lời Tiếng Anh">🧠 Đố nhớ</button>
             <button class="pill-btn" id="btnChatHistory" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Xem và mở lại các cuộc hội thoại cũ đã lưu">📜 Lịch sử</button>
             <button class="pill-btn" id="btnHandsFree" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;">🔄 Rảnh tay</button>
             <button class="pill-btn" id="btnChatReset" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;" title="Lưu cuộc hiện tại và bắt đầu cuộc trò chuyện mới">➕ Mới</button>
@@ -3881,6 +4108,70 @@
         <button class="btn btn-soft btn-sm" id="btnClosePikaGallery" type="button" style="min-height:32px;padding:4px 10px;font-size:12px;margin-left:auto;">Đóng</button>
       </div>
       <div class="pika-gallery-grid" id="pikaGalleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- 2-WAY RECALL QUIZ MODAL (Vòng 1: Hỏi câu Tiếng Anh bất kỳ -> Bé trả lời Tiếng Việt • Vòng 2: Hỏi Tiếng Việt từng từ -> Bé trả lời Tiếng Anh chấm điểm) -->
+  <div class="modal-backdrop recall-modal" id="recallQuizModal" role="dialog" aria-modal="true" aria-labelledby="rqTitle">
+    <div class="recall-card">
+      <div class="recall-top">
+        <h3 class="recall-title" id="rqTitle">🧠 Pika Đố Nhớ 2 Chiều!</h3>
+        <button class="btn btn-soft btn-sm" id="btnCloseRecallQuiz" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">✕ Đóng</button>
+      </div>
+
+      <div class="recall-steps">
+        <div class="recall-step-pill active" id="rqStep1">1️⃣ Anh → Việt</div>
+        <div class="recall-step-pill" id="rqStep2">2️⃣ Việt → Anh (từ)</div>
+        <div class="recall-step-pill" id="rqStep3">🏆 Tổng kết</div>
+      </div>
+
+      <!-- STAGE 1 & STAGE 2 MAIN QUESTION CARD -->
+      <div class="recall-prompt-box" id="rqMainBox">
+        <div class="recall-badge-row">
+          <span class="recall-mini-badge" id="rqModeBadge">🎲 Câu Tiếng Anh bất kỳ</span>
+          <span class="recall-mini-badge" id="rqProgressBadge" style="background:#E3F2FD;color:#1565C0;border-color:#90CAF9;">Vòng 1 / 2</span>
+        </div>
+
+        <div id="rqInstruction" style="font-size:13px;font-weight:800;color:#6D4C41;line-height:1.4;margin-bottom:6px;">
+          Pika đố Lita nhé! Câu Tiếng Anh dưới đây nghĩa Tiếng Việt là gì nào?
+        </div>
+
+        <div class="recall-en-sentence" id="rqEnDisplay"></div>
+        <div id="rqContextVi" style="display:none;font-size:13px;font-weight:800;color:#5D4037;margin-top:4px;"></div>
+
+        <div id="rqViWordWrap" style="display:none;">
+          <div style="font-size:12.5px;font-weight:900;color:#8D4E00;margin-top:6px;">🇻🇳 Từ này trong câu nói bằng Tiếng Anh là gì nào?</div>
+          <div class="recall-vi-big" id="rqViWordBig">"quả táo"</div>
+        </div>
+
+        <div class="recall-hint-box" id="rqHintBox"></div>
+
+        <div class="recall-actions">
+          <button class="btn btn-mic" id="btnRqMic" type="button" style="min-height:42px;padding:8px 16px;font-size:14.5px;flex:1;min-width:190px;">🎤 Trả lời Tiếng Việt!</button>
+          <button class="btn btn-blue btn-sm" id="btnRqListen" type="button" style="min-height:38px;padding:6px 12px;font-size:12.5px;">🔊 Nghe chậm</button>
+          <button class="btn btn-soft btn-sm" id="btnRqHint" type="button" style="min-height:38px;padding:6px 11px;font-size:12.5px;">💡 Gợi ý</button>
+        </div>
+
+        <div class="recall-type-row">
+          <input type="text" id="rqTextInput" placeholder="Hoặc gõ câu trả lời tiếng Việt vào đây..." autocomplete="off" />
+          <button class="btn btn-primary btn-sm" id="btnRqSubmitText" type="button" style="min-height:36px;padding:6px 12px;font-size:12.5px;flex-shrink:0;">Kiểm tra</button>
+        </div>
+      </div>
+
+      <!-- GRADING RESULT BOX -->
+      <div class="recall-result" id="rqResultBox"></div>
+
+      <!-- SUMMARY VIEW -->
+      <div class="recall-prompt-box" id="rqSummaryBox" style="display:none;"></div>
+
+      <!-- FOOTER CONTROLS -->
+      <div class="recall-footer-bar">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="pill-btn btn-sm" id="btnRqRandomNew" type="button" style="min-height:28px;padding:3px 9px;font-size:11.5px;">🎲 Đổi câu bất kỳ khác</button>
+          <button class="pill-btn btn-sm" id="btnRqUseLastRead" type="button" style="display:none;min-height:28px;padding:3px 9px;font-size:11.5px;">📌 Đố câu vừa đọc</button>
+        </div>
+        <button class="pill-btn btn-sm active" id="btnRqAutoToggle" type="button" style="min-height:28px;padding:3px 9px;font-size:11px;" title="Tự mở đố nhớ sau khi bé đọc đạt 1 câu">🧠 Tự đố sau khi đọc: BẬT</button>
+      </div>
     </div>
   </div>
 
@@ -5185,6 +5476,8 @@
       handsFree: false,
       sfxEnabled: localStorage.getItem('pika_sfx') !== '0',
       vietReadEnabled: localStorage.getItem('pika_viet_read') !== '0',
+      autoRecallQuiz: localStorage.getItem('pika_auto_recall') !== '0',
+      learnedSentences: loadJSON('pika_learned_sentences_v1', []),
       iosAllowRecord: localStorage.getItem('pika_ios_record') === '1',
       childName: localStorage.getItem('pika_child_name') || 'Lita',
       apiKey: localStorage.getItem('pika_gemini_key') || '',
@@ -5333,6 +5626,7 @@
         localStorage.setItem('pika_voice_engine', state.voiceEnginePref);
         localStorage.setItem('pika_sfx', state.sfxEnabled ? '1' : '0');
         localStorage.setItem('pika_viet_read', state.vietReadEnabled ? '1' : '0');
+        localStorage.setItem('pika_auto_recall', state.autoRecallQuiz ? '1' : '0');
         localStorage.setItem('pika_ios_record', state.iosAllowRecord ? '1' : '0');
         localStorage.setItem('pika_child_name', state.childName);
         localStorage.setItem('pika_child_age', state.childAgeWord);
@@ -9133,6 +9427,7 @@
             state.completedSpeak.push(item.id);
             renderSpeakUnits();
           }
+          rememberSentence(item.en, item.vi, 'speak');
           addStars(Math.max(2, result.stars), true);
           recordScore(result.score);
         } else if (ev.isNear) {
@@ -9145,7 +9440,18 @@
         }
         $('speakFeedback').textContent = ev.summaryText;
         $('speakScoreBox').classList.add('show');
-        speakPronCoach(ev, { fullTarget: item.en });
+        speakPronCoach(ev, {
+          fullTarget: item.en,
+          onEnd: () => {
+            if (ev.isGood && state.autoRecallQuiz && state.activeTab === 'speak' && typeof RecallQuiz !== 'undefined' && !RecallQuiz.isOpen) {
+              setTimeout(() => {
+                if (state.activeTab === 'speak' && !RecallQuiz.isOpen && !VoiceEngine.active) {
+                  RecallQuiz.openAfterReading(item.en, item.vi);
+                }
+              }, 450);
+            }
+          }
+        });
       });
     };
 
@@ -9662,24 +9968,28 @@ Return ONLY valid JSON:
         ? ''
         : `Lita bấm "🎤 Anh / Việt" nói Tiếng Anh hay Tiếng Việt đều được nhé — Pika tự nhận diện cả 2 ngôn ngữ luôn!`;
       const openerCard = appendBotMessage(opener, openerVi, openerTip, suggs);
-      const openerLineEl = openerCard ? openerCard.querySelector('.gloss-line') : null;
+      const openerLineEl = openerCard ? openerCard.querySelector('.js-bot-line') : null;
+      const openerRepeatBtn = openerCard ? openerCard.querySelector('.js-bot-repeat') : null;
       saveResumeState();
       if (!shouldSpeak) return;
       if (state.teacherMode) {
-        const firstSug = suggs[0] || '';
         speakQueue([
-          { text: opener, lang: state.accent, highlightEl: openerLineEl },
+          { text: opener, lang: state.accent, rate: 0.60, slow: true, highlightEl: openerLineEl, pauseAfterMs: 280 },
           { text: openerVi, lang: 'vi-VN' },
-          ...(firstSug && state.chatLangMode === 'en' ? [
-            { text: 'Bé có thể trả lời là:', lang: 'vi-VN' },
-            { text: firstSug, lang: state.accent, rate: 0.8 }
-          ] : [])
+          { text: `Nghe Pika đọc chậm rồi ${childGreetingName()} bấm nút màu đỏ đọc lại câu Pika để chấm điểm nhé:`, lang: 'vi-VN' },
+          ...buildSlowRepeatSegments(opener, openerLineEl, { includeFull: false })
         ], () => {
-          if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
+          if (state.handsFree && state.activeTab === 'chat') {
+            if (openerRepeatBtn) openerRepeatBtn.click();
+            else triggerChatVoice();
+          }
         });
       } else {
         speakText(opener, () => {
-          if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
+          if (state.handsFree && state.activeTab === 'chat') {
+            if (openerRepeatBtn) openerRepeatBtn.click();
+            else triggerChatVoice();
+          }
         }, null, openerLineEl);
       }
     }
@@ -9687,6 +9997,12 @@ Return ONLY valid JSON:
     function appendBotMessage(en, vi, tip, suggestions, isRestoring = false, userEcho = null) {
       state.chatHistory.push({ role: 'bot', text: en, vi: vi || '' });
       if (userEcho && userEcho.wordMap) registerDynamicWords(userEcho.wordMap);
+      if (!isRestoring && en && vi && typeof rememberSentence === 'function') {
+        rememberSentence(en, vi, 'chat');
+      }
+      if (!isRestoring && userEcho && userEcho.en && userEcho.origVi && typeof rememberSentence === 'function') {
+        rememberSentence(userEcho.en, userEcho.origVi, 'chat-echo');
+      }
       if (!isRestoring) {
         recordChatMessage({
           type: 'bot',
@@ -9711,6 +10027,7 @@ Return ONLY valid JSON:
       const echoTip = hasEcho ? (userEcho.userTip || '') : '';
       const echoHeading = hasEcho ? (userEcho.heading || '🎓 Dịch sang Tiếng Anh & Tập đọc theo Pika:') : '';
       const echoPhotoDesc = hasEcho ? (userEcho.photoDescVi || '') : '';
+      const cleanBotRead = en ? buildCleanVietReadLine(en, '') : '';
       div.innerHTML = `
         ${hasEcho ? `
           <div class="msg-user-echo" style="margin-top:0;margin-bottom:8px;">
@@ -9726,17 +10043,90 @@ Return ONLY valid JSON:
             <div class="coach-practice-result js-echo-res" style="display:none;"></div>
           </div>
         ` : ''}
-        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#8D4E00;">⚡ Pika đáp lại: <span style="font-weight:700;opacity:0.75;">(chạm từng chữ để nghe)</span></div>
+        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#8D4E00;">⚡ Pika đáp lại: <span style="font-weight:700;opacity:0.8;">(nghe rồi bấm nút đỏ đọc lại để chấm điểm!)</span></div>
         <div class="gloss-line js-bot-line">${renderGlossHtml(en, true)}</div>
+        ${cleanBotRead ? `<div class="coach-phonetic-line" style="margin-top:5px;">🗣️ Cách đọc: ${cleanBotRead.split(' • ').map(formatVietReadHtml).join(' • ')}</div>` : ''}
         ${vi ? `<div class="msg-vi">🇻🇳 ${escapeHtml(vi)}</div>` : ''}
         ${tip ? `<div class="msg-tip">💡 Mẹo nhỏ: ${escapeHtml(tip)}</div>` : ''}
-        <div class="msg-meta" style="gap:5px;">
-          <button class="pill-btn btn-sm js-speak" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">🔊 Nghe đáp</button>
-          ${vi ? `<button class="pill-btn btn-sm js-vi" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">👁️ Ẩn/Hiện dịch</button>` : ''}
+        <div class="msg-meta" style="gap:5px;margin-top:6px;">
+          <button class="pill-btn btn-sm js-speak" type="button" style="min-height:30px;padding:3px 9px;font-size:12px;">🔊 Đọc chậm</button>
+          <button class="btn btn-mic btn-sm js-bot-repeat" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">🎤 Bé đọc câu Pika &amp; chấm điểm!</button>
+          ${en ? `<button class="btn btn-recall-cta btn-sm js-bot-quiz" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px;">🧠 Đố nhớ câu &amp; từ</button>` : ''}
+          ${vi ? `<button class="pill-btn btn-sm js-vi" type="button" style="min-height:30px;padding:3px 8px;font-size:11.5px;">👁️ Dịch</button>` : ''}
         </div>
+        <div class="coach-practice-result js-bot-res" style="display:none;"></div>
       `;
       const botLineEl = div.querySelector('.js-bot-line');
-      div.querySelector('.js-speak').onclick = () => speakText(en, null, null, botLineEl);
+      const botRepeatBtn = div.querySelector('.js-bot-repeat');
+      const botResBox = div.querySelector('.js-bot-res');
+      div.querySelector('.js-speak').onclick = () => {
+        speakQueue([
+          { text: 'Con nghe Pika đọc thật chậm rồi đọc lại nhé:', lang: 'vi-VN' },
+          ...buildSlowRepeatSegments(en, botLineEl, { includeFull: true })
+        ]);
+      };
+      if (botRepeatBtn) {
+        botRepeatBtn.onclick = () => {
+          VoiceEngine.start((spokenEn) => {
+            const ev = evaluatePronunciation(en, spokenEn);
+            const sc = ev.res;
+            const stars = sc.stars ? '⭐'.repeat(sc.stars) : '💪';
+            const chips = sc.words.map(w => `<span class="word-chip ${w.status} tap-word" data-word="${escapeHtml(w.word)}">🔊 ${escapeHtml(w.word)}</span>`).join('');
+            if (botResBox) {
+              botResBox.style.display = 'block';
+              botResBox.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>🎯 Điểm đọc câu Pika (${escapeHtml(childGreetingName())}): <strong style="color:${ev.isGood ? '#1B7A43' : '#E65100'};">${sc.score}/100</strong></span>
+                  <span>${stars}</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin:3px 0;">Pika nghe: "${escapeHtml(spokenEn || '...')}"</div>
+                <div class="word-chips" style="margin-top:4px;">${chips}</div>
+                ${renderPronCoachHtml(ev)}
+                <div style="margin-top:7px;">
+                  <button class="btn btn-recall-cta btn-sm js-bot-res-quiz" type="button" style="min-height:30px;padding:4px 10px;font-size:12px;">🧠 Pika đố nhớ câu &amp; từ ngay!</button>
+                </div>
+              `;
+              const resQuizBtn = botResBox.querySelector('.js-bot-res-quiz');
+              if (resQuizBtn) resQuizBtn.onclick = () => {
+                if (typeof RecallQuiz !== 'undefined') RecallQuiz.openAfterReading(en, vi || '');
+              };
+            }
+            recordScore(sc.score);
+            if (ev.isGood) {
+              addStars(2, true);
+              if (en && vi && typeof rememberSentence === 'function') rememberSentence(en, vi, 'chat-read');
+              botRepeatBtn.textContent = `✅ Đã đọc đạt ${sc.score}/100! (Đọc lại)`;
+              setPikaState('celebrating', ev.badgeTitle, ev.summaryText);
+              speakPronCoach(ev, {
+                fullTarget: en,
+                onEnd: () => {
+                  if (state.autoRecallQuiz && state.activeTab === 'chat' && typeof RecallQuiz !== 'undefined' && !RecallQuiz.isOpen) {
+                    setTimeout(() => {
+                      if (state.activeTab === 'chat' && !RecallQuiz.isOpen && !VoiceEngine.active) {
+                        RecallQuiz.openAfterReading(en, vi || '');
+                      }
+                    }, 420);
+                  } else if (state.handsFree && state.activeTab === 'chat') {
+                    setTimeout(() => {
+                      if (state.handsFree && state.activeTab === 'chat') triggerChatVoice();
+                    }, 450);
+                  }
+                }
+              });
+            } else {
+              setPikaState('idle', ev.badgeTitle, ev.summaryText);
+              SFX.play('tryagain');
+              speakPronCoach(ev, { fullTarget: en });
+            }
+          }, { langMode: 'en' });
+        };
+      }
+      const botQuizBtn = div.querySelector('.js-bot-quiz');
+      if (botQuizBtn) {
+        botQuizBtn.onclick = () => {
+          if (typeof RecallQuiz !== 'undefined') RecallQuiz.openSpecificSentence(en, vi || '');
+        };
+      }
       const viBtn = div.querySelector('.js-vi');
       if (viBtn) viBtn.onclick = () => div.querySelector('.msg-vi').classList.toggle('hidden');
 
@@ -9770,14 +10160,22 @@ Return ONLY valid JSON:
               addStars(2, true);
               setPikaState('celebrating', ev.badgeTitle, ev.summaryText);
               triggerPikaCelebrate(sc.score);
-              // After cartoon "PIKA PIKA PIKACHUUU!" + lightning bolts, speak praise & Pika's contextual reply!
+              // After real Pikachu anime show, speak praise, then Pika's reply SLOWLY & invite child to read Pika's reply for another score!
               if (en) {
                 scheduleAfterPikaShout(() => {
                   speakQueue([
                     { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc đạt ${sc.score} điểm luôn! Và Pika đáp lại là:`, lang: 'vi-VN' },
-                    { text: en, lang: state.accent, highlightEl: botLineEl },
-                    ...(vi ? [{ text: vi, lang: 'vi-VN' }] : [])
-                  ]);
+                    { text: en, lang: state.accent, rate: 0.60, slow: true, highlightEl: botLineEl, pauseAfterMs: 280 },
+                    ...(vi ? [{ text: vi, lang: 'vi-VN' }] : []),
+                    { text: `Nghe Pika đọc chậm rồi ${childGreetingName()} bấm nút màu đỏ đọc lại câu Pika vừa đáp để chấm điểm tiếp nhé:`, lang: 'vi-VN' },
+                    ...buildSlowRepeatSegments(en, botLineEl, { includeFull: false })
+                  ], () => {
+                    if (state.handsFree && state.activeTab === 'chat' && botRepeatBtn) {
+                      setTimeout(() => {
+                        if (state.handsFree && state.activeTab === 'chat') botRepeatBtn.click();
+                      }, 350);
+                    }
+                  });
                 });
               } else {
                 speakPronCoach(ev, { fullTarget: userEcho.en });
@@ -9995,18 +10393,30 @@ Return ONLY valid JSON:
         const coachCard = appendCoachTranslationMessage(clean, coach);
         const coachLineEl = coachCard ? coachCard.querySelector('.gloss-line') : null;
         let replyLineEl = null;
+        let replyRepeatBtn = null;
         if (coach.followEn) {
           const replyCard = appendBotMessage(coach.followEn, coach.followVi || '', '', coach.suggestions || []);
-          replyLineEl = replyCard ? replyCard.querySelector('.gloss-line') : null;
+          replyLineEl = replyCard ? replyCard.querySelector('.js-bot-line') : null;
+          replyRepeatBtn = replyCard ? replyCard.querySelector('.js-bot-repeat') : null;
         }
         addStars(1, false);
         setPikaState('speaking', '⚡ Pika vừa trả lời & dạy câu tiếng Anh!');
         speakQueue([
-          ...(coach.followEn ? [{ text: coach.followEn, lang: state.accent, highlightEl: replyLineEl }] : []),
-          ...(coach.followVi ? [{ text: coach.followVi, lang: 'vi-VN' }] : []),
           { text: 'Câu vừa rồi nói bằng tiếng Anh là:', lang: 'vi-VN' },
-          ...buildSlowRepeatSegments(coach.en, coachLineEl, { includeFull: true })
-        ], afterSpeak);
+          ...buildSlowRepeatSegments(coach.en, coachLineEl, { includeFull: true }),
+          ...(coach.followEn ? [
+            { text: 'Và Pika đáp lại là:', lang: 'vi-VN' },
+            { text: coach.followEn, lang: state.accent, rate: 0.60, slow: true, highlightEl: replyLineEl, pauseAfterMs: 280 },
+            ...(coach.followVi ? [{ text: coach.followVi, lang: 'vi-VN' }] : []),
+            { text: `Nghe Pika đọc chậm rồi ${childGreetingName()} bấm nút màu đỏ đọc lại câu Pika để chấm điểm nhé:`, lang: 'vi-VN' },
+            ...buildSlowRepeatSegments(coach.followEn, replyLineEl, { includeFull: false })
+          ] : [])
+        ], () => {
+          if (state.handsFree && state.activeTab === 'chat') {
+            if (replyRepeatBtn) replyRepeatBtn.click();
+            else afterSpeak();
+          }
+        });
         return;
       }
 
@@ -10054,6 +10464,7 @@ Return ONLY valid JSON:
       const userEcho = (lang === 'vi' && reply.userEn)
         ? {
           en: reply.userEn,
+          origVi: clean,
           phoneticVi: reply.userPhoneticVi || '',
           userTip: reply.userTip || '',
           wordMap: reply.wordMap || null
@@ -10063,6 +10474,17 @@ Return ONLY valid JSON:
       const echoLineEl = replyCard ? replyCard.querySelector('.js-echo-line') : null;
       const replyLineEl = replyCard ? replyCard.querySelector('.js-bot-line') : null;
       const echoRepeatBtn = replyCard ? replyCard.querySelector('.js-echo-repeat') : null;
+      const botRepeatBtn = replyCard ? replyCard.querySelector('.js-bot-repeat') : null;
+      const afterBotSpeak = () => {
+        if (state.handsFree && state.activeTab === 'chat') {
+          setTimeout(() => {
+            if (state.handsFree && state.activeTab === 'chat') {
+              if (botRepeatBtn) botRepeatBtn.click();
+              else triggerChatVoice();
+            }
+          }, 400);
+        }
+      };
 
       if (lang === 'vi' && userEcho && userEcho.en) {
         // Guide reading step-by-step: speak normal -> speak slow -> invite child to repeat & get graded!
@@ -10092,17 +10514,22 @@ Return ONLY valid JSON:
           segs.push({ text: `Gần đúng rồi, câu chuẩn hơn nên nói là:`, lang: 'vi-VN' });
           segs.push({ text: reply.userFixEn, lang: state.accent, rate: 0.52, slow: true });
         }
-        segs.push({ text: reply.reply, lang: state.accent, highlightEl: replyLineEl });
+        segs.push({ text: 'Pika đáp lại là:', lang: 'vi-VN' });
+        segs.push({ text: reply.reply, lang: state.accent, rate: 0.60, slow: true, highlightEl: replyLineEl, pauseAfterMs: 280 });
         if (reply.vi) segs.push({ text: reply.vi, lang: 'vi-VN' });
-        if (celebrated) scheduleAfterPikaShout(() => speakQueue(segs, afterSpeak));
-        else speakQueue(segs, afterSpeak);
-      } else if (reply.vi) {
-        speakQueue([
-          { text: reply.reply, lang: state.accent, highlightEl: replyLineEl },
-          { text: reply.vi, lang: 'vi-VN' }
-        ], afterSpeak);
+        segs.push({ text: `Bây giờ ${childGreetingName()} nghe Pika đọc chậm rồi bấm nút màu đỏ đọc lại câu Pika vừa trả lời để chấm điểm nhé:`, lang: 'vi-VN' });
+        segs.push(...buildSlowRepeatSegments(reply.reply, replyLineEl, { includeFull: false }));
+        setPikaState('speaking', '🎤 Nghe Pika trả lời rồi đọc lại chấm điểm!', `Bấm nút đỏ "🎤 Bé đọc câu Pika & chấm điểm!" để luyện đọc câu "${reply.reply}" nhé!`);
+        if (celebrated) scheduleAfterPikaShout(() => speakQueue(segs, afterBotSpeak));
+        else speakQueue(segs, afterBotSpeak);
       } else {
-        speakText(reply.reply, afterSpeak, null, replyLineEl);
+        setPikaState('speaking', '🎤 Nghe Pika trả lời rồi đọc lại chấm điểm!', `Bấm nút đỏ "🎤 Bé đọc câu Pika & chấm điểm!" để luyện đọc câu "${reply.reply}" nhé!`);
+        speakQueue([
+          { text: reply.reply, lang: state.accent, rate: 0.60, slow: true, highlightEl: replyLineEl, pauseAfterMs: 280 },
+          ...(reply.vi ? [{ text: reply.vi, lang: 'vi-VN' }] : []),
+          { text: `Bây giờ ${childGreetingName()} nghe chậm rồi bấm nút màu đỏ đọc lại câu Pika để chấm điểm nhé:`, lang: 'vi-VN' },
+          ...buildSlowRepeatSegments(reply.reply, replyLineEl, { includeFull: false })
+        ], afterBotSpeak);
       }
     }
 
@@ -11541,7 +11968,22 @@ Return ONLY valid JSON:
           addStars(3, true);
           recordScore(res.score);
           updateStarterBadge();
-          speakPronCoach(ev, { fullTarget: L.aEn });
+          if (typeof rememberSentence === 'function') {
+            rememberSentence(L.aEn, L.aVi, 'teacher');
+            if (L.qEn && L.qVi) rememberSentence(L.qEn, L.qVi, 'teacher');
+          }
+          speakPronCoach(ev, {
+            fullTarget: L.aEn,
+            onEnd: () => {
+              if (state.autoRecallQuiz && state.activeTab === 'starter' && state.starterSub === 'teacher' && typeof RecallQuiz !== 'undefined' && !RecallQuiz.isOpen) {
+                setTimeout(() => {
+                  if (state.activeTab === 'starter' && !RecallQuiz.isOpen && !VoiceEngine.active) {
+                    RecallQuiz.openAfterReading(L.aEn, L.aVi);
+                  }
+                }, 450);
+              }
+            }
+          });
         } else {
           $('teacherFeedback').textContent = ev.summaryText;
           setPikaState('idle', ev.badgeTitle, ev.summaryText);
@@ -14141,6 +14583,1017 @@ Return ONLY valid JSON:
     window.addEventListener('pagehide', () => {
       try { saveResumeState(); saveChatSessions(); VoiceEngine._stopStream(true); } catch (_) {}
     });
+
+    // =========================================================
+    // 14. 2-WAY RECALL QUIZ ENGINE (Hỏi câu Tiếng Anh bất kỳ -> Trả lời Tiếng Việt -> Hỏi Tiếng Việt từng từ -> Trả lời Tiếng Anh chấm điểm)
+    // =========================================================
+    function rememberSentence(en, vi, source = 'learn') {
+      const cleanEn = String(en || '').replace(/\s+/g, ' ').trim();
+      const cleanVi = String(vi || '').replace(/\s+/g, ' ').trim();
+      if (!cleanEn || !cleanVi) return;
+      if (cleanText(cleanEn).split(' ').filter(Boolean).length < 2) return;
+      const key = cleanText(cleanEn);
+      const list = Array.isArray(state.learnedSentences) ? state.learnedSentences : [];
+      const existingIdx = list.findIndex(x => cleanText(x.en) === key);
+      const entry = { en: cleanEn, vi: cleanVi, source, learnedAt: Date.now() };
+      if (existingIdx >= 0) {
+        list.splice(existingIdx, 1);
+      }
+      list.unshift(entry);
+      if (list.length > 120) list.length = 120;
+      state.learnedSentences = list;
+      saveJSON('pika_learned_sentences_v1', list);
+    }
+
+    const QUIZ_WORD_VI_OVERRIDES = {
+      hi: 'xin chào', hello: 'xin chào', morning: 'buổi sáng', afternoon: 'buổi chiều', evening: 'buổi tối',
+      today: 'hôm nay', tomorrow: 'ngày mai', yesterday: 'hôm qua', fine: 'khỏe', good: 'tốt / khỏe',
+      great: 'tuyệt vời', happy: 'vui vẻ', sad: 'buồn', tired: 'mệt', hungry: 'đói bụng', thirsty: 'khát nước',
+      name: 'cái tên', old: 'tuổi / cũ', years: 'tuổi / năm', thank: 'cảm ơn', thanks: 'cảm ơn',
+      please: 'làm ơn / xin mời', sorry: 'xin lỗi', goodbye: 'tạm biệt', bye: 'tạm biệt',
+      friend: 'người bạn', friends: 'những người bạn', school: 'trường học', class: 'lớp học',
+      teacher: 'thầy giáo / cô giáo', student: 'học sinh', book: 'quyển sách', books: 'những quyển sách',
+      bag: 'chiếc cặp', pen: 'cây bút mực', pens: 'những cây bút mực', pencil: 'bút chì', ruler: 'thước kẻ',
+      eraser: 'cục tẩy', desk: 'bàn học', chair: 'cái ghế', board: 'cái bảng',
+      red: 'màu đỏ', blue: 'màu xanh dương', green: 'màu xanh lá', yellow: 'màu vàng', pink: 'màu hồng',
+      orange: 'màu cam / quả cam', purple: 'màu tím', brown: 'màu nâu', white: 'màu trắng', black: 'màu đen',
+      apple: 'quả táo', apples: 'những quả táo', banana: 'quả chuối', bananas: 'những quả chuối',
+      milk: 'sữa', water: 'nước uống', juice: 'nước ép', rice: 'cơm', bread: 'bánh mì', cake: 'bánh ngọt',
+      egg: 'quả trứng', chicken: 'thịt gà / con gà', fish: 'con cá / món cá', pizza: 'bánh pizza',
+      cat: 'con mèo', cats: 'những con mèo', dog: 'con chó', dogs: 'những con chó', bird: 'con chim',
+      rabbit: 'con thỏ', bear: 'con gấu', lion: 'sư tử', tiger: 'con hổ', elephant: 'con voi', monkey: 'con khỉ',
+      duck: 'con vịt', frog: 'con ếch', butterfly: 'con bướm',
+      ball: 'quả bóng', doll: 'búp bê', car: 'xe ô tô', bike: 'xe đạp', kite: 'con diều', robot: 'người máy',
+      train: 'tàu hỏa', teddy: 'gấu bông', toy: 'đồ chơi', toys: 'đồ chơi',
+      like: 'thích', love: 'yêu thích', want: 'muốn', have: 'có', eat: 'ăn', drink: 'uống',
+      play: 'chơi', read: 'đọc', write: 'viết', draw: 'vẽ', sing: 'hát', dance: 'nhảy múa',
+      run: 'chạy', jump: 'nhảy lên', walk: 'đi bộ', swim: 'bơi lội', sleep: 'ngủ', look: 'nhìn', see: 'nhìn thấy',
+      open: 'mở ra', close: 'đóng lại', sit: 'ngồi', stand: 'đứng', go: 'đi', come: 'đến',
+      sunny: 'trời nắng', rainy: 'trời mưa', cloudy: 'nhiều mây', windy: 'có gió', hot: 'nóng', cold: 'lạnh', warm: 'ấm áp',
+      dad: 'bố', father: 'bố', mum: 'mẹ', mom: 'mẹ', mother: 'mẹ', sister: 'chị gái / em gái', brother: 'anh trai / em trai',
+      grandma: 'bà', grandpa: 'ông', baby: 'em bé', family: 'gia đình', home: 'nhà', house: 'ngôi nhà',
+      nice: 'đẹp / vui', meet: 'gặp gỡ', very: 'rất', big: 'to lớn', small: 'nhỏ bé', tall: 'cao', short: 'ngắn / thấp',
+      long: 'dài', new: 'mới', cute: 'dễ thương', beautiful: 'xinh đẹp', soft: 'mềm mại', fast: 'nhanh', slow: 'chậm',
+      how: 'như thế nào', what: 'cái gì', where: 'ở đâu', who: 'ai', why: 'tại sao', when: 'khi nào',
+      yes: 'có / vâng', no: 'không', favorite: 'yêu thích nhất', favourite: 'yêu thích nhất', color: 'màu sắc', colour: 'màu sắc',
+      jacket: 'áo khoác', hat: 'cái mũ', shoes: 'đôi giày', dress: 'chiếc váy', shirt: 'áo sơ mi',
+      sun: 'mặt trời', moon: 'mặt trăng', star: 'ngôi sao', sky: 'bầu trời', tree: 'cái cây', flower: 'bông hoa',
+      park: 'công viên', zoo: 'sở thú', beach: 'bãi biển', city: 'thành phố', room: 'căn phòng', bed: 'cái giường',
+      time: 'thời gian / giờ', clock: 'đồng hồ', watch: 'xem / đồng hồ đeo tay',
+      one: 'số một', two: 'số hai', three: 'số ba', four: 'số bốn', five: 'số năm', six: 'số sáu',
+      seven: 'số bảy', eight: 'số tám', nine: 'số chín', ten: 'số mười',
+      i: 'mình / con', you: 'bạn', we: 'chúng mình', they: 'họ', he: 'anh ấy / cậu ấy', she: 'cô ấy / bạn ấy',
+      my: 'của mình', your: 'của bạn'
+    };
+
+    const QUIZ_STOPWORDS = new Set([
+      'a', 'an', 'the', 'is', 'am', 'are', 'be', 'to', 'of', 'in', 'on', 'at', 'for', 'with',
+      'and', 'or', 'but', 'it', 'its', 'this', 'that', 'these', 'those', 'there', 'here',
+      'do', 'does', 'did', 'can', 'will', 'would', 'let', 'us', 'so', 'too', 'as', 'by', 'from'
+    ]);
+
+    function stripViDiacritics(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/đ/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const VI_SYNONYM_MAP = {
+      con: 'self', minh: 'self', toi: 'self', to: 'self', em: 'self', chau: 'self',
+      ban: 'you', cau: 'you', anh: 'you', chi: 'you',
+      bo: 'dad', ba: 'dad', cha: 'dad',
+      me: 'mom', ma: 'mom',
+      thich: 'like', yeu: 'like', me_v: 'like', khoai: 'like',
+      khoe: 'good', tot: 'good', on: 'good', gioi: 'good', tuyet: 'good',
+      vui: 'happy', mung: 'happy', hanh: 'happy',
+      chao: 'hello', hi: 'hello', hello: 'hello',
+      to_adj: 'big', lon: 'big', bu: 'big',
+      nho: 'small', be: 'small', ti: 'small',
+      dep: 'nice', xinh: 'nice', thuong: 'nice',
+      nhin: 'look', xem: 'look', thay: 'look',
+      an: 'eat', xoi: 'eat',
+      uong: 'drink',
+      choi: 'play',
+      hoc: 'study',
+      hoc_sinh: 'student',
+      sach: 'book', vo: 'book',
+      cap: 'bag', balo: 'bag', tui: 'bag',
+      but: 'pen', viet: 'pen',
+      truong: 'school', lop: 'school',
+      tao: 'apple',
+      chuoi: 'banana',
+      meo: 'cat',
+      cho: 'dog',
+      chim: 'bird',
+      ca: 'fish',
+      tho: 'rabbit',
+      gau: 'bear',
+      bong: 'ball', banh: 'ball',
+      bup: 'doll',
+      o_to: 'car', xe: 'car',
+      do: 'red',
+      xanh: 'bluegreen',
+      vang: 'yellow',
+      hong: 'pink',
+      cam: 'orange',
+      trang: 'white',
+      den: 'black',
+      ten: 'name',
+      tuoi: 'age',
+      hom: 'today', nay: 'today',
+      cam_on: 'thanks', on_t: 'thanks',
+      tam_biet: 'bye', biet: 'bye',
+      nang: 'sunny', mua: 'rainy', nong: 'hot', lanh: 'cold', am: 'warm',
+      nha: 'home', phong: 'room',
+      nhanh: 'fast', cham: 'slow', dai: 'long', ngan: 'short', moi: 'new',
+      bay: '7', tam: '8', chin: '9', muoi: '10', mot: '1', hai: '2', bon: '4', nam: '5', sau: '6'
+    };
+
+    const VI_NOISE_WORDS = new Set([
+      'la', 'nghia', 'da', 'a', 'nhe', 'nha', 'oi', 'thua', 'vang', 'cau', 'nay', 'tieng', 'viet',
+      'pika', 'lita', 'tue', 'nhi', 'cai', 'chiec', 'qua', 'trai', 'quyen', 'cuon', 'chu', 'bong',
+      'nhung', 'cac', 'mot', 'rat', 'lam', 'cua', 'thi', 'va', 'o', 'trong', 'tren', 'den', 'voi',
+      'nhu', 'tu', 'duoc', 'dang', 'se', 'da_t', 'roi', 'nua', 'day', 'kia', 'ay', 'nao', 'the',
+      'nhi_p', 'sao', 'mau', 'co_v', 'khong_p', 'minh_p'
+    ]);
+
+    function extractViConceptTokens(text) {
+      let norm = stripViDiacritics(text);
+      if (!norm) return [];
+      // Keep useful multi-word phrases intact before splitting
+      norm = norm
+        .replace(/\bnghia la\b/g, ' ')
+        .replace(/\bcau nay\b/g, ' ')
+        .replace(/\btieng viet\b/g, ' ')
+        .replace(/\bxin chao\b/g, ' chao ')
+        .replace(/\bcam on\b/g, ' cam_on ')
+        .replace(/\btam biet\b/g, ' tam_biet ')
+        .replace(/\bhom nay\b/g, ' hom ')
+        .replace(/\bco giao\b/g, ' giao ')
+        .replace(/\bthay giao\b/g, ' giao ')
+        .replace(/\bo to\b/g, ' o_to ')
+        .replace(/\bbup be\b/g, ' bup ')
+        .replace(/\bcon meo\b/g, ' meo ')
+        .replace(/\bcon cho\b/g, ' cho ')
+        .replace(/\bcon chim\b/g, ' chim ')
+        .replace(/\bcon ca\b/g, ' ca ')
+        .replace(/\bcon tho\b/g, ' tho ')
+        .replace(/\bcon gau\b/g, ' gau ')
+        .replace(/\bcon vit\b/g, ' vit ')
+        .replace(/\bcon ech\b/g, ' ech ')
+        .replace(/\bcon buom\b/g, ' buom ')
+        .replace(/\bqua tao\b/g, ' tao ')
+        .replace(/\btrai tao\b/g, ' tao ')
+        .replace(/\bqua chuoi\b/g, ' chuoi ')
+        .replace(/\bqua bong\b/g, ' bong ')
+        .replace(/\btrai bong\b/g, ' bong ')
+        .replace(/\bquy[e]?n sach\b/g, ' sach ')
+        .replace(/\bcuon sach\b/g, ' sach ')
+        .replace(/\bchiec cap\b/g, ' cap ')
+        .replace(/\bcai cap\b/g, ' cap ')
+        .replace(/\bbut chi\b/g, ' butchi ')
+        .replace(/\bthuoc ke\b/g, ' thuoc ')
+        .replace(/\bao khoac\b/g, ' aokhoac ')
+        .replace(/\bxe dap\b/g, ' xedap ')
+        .replace(/\bso thu\b/g, ' sothu ')
+        .replace(/\bcong vien\b/g, ' congvien ')
+        .replace(/\bbanh mi\b/g, ' banhmi ')
+        .replace(/\bnuoc ep\b/g, ' nuocep ')
+        .replace(/\bdong ho\b/g, ' dongho ')
+        .replace(/\bmat troi\b/g, ' mattroi ');
+
+      const raw = norm.split(/\s+/).filter(Boolean);
+      const out = [];
+      for (const tok of raw) {
+        if (VI_NOISE_WORDS.has(tok)) continue;
+        // Skip child name token
+        const childLow = stripViDiacritics(state.childName || 'Lita');
+        if (childLow && tok === childLow) continue;
+        const mapped = VI_SYNONYM_MAP[tok] || tok;
+        if (!out.includes(mapped)) out.push(mapped);
+      }
+      // Fallback if sentence was tiny (e.g. "Có" / "Không")
+      if (!out.length) {
+        for (const tok of raw) {
+          if (tok.length >= 1 && !out.includes(tok)) out.push(VI_SYNONYM_MAP[tok] || tok);
+        }
+      }
+      return out;
+    }
+
+    function extractQuizWordsFromSentence(enSentence, viSentence = '') {
+      const tokens = String(enSentence || '').match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
+      const childLow = String(state.childName || 'Lita').toLowerCase().trim();
+      const skipNames = new Set(['pika', 'lita', 'pikachu', 'cambridge', childLow]);
+      const seen = new Set();
+      const primary = [];
+      const secondary = [];
+
+      tokens.forEach((rawTok, tokenIdx) => {
+        const low = rawTok.toLowerCase();
+        const baseLow = low.replace(/'s$/, '');
+        if (low.length < 2 && low !== 'i') return;
+        if (skipNames.has(low) || skipNames.has(baseLow) || seen.has(low)) return;
+        seen.add(low);
+
+        // Find clean Vietnamese gloss
+        let viGloss = QUIZ_WORD_VI_OVERRIDES[low] || '';
+        if (!viGloss) {
+          const g = getWordGlossVi(rawTok);
+          if (g) viGloss = g;
+        }
+        if (!viGloss) return;
+        // Clean up messy parenthetical notes
+        viGloss = String(viGloss).replace(/\s*\([^)]*\)/g, '').trim();
+        if (!viGloss) return;
+
+        const item = {
+          en: rawTok,
+          low,
+          vi: viGloss,
+          tokenIdx,
+          ipa: getWordIpa(rawTok) || '',
+          vietRead: getWordVietRead(rawTok) || ''
+        };
+
+        if (!QUIZ_STOPWORDS.has(low) && !['i', 'you', 'my', 'your', 'we', 'he', 'she', 'they'].includes(low)) {
+          primary.push(item);
+        } else {
+          secondary.push(item);
+        }
+      });
+
+      let chosen = [...primary];
+      if (chosen.length < 2) {
+        for (const s of secondary) {
+          if (chosen.length >= 3) break;
+          chosen.push(s);
+        }
+      }
+      // Keep original sentence order and cap at 5 focused words so a Grade 2 child stays excited
+      chosen.sort((a, b) => a.tokenIdx - b.tokenIdx);
+      if (chosen.length > 5) chosen = chosen.slice(0, 5);
+      return chosen;
+    }
+
+    function evaluateVietnameseAnswerLocal(expectedVi, spokenVi, enSentence = '') {
+      const cleanSpoken = String(spokenVi || '').trim();
+      if (!cleanSpoken) {
+        return { score: 0, stars: 0, isGood: false, isGreat: false, feedbackVi: 'Pika chưa nghe thấy câu trả lời tiếng Việt của bé. Con nói to hơn một chút nhé!' };
+      }
+
+      const spokenTokens = extractViConceptTokens(cleanSpoken);
+      const expTokens = extractViConceptTokens(expectedVi);
+
+      // Also build alternative gloss tokens from the English sentence's key words (e.g. "red apples" -> ["red", "apple"])
+      const wordObjs = extractQuizWordsFromSentence(enSentence, expectedVi);
+      const enGlossTokens = [];
+      wordObjs.forEach(w => {
+        w.vi.split(/[\/,]/).forEach(part => {
+          extractViConceptTokens(part).forEach(t => {
+            if (!enGlossTokens.includes(t)) enGlossTokens.push(t);
+          });
+        });
+      });
+
+      const scoreAgainst = (refList) => {
+        if (!refList.length) return 0;
+        let hit = 0;
+        for (const r of refList) {
+          if (spokenTokens.includes(r)) {
+            hit += 1;
+          } else if (r.length >= 3 && spokenTokens.some(st => st.length >= 3 && (st.includes(r) || r.includes(st)))) {
+            hit += 0.85;
+          }
+        }
+        return hit / refList.length;
+      };
+
+      const ratioExp = scoreAgainst(expTokens);
+      const ratioEnGloss = enGlossTokens.length ? scoreAgainst(enGlossTokens) : 0;
+      // Exact normalized substring bonus
+      const normSpoken = stripViDiacritics(cleanSpoken);
+      const normExp = stripViDiacritics(expectedVi);
+      let bestRatio = Math.max(ratioExp, ratioEnGloss);
+      if (normSpoken && normExp && (normSpoken === normExp || normExp.includes(normSpoken) && normSpoken.length >= Math.min(8, normExp.length * 0.6))) {
+        bestRatio = Math.max(bestRatio, 0.96);
+      }
+
+      // Friendly Grade-2 scoring curve
+      let score = 0;
+      if (bestRatio >= 0.85) score = Math.round(92 + (bestRatio - 0.85) / 0.15 * 8);
+      else if (bestRatio >= 0.62) score = Math.round(78 + (bestRatio - 0.62) / 0.23 * 14);
+      else if (bestRatio >= 0.42) score = Math.round(65 + (bestRatio - 0.42) / 0.20 * 13);
+      else score = Math.round(bestRatio / 0.42 * 58);
+
+      score = Math.max(0, Math.min(100, score));
+      const stars = score >= 85 ? 3 : (score >= 65 ? 2 : (score >= 40 ? 1 : 0));
+      const isGood = score >= 65;
+      const isGreat = score >= 85;
+      const name = childGreetingName();
+      const feedbackVi = isGreat
+        ? `🎉 Xuất sắc quá ${name} ơi! Con hiểu chính xác nghĩa tiếng Việt của câu rồi!`
+        : (isGood
+          ? `👍 Giỏi lắm ${name}! Con hiểu đúng ý chính rồi nhé!`
+          : `💡 Gần đúng rồi ${name} cố lên! Xem nghĩa chuẩn ở dưới rồi thử nói lại hoặc sang Vòng 2 nhé!`);
+      return { score, stars, isGood, isGreat, feedbackVi };
+    }
+
+    async function evaluateVietnameseAnswerSmart(expectedVi, spokenVi, enSentence = '') {
+      const local = evaluateVietnameseAnswerLocal(expectedVi, spokenVi, enSentence);
+      // If Gemini API Key is set and local score is borderline (30..84), ask Gemini quickly (max 4s) for semantic fairness!
+      if (state.apiKey && spokenVi && local.score >= 25 && local.score < 85) {
+        try {
+          const prompt = `You are grading a 7-year-old Vietnamese Grade 2 child's Vietnamese translation of an English sentence.
+English sentence: "${enSentence}"
+Reference Vietnamese meaning: "${expectedVi}"
+Child's Vietnamese answer: "${spokenVi}"
+Be encouraging and accept natural synonyms (con/mình/tôi, bạn/cậu, bố/ba, quả/trái, etc.).
+Return strict JSON: {"score": number 0-100, "feedbackVi": "1 short warm Northern Vietnamese sentence praising or gently correcting"}`;
+          const ai = await Promise.race([
+            callGemini(prompt),
+            new Promise(resolve => setTimeout(() => resolve(null), 4000))
+          ]);
+          if (ai && typeof ai.score === 'number' && !Number.isNaN(ai.score)) {
+            const sc = Math.max(local.score, Math.max(0, Math.min(100, Math.round(ai.score))));
+            return {
+              score: sc,
+              stars: sc >= 85 ? 3 : (sc >= 65 ? 2 : (sc >= 40 ? 1 : 0)),
+              isGood: sc >= 65,
+              isGreat: sc >= 85,
+              feedbackVi: ai.feedbackVi || local.feedbackVi
+            };
+          }
+        } catch (_) {}
+      }
+      return local;
+    }
+
+    function getRecallSentencePool() {
+      const pool = [];
+      const seen = new Set();
+      const pushItem = (en, vi, priority) => {
+        const cEn = String(en || '').replace(/\s+/g, ' ').trim();
+        const cVi = String(vi || '').replace(/\s+/g, ' ').trim();
+        if (!cEn || !cVi) return;
+        const k = cleanText(cEn);
+        if (!k || seen.has(k)) return;
+        if (k.split(' ').filter(Boolean).length < 2) return;
+        const words = extractQuizWordsFromSentence(cEn, cVi);
+        if (words.length < 2) return;
+        seen.add(k);
+        pool.push({ en: cEn, vi: cVi, priority, words });
+      };
+
+      // Priority 1: Recently read / chatted sentences
+      (state.learnedSentences || []).forEach(x => pushItem(x.en, x.vi, 1));
+      (state.chatHistory || []).forEach(h => {
+        if (h.role === 'bot' && h.text && h.vi) pushItem(h.text, h.vi, 1);
+      });
+      // Priority 2: Teacher lessons & Chat topic openers
+      if (typeof TEACHER_LESSONS !== 'undefined' && Array.isArray(TEACHER_LESSONS)) {
+        TEACHER_LESSONS.forEach((_, idx) => {
+          try {
+            const L = resolveTeacherLesson(idx);
+            pushItem(L.aEn, L.aVi, 2);
+            pushItem(L.qEn, L.qVi, 2);
+          } catch (_) {}
+        });
+      }
+      (CHAT_TOPICS || []).forEach(t => {
+        if (t.opener && t.openerVi) pushItem(formatChildPlaceholder(t.opener), formatChildPlaceholder(t.openerVi), 2);
+      });
+      // Priority 3: All Speaking curriculum sentences
+      (SPEAK_ITEMS || []).forEach(it => pushItem(it.en, it.vi, 3));
+      return pool;
+    }
+
+    const RecallQuiz = {
+      isOpen: false,
+      stage: 'en2vi', // 'en2vi' | 'vi2en' | 'summary'
+      item: null,     // { en, vi, words, isRandom }
+      lastReadItem: null,
+      recentKeys: [],
+      viScore: 0,
+      viSpoken: '',
+      wordIdx: 0,
+      wordResults: [], // [{ en, vi, score, ok }]
+      hintLevel: 0,
+      _timer: null,
+
+      syncAutoToggleUI() {
+        const btn = $('btnRqAutoToggle');
+        if (!btn) return;
+        btn.classList.toggle('active', !!state.autoRecallQuiz);
+        btn.textContent = state.autoRecallQuiz ? '🧠 Tự đố sau khi đọc: BẬT' : '🧠 Tự đố sau khi đọc: TẮT';
+      },
+
+      clearTimer() {
+        if (this._timer) {
+          clearTimeout(this._timer);
+          this._timer = null;
+        }
+      },
+
+      pickRandomItem(excludeEn = '') {
+        const pool = getRecallSentencePool();
+        if (!pool.length) {
+          return {
+            en: 'I like red apples.',
+            vi: 'Mình thích những quả táo màu đỏ.',
+            words: extractQuizWordsFromSentence('I like red apples.', 'Mình thích những quả táo màu đỏ.'),
+            isRandom: true
+          };
+        }
+        const exKey = cleanText(excludeEn || '');
+        let candidates = pool.filter(p => cleanText(p.en) !== exKey && !this.recentKeys.includes(cleanText(p.en)));
+        if (!candidates.length) {
+          this.recentKeys = [];
+          candidates = pool.filter(p => cleanText(p.en) !== exKey);
+        }
+        if (!candidates.length) candidates = pool;
+
+        // 65% prefer recently learned/chatted sentences if available, 35% mix full Grade-2 pool for surprise!
+        const learnedCands = candidates.filter(c => c.priority === 1);
+        const pickFrom = (learnedCands.length >= 2 && Math.random() < 0.65) ? learnedCands : candidates;
+        const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+        return { ...chosen, isRandom: true };
+      },
+
+      openAfterReading(justReadEn, justReadVi) {
+        if (justReadEn && justReadVi) {
+          rememberSentence(justReadEn, justReadVi, 'read');
+          this.lastReadItem = {
+            en: String(justReadEn).trim(),
+            vi: String(justReadVi).trim(),
+            words: extractQuizWordsFromSentence(justReadEn, justReadVi),
+            isRandom: false
+          };
+        }
+        // Pick ANY random English sentence from learned + curriculum pool as requested!
+        const chosen = this.pickRandomItem(this.item ? this.item.en : '');
+        this._startSession(chosen);
+      },
+
+      openSpecificSentence(en, vi) {
+        const cEn = String(en || '').trim();
+        const cVi = String(vi || '').trim();
+        const words = extractQuizWordsFromSentence(cEn, cVi);
+        if (cEn && cVi && words.length >= 1) {
+          rememberSentence(cEn, cVi, 'manual');
+          const specific = { en: cEn, vi: cVi, words, isRandom: false };
+          this.lastReadItem = specific;
+          this._startSession(specific);
+        } else {
+          this.openRandom();
+        }
+      },
+
+      openRandom() {
+        const chosen = this.pickRandomItem(this.item ? this.item.en : '');
+        this._startSession(chosen);
+      },
+
+      _startSession(item) {
+        this.clearTimer();
+        stopSpeaking();
+        if (VoiceEngine.active) VoiceEngine.cancel();
+        this.item = item;
+        this.recentKeys.push(cleanText(item.en));
+        if (this.recentKeys.length > 12) this.recentKeys.shift();
+        this.stage = 'en2vi';
+        this.viScore = 0;
+        this.viSpoken = '';
+        this.wordIdx = 0;
+        this.wordResults = [];
+        this.hintLevel = 0;
+        this.isOpen = true;
+        this.syncAutoToggleUI();
+        $('recallQuizModal').classList.add('open');
+        this.renderStage1(true);
+      },
+
+      close() {
+        this.clearTimer();
+        stopSpeaking();
+        if (VoiceEngine.active) VoiceEngine.cancel();
+        this.isOpen = false;
+        $('recallQuizModal').classList.remove('open');
+      },
+
+      updateStepsUI() {
+        const s1 = $('rqStep1'), s2 = $('rqStep2'), s3 = $('rqStep3');
+        [s1, s2, s3].forEach(el => { if (el) el.classList.remove('active', 'done'); });
+        if (this.stage === 'en2vi') {
+          s1.classList.add('active');
+        } else if (this.stage === 'vi2en') {
+          s1.classList.add('done');
+          s2.classList.add('active');
+        } else {
+          s1.classList.add('done');
+          s2.classList.add('done');
+          s3.classList.add('active');
+        }
+        const useLastBtn = $('btnRqUseLastRead');
+        if (useLastBtn) {
+          const showLast = !!(this.lastReadItem && this.item && cleanText(this.lastReadItem.en) !== cleanText(this.item.en) && this.lastReadItem.words && this.lastReadItem.words.length >= 1);
+          useLastBtn.style.display = showLast ? 'inline-flex' : 'none';
+        }
+      },
+
+      renderStage1(shouldSpeak = true) {
+        this.clearTimer();
+        this.stage = 'en2vi';
+        this.hintLevel = 0;
+        this.updateStepsUI();
+        const name = childGreetingName();
+        const item = this.item;
+
+        $('rqMainBox').style.display = 'block';
+        $('rqSummaryBox').style.display = 'none';
+        $('rqResultBox').className = 'recall-result';
+        $('rqResultBox').innerHTML = '';
+        $('rqHintBox').className = 'recall-hint-box';
+        $('rqHintBox').innerHTML = '';
+        $('rqContextVi').style.display = 'none';
+        $('rqViWordWrap').style.display = 'none';
+
+        $('rqModeBadge').textContent = item.isRandom ? '🎲 Câu Tiếng Anh bất kỳ' : '📌 Ôn chính câu vừa đọc';
+        $('rqProgressBadge').textContent = 'Vòng 1 / 2 • Hỏi nghĩa Tiếng Việt';
+        $('rqInstruction').textContent = `Đố ${name} nhé! Câu Tiếng Anh dưới đây nghĩa Tiếng Việt là gì nào?`;
+
+        // Render clickable English words WITHOUT revealing Vietnamese meaning!
+        const enHtml = item.en.split(/(\s+)/).map(tok => {
+          if (!tok.trim()) return tok;
+          const cleanW = tok.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+          return `<span class="recall-en-word" data-rq-word="${escapeHtml(cleanW)}" title="Chạm nghe đọc từ này">${escapeHtml(tok)}</span>`;
+        }).join('');
+        $('rqEnDisplay').innerHTML = enHtml;
+        $('rqEnDisplay').querySelectorAll('.recall-en-word').forEach(sp => {
+          sp.onclick = () => {
+            const w = sp.dataset.rqWord;
+            if (w) speakQueue([{ text: w, lang: state.accent, rate: 0.50, slow: true }]);
+          };
+        });
+
+        $('btnRqMic').textContent = '🎤 Trả lời bằng Tiếng Việt!';
+        $('btnRqListen').textContent = '🔊 Nghe chậm câu này';
+        $('btnRqHint').textContent = '💡 Gợi ý nghĩa';
+        $('rqTextInput').value = '';
+        $('rqTextInput').placeholder = 'Hoặc gõ nghĩa Tiếng Việt vào đây...';
+
+        if (shouldSpeak) {
+          speakQueue([
+            { text: `Đố ${name} nhé! Nghe câu Tiếng Anh sau đây rồi trả lời nghĩa Tiếng Việt nhé:`, lang: 'vi-VN' },
+            ...buildSlowRepeatSegments(item.en, null, { includeFull: true }),
+            { text: `Câu này nghĩa Tiếng Việt là gì nào? Con bấm nút màu đỏ trả lời bằng tiếng Việt nhé!`, lang: 'vi-VN' }
+          ]);
+        }
+      },
+
+      async submitViAnswer(spokenVi) {
+        if (this.stage !== 'en2vi' || !this.item) return;
+        this.clearTimer();
+        const item = this.item;
+        const name = childGreetingName();
+        const resBox = $('rqResultBox');
+        resBox.className = 'recall-result show';
+        resBox.innerHTML = `<div style="font-size:13px;font-weight:800;color:#1565C0;">⏳ Pika đang chấm câu trả lời tiếng Việt của ${escapeHtml(name)}...</div>`;
+
+        const ev = await evaluateVietnameseAnswerSmart(item.vi, spokenVi, item.en);
+        this.viScore = ev.score;
+        this.viSpoken = spokenVi;
+        recordScore(ev.score);
+
+        const stars = ev.stars ? '⭐'.repeat(ev.stars) : '💪';
+        const hasWords = item.words && item.words.length > 0;
+        resBox.className = `recall-result show ${ev.isGood ? 'good' : 'fix'}`;
+        resBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:14px;font-weight:900;">🎯 Điểm hiểu nghĩa (Anh → Việt): <strong style="color:${ev.isGood ? '#1B7A43' : '#E65100'};font-size:17px;">${ev.score}/100</strong></span>
+            <span style="font-size:18px;">${stars}</span>
+          </div>
+          <div style="font-size:12.5px;color:#5D4037;margin-top:4px;">🗣️ ${escapeHtml(name)} trả lời: <strong>"${escapeHtml(spokenVi || '...')}"</strong></div>
+          <div style="font-size:13.5px;font-weight:900;color:#1B7A43;background:#E8F5E9;border-radius:10px;padding:7px 9px;margin-top:6px;">
+            🇻🇳 Nghĩa chuẩn: ${escapeHtml(item.vi)}
+          </div>
+          <div style="font-size:13px;font-weight:800;color:#8D4E00;margin-top:6px;">${escapeHtml(ev.feedbackVi)}</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+            ${hasWords ? `<button class="btn btn-primary btn-sm" id="btnRqGoStage2" type="button" style="min-height:36px;padding:6px 13px;font-size:13px;">➡️ Sang Vòng 2: Đố ${item.words.length} từ Tiếng Anh!</button>` : `<button class="btn btn-primary btn-sm" id="btnRqGoSummary" type="button">🏆 Xem tổng kết</button>`}
+            ${!ev.isGood ? `<button class="btn btn-soft btn-sm" id="btnRqRetryVi" type="button" style="min-height:36px;padding:6px 11px;font-size:12.5px;">🎤 Trả lời lại</button>` : ''}
+          </div>
+        `;
+
+        const go2Btn = $('btnRqGoStage2');
+        if (go2Btn) go2Btn.onclick = () => this.startStage2();
+        const goSumBtn = $('btnRqGoSummary');
+        if (goSumBtn) goSumBtn.onclick = () => this.renderSummary();
+        const retryBtn = $('btnRqRetryVi');
+        if (retryBtn) retryBtn.onclick = () => this.triggerMic();
+
+        if (ev.isGood) {
+          addStars(ev.isGreat ? 3 : 2, true);
+          setPikaState('celebrating', `🎉 Hiểu nghĩa chuẩn ${ev.score}/100!`, ev.feedbackVi);
+          const proceed = () => {
+            speakQueue([
+              { text: `${ev.feedbackVi} Bây giờ sang Vòng 2, Pika hỏi tiếng Việt từng từ trong câu để ${name} trả lời tiếng Anh chấm điểm nhé!`, lang: 'vi-VN' }
+            ], () => {
+              if (this.isOpen && this.stage === 'en2vi' && hasWords) {
+                this._timer = setTimeout(() => {
+                  if (this.isOpen && this.stage === 'en2vi') this.startStage2();
+                }, 650);
+              }
+            });
+          };
+          if (ev.isGreat) {
+            triggerPikaCelebrate(ev.score, `🎉 ${name} dịch chuẩn ${ev.score}/100!`);
+            scheduleAfterPikaShout(proceed);
+          } else {
+            SFX.play('correct');
+            proceed();
+          }
+        } else {
+          SFX.play('tryagain');
+          setPikaState('idle', '💡 Xem nghĩa chuẩn nhé!', item.vi);
+          speakQueue([
+            { text: `${ev.feedbackVi} Câu này nghĩa là: ${item.vi}. Con có thể trả lời lại hoặc bấm sang Vòng 2 đố từng từ nhé!`, lang: 'vi-VN' }
+          ]);
+        }
+      },
+
+      startStage2() {
+        this.clearTimer();
+        if (!this.item || !this.item.words || !this.item.words.length) {
+          this.renderSummary();
+          return;
+        }
+        this.stage = 'vi2en';
+        this.wordIdx = 0;
+        this.wordResults = [];
+        this.renderStage2Word(true);
+      },
+
+      renderMaskedSentenceHtml(enSentence, targetWordObj, solvedLowSet) {
+        let wordPos = 0;
+        return String(enSentence || '').replace(/[A-Za-z]+(?:'[A-Za-z]+)?/g, (match) => {
+          const idx = wordPos++;
+          const low = match.toLowerCase();
+          if (idx === targetWordObj.tokenIdx || low === targetWordObj.low) {
+            return `<span class="recall-blank-slot">[ ??? ]</span>`;
+          }
+          if (solvedLowSet.has(low)) {
+            return `<span class="recall-solved-word">${escapeHtml(match)}</span>`;
+          }
+          return escapeHtml(match);
+        });
+      },
+
+      renderStage2Word(shouldSpeak = true) {
+        this.clearTimer();
+        this.stage = 'vi2en';
+        this.hintLevel = 0;
+        this.updateStepsUI();
+        const item = this.item;
+        const wObj = item.words[this.wordIdx];
+        if (!wObj) {
+          this.renderSummary();
+          return;
+        }
+        const name = childGreetingName();
+        const total = item.words.length;
+        const solvedSet = new Set(this.wordResults.filter(r => r.ok).map(r => r.en.toLowerCase()));
+
+        $('rqMainBox').style.display = 'block';
+        $('rqSummaryBox').style.display = 'none';
+        $('rqResultBox').className = 'recall-result';
+        $('rqResultBox').innerHTML = '';
+        $('rqHintBox').className = 'recall-hint-box';
+        $('rqHintBox').innerHTML = '';
+
+        $('rqModeBadge').textContent = '🇻🇳 → 🇬🇧 Đố từ trong câu';
+        $('rqProgressBadge').textContent = `Vòng 2 / 2 • Từ ${this.wordIdx + 1} / ${total}`;
+        $('rqInstruction').textContent = `Nhìn câu vừa rồi (ô [ ??? ] đang ẩn) và trả lời bằng Tiếng Anh để Pika chấm điểm nhé!`;
+
+        $('rqEnDisplay').innerHTML = this.renderMaskedSentenceHtml(item.en, wObj, solvedSet);
+        $('rqContextVi').style.display = 'block';
+        $('rqContextVi').textContent = `🇻🇳 Cả câu: "${item.vi}"`;
+
+        $('rqViWordWrap').style.display = 'block';
+        $('rqViWordBig').textContent = `🇻🇳 "${wObj.vi}"`;
+
+        $('btnRqMic').textContent = '🎤 Trả lời Tiếng Anh & chấm điểm!';
+        $('btnRqListen').textContent = '🔊 Nghe đáp án mẫu';
+        $('btnRqHint').textContent = '💡 Gợi ý cách đọc';
+        $('rqTextInput').value = '';
+        $('rqTextInput').placeholder = 'Hoặc gõ từ Tiếng Anh vào đây...';
+
+        if (shouldSpeak) {
+          speakQueue([
+            { text: `Từ số ${this.wordIdx + 1} trên ${total}: Trong câu vừa rồi, từ "${wObj.vi}" nói bằng Tiếng Anh là gì nào? Con bấm nút màu đỏ nói Tiếng Anh để Pika chấm điểm nhé!`, lang: 'vi-VN' }
+          ]);
+        }
+      },
+
+      pickBestWordCandidate(targetEn, spokenEn) {
+        const raw = String(spokenEn || '').trim();
+        if (!raw) return '';
+        const directEv = evaluatePronunciation(targetEn, raw);
+        const toks = raw.split(/\s+/).filter(Boolean);
+        if (toks.length <= 1) return raw;
+        let bestTok = raw;
+        let bestSc = directEv.res.score;
+        for (const t of toks) {
+          const ev = evaluatePronunciation(targetEn, t);
+          if (ev.res.score > bestSc) {
+            bestSc = ev.res.score;
+            bestTok = t;
+          }
+        }
+        return bestTok;
+      },
+
+      submitEnWordAnswer(spokenEn) {
+        if (this.stage !== 'vi2en' || !this.item) return;
+        this.clearTimer();
+        const wObj = this.item.words[this.wordIdx];
+        if (!wObj) return;
+
+        const name = childGreetingName();
+        const bestCand = this.pickBestWordCandidate(wObj.en, spokenEn);
+        const ev = evaluatePronunciation(wObj.en, bestCand);
+        const sc = ev.res;
+        const stars = sc.stars ? '⭐'.repeat(sc.stars) : '💪';
+        const readHtml = wObj.vietRead ? formatVietReadHtml(wObj.vietRead) : '';
+        const isLast = this.wordIdx >= this.item.words.length - 1;
+
+        recordScore(sc.score);
+        // Save/update result for this word index
+        const prevIdx = this.wordResults.findIndex(r => r.idx === this.wordIdx);
+        const rec = { idx: this.wordIdx, en: wObj.en, vi: wObj.vi, score: sc.score, ok: !!ev.isGood };
+        if (prevIdx >= 0) {
+          if (sc.score >= this.wordResults[prevIdx].score) this.wordResults[prevIdx] = rec;
+        } else {
+          this.wordResults.push(rec);
+        }
+
+        const resBox = $('rqResultBox');
+        resBox.className = `recall-result show ${ev.isGood ? 'good' : 'fix'}`;
+        resBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:14px;font-weight:900;">🎯 Điểm từ Tiếng Anh: <strong style="color:${ev.isGood ? '#1B7A43' : '#E65100'};font-size:17px;">${sc.score}/100</strong></span>
+            <span style="font-size:18px;">${stars}</span>
+          </div>
+          <div style="font-size:12.5px;color:#5D4037;margin-top:4px;">🗣️ Pika nghe ${escapeHtml(name)} nói: <strong>"${escapeHtml(spokenEn || '...')}"</strong></div>
+          <div style="margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFFDF2;border:1.5px solid #FFE082;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:18px;font-weight:900;color:#3E2723;">${escapeHtml(wObj.en)} <span style="font-size:12.5px;color:#7B1FA2;font-weight:700;">${escapeHtml(wObj.ipa)}</span></div>
+              ${readHtml ? `<div style="font-size:14px;font-weight:900;color:#1565C0;margin-top:2px;">🗣️ Đọc: ${readHtml}</div>` : ''}
+              <div style="font-size:12px;font-weight:800;color:#6D4C41;">🇻🇳 Nghĩa: ${escapeHtml(wObj.vi)}</div>
+            </div>
+            <button class="pill-btn btn-sm" id="btnRqPlayAnsWord" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">🔊 Nghe chậm</button>
+          </div>
+          ${renderPronCoachHtml(ev)}
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+            <button class="btn btn-primary btn-sm" id="btnRqNextWord" type="button" style="min-height:36px;padding:6px 13px;font-size:13px;">${isLast ? '🏆 Xem tổng kết!' : `➡️ Từ tiếp theo (${this.wordIdx + 2}/${this.item.words.length})`}</button>
+            ${!ev.isGood ? `<button class="btn btn-mic btn-sm" id="btnRqRetryEn" type="button" style="min-height:36px;padding:6px 11px;font-size:12.5px;">🎤 Đọc lại cho đúng!</button>` : ''}
+          </div>
+        `;
+
+        const playAns = $('btnRqPlayAnsWord');
+        if (playAns) playAns.onclick = () => speakQueue([{ text: wObj.en, lang: state.accent, rate: 0.48, slow: true }]);
+        const nextBtn = $('btnRqNextWord');
+        if (nextBtn) nextBtn.onclick = () => this.nextStage2Word();
+        const retryBtn = $('btnRqRetryEn');
+        if (retryBtn) retryBtn.onclick = () => this.triggerMic();
+
+        if (ev.isGood) {
+          addStars(2, true);
+          setPikaState('celebrating', `⚡ Giỏi quá! "${wObj.en}" (${sc.score}/100)`, `Chính xác! "${wObj.vi}" là "${wObj.en}"!`);
+          // Reveal the solved word in the sentence!
+          const solvedSet = new Set(this.wordResults.filter(r => r.ok).map(r => r.en.toLowerCase()));
+          $('rqEnDisplay').innerHTML = this.renderMaskedSentenceHtml(this.item.en, { tokenIdx: -1, low: '__none__' }, solvedSet);
+
+          triggerPikaCelebrate(sc.score, `⚡ "${wObj.vi}" = "${wObj.en}" (${sc.score}/100)!`);
+          scheduleAfterPikaShout(() => {
+            speakQueue([
+              { text: `Chuẩn luôn ${name} ơi! "${wObj.vi}" tiếng Anh là:`, lang: 'vi-VN' },
+              { text: wObj.en, lang: state.accent, rate: 0.52, slow: true }
+            ], () => {
+              if (this.isOpen && this.stage === 'vi2en') {
+                this._timer = setTimeout(() => {
+                  if (this.isOpen && this.stage === 'vi2en') this.nextStage2Word();
+                }, 900);
+              }
+            });
+          });
+        } else {
+          addMistake(wObj.en, 'speak', `Đố nhớ từ: "${wObj.vi}" trong câu "${this.item.en}"`);
+          SFX.play('tryagain');
+          setPikaState('idle', ev.badgeTitle, ev.summaryText);
+          speakPronCoach(ev, { fullTarget: wObj.en, speakFull: false });
+        }
+      },
+
+      nextStage2Word() {
+        this.clearTimer();
+        if (!this.item || !this.item.words) {
+          this.renderSummary();
+          return;
+        }
+        if (this.wordIdx + 1 < this.item.words.length) {
+          this.wordIdx += 1;
+          this.renderStage2Word(true);
+        } else {
+          this.renderSummary();
+        }
+      },
+
+      renderSummary() {
+        this.clearTimer();
+        this.stage = 'summary';
+        this.updateStepsUI();
+        const item = this.item;
+        const name = childGreetingName();
+        const totalWords = (item.words || []).length;
+        const passedWords = this.wordResults.filter(r => r.ok).length;
+        const avgWord = this.wordResults.length
+          ? Math.round(this.wordResults.reduce((s, r) => s + r.score, 0) / this.wordResults.length)
+          : 0;
+        const overall = totalWords
+          ? Math.round((this.viScore + avgWord) / 2)
+          : this.viScore;
+
+        $('rqMainBox').style.display = 'none';
+        $('rqResultBox').className = 'recall-result';
+        $('rqSummaryBox').style.display = 'block';
+
+        const wordChipsHtml = (item.words || []).map((w, idx) => {
+          const r = this.wordResults.find(x => x.idx === idx);
+          const cls = r ? (r.ok ? 'ok' : 'near') : 'miss';
+          const scTxt = r ? ` ${r.score}đ` : '';
+          return `<span class="word-chip ${cls} tap-word" data-word="${escapeHtml(w.en)}" title="Chạm nghe đọc từ này">🔊 <strong>${escapeHtml(w.en)}</strong> (${escapeHtml(w.vi)})${scTxt}</span>`;
+        }).join('');
+
+        $('rqSummaryBox').innerHTML = `
+          <div style="font-size:40px;line-height:1;">🏆</div>
+          <div style="font-size:18px;font-weight:900;color:#8D4E00;margin-top:4px;">Hoàn thành Đố Nhớ 2 Chiều!</div>
+          <div style="font-size:13.5px;font-weight:800;color:#1B7A43;margin-top:4px;">
+            ${escapeHtml(name)} đạt tổng <strong>${overall}/100</strong> • Vòng 1 (Anh→Việt): <strong>${this.viScore}/100</strong> • Vòng 2 (Việt→Anh): <strong>${passedWords}/${totalWords} từ</strong>!
+          </div>
+          <div style="margin-top:9px;padding:9px 10px;border-radius:12px;background:#FFF8E1;border:1.5px solid #FFE082;text-align:left;">
+            <div style="font-size:14.5px;font-weight:900;color:#3E2723;">🇬🇧 ${escapeHtml(item.en)}</div>
+            <div style="font-size:13px;font-weight:800;color:#1B7A43;margin-top:2px;">🇻🇳 ${escapeHtml(item.vi)}</div>
+          </div>
+          <div class="word-chips" style="margin-top:9px;justify-content:center;">${wordChipsHtml}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+            <button class="btn btn-primary" id="btnRqPlayAnother" type="button" style="min-height:40px;padding:8px 14px;font-size:13.5px;">🎲 Hỏi câu Tiếng Anh bất kỳ tiếp!</button>
+            <button class="btn btn-soft" id="btnRqDoneClose" type="button" style="min-height:40px;padding:8px 14px;font-size:13.5px;">✅ Xong, quay lại học</button>
+          </div>
+        `;
+
+        $('btnRqPlayAnother').onclick = () => this.openRandom();
+        $('btnRqDoneClose').onclick = () => this.close();
+
+        if (overall >= 75) {
+          addStars(3, true);
+          SFX.play('fanfare');
+        }
+        speakQueue([
+          { text: `Chúc mừng ${name} hoàn thành bài đố nhớ 2 chiều! Con nhớ được ${passedWords} trên ${totalWords} từ Tiếng Anh, điểm trung bình là ${overall} điểm! Con bấm nút màu vàng để Pika hỏi thêm câu Tiếng Anh bất kỳ nữa nhé!`, lang: 'vi-VN' }
+        ]);
+      },
+
+      showHint() {
+        const box = $('rqHintBox');
+        if (!box || !this.item) return;
+        this.hintLevel += 1;
+        box.classList.add('show');
+        if (this.stage === 'en2vi') {
+          if (this.hintLevel === 1) {
+            const firstTwo = (this.item.words || []).slice(0, 2).map(w => `<strong>${escapeHtml(w.en)}</strong> = "${escapeHtml(w.vi)}"`).join(' • ');
+            box.innerHTML = firstTwo ? `💡 Gợi ý từ khóa: ${firstTwo}` : `💡 Gợi ý: Câu có ${this.item.vi.split(/\s+/).length} chữ tiếng Việt.`;
+          } else {
+            const wordsVi = this.item.vi.split(/\s+/);
+            const half = Math.max(2, Math.ceil(wordsVi.length / 2));
+            box.innerHTML = `💡 Gợi ý nửa câu: "<strong>${escapeHtml(wordsVi.slice(0, half).join(' '))}...</strong>"`;
+          }
+        } else if (this.stage === 'vi2en') {
+          const wObj = this.item.words[this.wordIdx];
+          if (!wObj) return;
+          const letters = wObj.en.split('').map((ch, idx) => idx === 0 ? ch.toUpperCase() : '_').join(' ');
+          const readHtml = wObj.vietRead ? formatVietReadHtml(wObj.vietRead) : '';
+          if (this.hintLevel === 1) {
+            box.innerHTML = `💡 Chữ cái đầu & độ dài: <strong style="letter-spacing:2px;font-size:16px;color:#3E2723;">${escapeHtml(letters)}</strong> (${wObj.en.length} chữ cái)`;
+          } else {
+            box.innerHTML = `💡 Chữ cái: <strong>${escapeHtml(letters)}</strong>${readHtml ? ` • 🗣️ Gợi ý đọc: <span style="font-size:16px;color:#1565C0;">${readHtml}</span>` : ''}`;
+          }
+        }
+      },
+
+      listenModel() {
+        if (!this.item) return;
+        if (this.stage === 'en2vi') {
+          speakQueue(buildSlowRepeatSegments(this.item.en, null, { includeFull: true }));
+        } else if (this.stage === 'vi2en') {
+          const wObj = this.item.words[this.wordIdx];
+          if (wObj) {
+            speakQueue([
+              { text: `Nghe Pika đọc chậm đáp án mẫu rồi con đọc theo nhé:`, lang: 'vi-VN' },
+              { text: wObj.en, lang: state.accent, rate: 0.48, slow: true }
+            ]);
+          }
+        }
+      },
+
+      triggerMic() {
+        if (!this.item) return;
+        this.clearTimer();
+        stopSpeaking();
+        if (this.stage === 'en2vi') {
+          VoiceEngine.start((spokenVi) => {
+            this.submitViAnswer(spokenVi);
+          }, { langMode: 'vi' });
+        } else if (this.stage === 'vi2en') {
+          VoiceEngine.start((spokenEn) => {
+            this.submitEnWordAnswer(spokenEn);
+          }, { langMode: 'en' });
+        }
+      },
+
+      submitTyped() {
+        const val = ($('rqTextInput').value || '').trim();
+        if (!val) return;
+        $('rqTextInput').value = '';
+        if (this.stage === 'en2vi') {
+          this.submitViAnswer(val);
+        } else if (this.stage === 'vi2en') {
+          this.submitEnWordAnswer(val);
+        }
+      }
+    };
+
+    // Wire Recall Quiz Modal & Entry Buttons
+    if ($('btnCloseRecallQuiz')) $('btnCloseRecallQuiz').onclick = () => RecallQuiz.close();
+    if ($('recallQuizModal')) {
+      $('recallQuizModal').onclick = (e) => {
+        if (e.target === $('recallQuizModal')) RecallQuiz.close();
+      };
+    }
+    if ($('btnRqMic')) $('btnRqMic').onclick = () => RecallQuiz.triggerMic();
+    if ($('btnRqListen')) $('btnRqListen').onclick = () => RecallQuiz.listenModel();
+    if ($('btnRqHint')) $('btnRqHint').onclick = () => RecallQuiz.showHint();
+    if ($('btnRqSubmitText')) $('btnRqSubmitText').onclick = () => RecallQuiz.submitTyped();
+    if ($('rqTextInput')) {
+      $('rqTextInput').onkeydown = (e) => {
+        if (e.key === 'Enter') RecallQuiz.submitTyped();
+      };
+    }
+    if ($('btnRqRandomNew')) $('btnRqRandomNew').onclick = () => RecallQuiz.openRandom();
+    if ($('btnRqUseLastRead')) {
+      $('btnRqUseLastRead').onclick = () => {
+        if (RecallQuiz.lastReadItem) RecallQuiz._startSession({ ...RecallQuiz.lastReadItem, isRandom: false });
+      };
+    }
+    if ($('btnRqAutoToggle')) {
+      $('btnRqAutoToggle').onclick = () => {
+        state.autoRecallQuiz = !state.autoRecallQuiz;
+        savePrefs();
+        RecallQuiz.syncAutoToggleUI();
+      };
+    }
+    if ($('btnSpeakRecallTop')) {
+      $('btnSpeakRecallTop').onclick = () => {
+        const item = currentSpeakItem();
+        if (item) RecallQuiz.openAfterReading(item.en, item.vi);
+        else RecallQuiz.openRandom();
+      };
+    }
+    if ($('btnSpeakRecallQuiz')) {
+      $('btnSpeakRecallQuiz').onclick = () => {
+        const item = currentSpeakItem();
+        if (item) RecallQuiz.openAfterReading(item.en, item.vi);
+        else RecallQuiz.openRandom();
+      };
+    }
+    if ($('btnTeacherRecallQuiz')) {
+      $('btnTeacherRecallQuiz').onclick = () => {
+        const L = resolveTeacherLesson(state.teacherLessonIdx);
+        if (L) RecallQuiz.openAfterReading(L.aEn, L.aVi);
+        else RecallQuiz.openRandom();
+      };
+    }
+    if ($('btnChatRecallQuiz')) {
+      $('btnChatRecallQuiz').onclick = () => {
+        const lastBot = [...(state.chatHistory || [])].reverse().find(h => h.role === 'bot' && h.text && h.vi);
+        if (lastBot) RecallQuiz.openAfterReading(lastBot.text, lastBot.vi);
+        else RecallQuiz.openRandom();
+      };
+    }
 
     initApp();
   </script>
