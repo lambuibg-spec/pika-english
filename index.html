@@ -12190,7 +12190,16 @@ Return ONLY valid JSON:
               <div style="font-size:12px;color:var(--muted);margin:3px 0;">Pika nghe: "${escapeHtml(spokenEn || '...')}"</div>
               <div class="word-chips" style="margin-top:4px;">${chips}</div>
               ${renderPronCoachHtml(ev)}
+              <div style="margin-top:7px;">
+                <button class="btn btn-recall-cta btn-sm js-echo-quiz" type="button" style="min-height:30px;padding:4px 10px;font-size:12px;">🧠 Đố nhớ từ vựng trong câu vừa nói!</button>
+              </div>
             `;
+            const echoQuizBtn = resBox.querySelector('.js-echo-quiz');
+            if (echoQuizBtn) {
+              echoQuizBtn.onclick = () => {
+                if (typeof RecallQuiz !== 'undefined') RecallQuiz.openAfterReading(userEcho.en, userEcho.origVi || '');
+              };
+            }
             recordScore(sc.score);
             if (ev.isGood) {
               addStars(2, true);
@@ -16962,11 +16971,29 @@ Return ONLY valid JSON:
         if (skipNames.has(low) || skipNames.has(baseLow) || seen.has(low)) return;
         seen.add(low);
 
-        // Find clean Vietnamese gloss
+        // Find clean Vietnamese gloss (exact -> dictionary -> singular/stem fallback so words in the exact spoken sentence are NEVER missed!)
         let viGloss = QUIZ_WORD_VI_OVERRIDES[low] || '';
         if (!viGloss) {
           const g = getWordGlossVi(rawTok);
           if (g) viGloss = g;
+        }
+        if (!viGloss && low.length > 3) {
+          const stems = [];
+          if (low.endsWith('ies') && low.length > 4) stems.push(low.slice(0, -3) + 'y');
+          if (low.endsWith('es') && low.length > 4) stems.push(low.slice(0, -2));
+          if (low.endsWith('s') && !low.endsWith('ss')) stems.push(low.slice(0, -1));
+          if (low.endsWith('ing') && low.length > 5) {
+            stems.push(low.slice(0, -3));
+            stems.push(low.slice(0, -3) + 'e');
+          }
+          if (low.endsWith('ed') && low.length > 4) {
+            stems.push(low.slice(0, -2));
+            stems.push(low.slice(0, -1));
+          }
+          for (const st of stems) {
+            const gs = QUIZ_WORD_VI_OVERRIDES[st] || getWordGlossVi(st);
+            if (gs) { viGloss = gs; break; }
+          }
         }
         if (!viGloss) return;
         // Clean up messy parenthetical notes
@@ -17186,33 +17213,47 @@ Return strict JSON: {"score": number 0-100, "feedbackVi": "1 short warm Northern
         return { ...chosen, isRandom: true };
       },
 
-      openAfterReading(justReadEn, justReadVi) {
-        if (justReadEn && justReadVi) {
-          rememberSentence(justReadEn, justReadVi, 'read');
-          this.lastReadItem = {
-            en: String(justReadEn).trim(),
-            vi: String(justReadVi).trim(),
-            words: extractQuizWordsFromSentence(justReadEn, justReadVi),
-            isRandom: false
-          };
+      async openAfterReading(justReadEn, justReadVi) {
+        const cEn = String(justReadEn || '').replace(/\s+/g, ' ').trim();
+        let cVi = String(justReadVi || '').replace(/\s+/g, ' ').trim();
+        if (!cEn) {
+          this.openRandom();
+          return;
         }
-        // Pick ANY random English sentence from learned + curriculum pool as requested!
-        const chosen = this.pickRandomItem(this.item ? this.item.en : '');
-        this._startSession(chosen);
+        let words = extractQuizWordsFromSentence(cEn, cVi);
+        // If this exact just-spoken sentence has words not yet in local dictionary (or missing Vietnamese meaning), ask Gemini quickly to gloss THIS EXACT SENTENCE rather than jumping to an unrelated random sentence!
+        if ((!cVi || words.length < 1) && state.apiKey && !VoiceEngine._sessionGeminiKeyBroken) {
+          try {
+            const ai = await Promise.race([
+              callGemini(`Translate this English sentence into natural Northern Vietnamese for a 7-year-old child and give a wordMap for EVERY English word in it.
+Sentence: "${cEn}"
+Return strict JSON: {"vi": "Vietnamese meaning", "wordMap": {"word": ["vietnamese reading", "short vietnamese meaning"]}}`),
+              new Promise(resolve => setTimeout(() => resolve(null), 3500))
+            ]);
+            if (ai) {
+              if (!cVi && ai.vi) cVi = String(ai.vi).trim();
+              if (ai.wordMap) registerDynamicWords(ai.wordMap);
+              words = extractQuizWordsFromSentence(cEn, cVi);
+            }
+          } catch (_) {}
+        }
+        if (!cVi) {
+          cVi = words.map(w => w.vi).join(' ').trim() || cEn;
+        }
+        rememberSentence(cEn, cVi, 'read');
+        const exactItem = {
+          en: cEn,
+          vi: cVi,
+          words,
+          isRandom: false
+        };
+        this.lastReadItem = exactItem;
+        // ALWAYS quiz the EXACT sentence & vocabulary the child just spoke/read!
+        this._startSession(exactItem);
       },
 
       openSpecificSentence(en, vi) {
-        const cEn = String(en || '').trim();
-        const cVi = String(vi || '').trim();
-        const words = extractQuizWordsFromSentence(cEn, cVi);
-        if (cEn && cVi && words.length >= 1) {
-          rememberSentence(cEn, cVi, 'manual');
-          const specific = { en: cEn, vi: cVi, words, isRandom: false };
-          this.lastReadItem = specific;
-          this._startSession(specific);
-        } else {
-          this.openRandom();
-        }
+        return this.openAfterReading(en, vi);
       },
 
       openRandom() {
@@ -17284,9 +17325,11 @@ Return strict JSON: {"score": number 0-100, "feedbackVi": "1 short warm Northern
         $('rqContextVi').style.display = 'none';
         $('rqViWordWrap').style.display = 'none';
 
-        $('rqModeBadge').textContent = item.isRandom ? '🎲 Câu Tiếng Anh bất kỳ' : '📌 Ôn chính câu vừa đọc';
+        $('rqModeBadge').textContent = item.isRandom ? '🎲 Câu Tiếng Anh bất kỳ' : '📌 Ôn chính câu vừa nói';
         $('rqProgressBadge').textContent = 'Vòng 1 / 2 • Hỏi nghĩa Tiếng Việt';
-        $('rqInstruction').textContent = `Đố ${name} nhé! Câu Tiếng Anh dưới đây nghĩa Tiếng Việt là gì nào?`;
+        $('rqInstruction').textContent = item.isRandom
+          ? `Đố ${name} nhé! Câu Tiếng Anh dưới đây nghĩa Tiếng Việt là gì nào?`
+          : `Đố ${name} nhớ lại câu vừa nói nhé! Câu Tiếng Anh dưới đây nghĩa Tiếng Việt là gì nào?`;
 
         // Render clickable English words WITHOUT revealing Vietnamese meaning!
         const enHtml = item.en.split(/(\s+)/).map(tok => {
@@ -17310,7 +17353,10 @@ Return strict JSON: {"score": number 0-100, "feedbackVi": "1 short warm Northern
 
         if (shouldSpeak) {
           speakQueue([
-            { text: `Đố ${name} nhé! Nghe câu Tiếng Anh sau đây rồi trả lời nghĩa Tiếng Việt nhé:`, lang: 'vi-VN' },
+            { text: item.isRandom
+                ? `Đố ${name} nhé! Nghe câu Tiếng Anh sau đây rồi trả lời nghĩa Tiếng Việt nhé:`
+                : `Đố ${name} nhớ lại câu vừa nói nhé! Nghe lại câu Tiếng Anh sau rồi trả lời nghĩa Tiếng Việt nhé:`,
+              lang: 'vi-VN' },
             ...buildSlowRepeatSegments(item.en, null, { includeFull: true }),
             { text: `Câu này nghĩa Tiếng Việt là gì nào? Con bấm nút màu đỏ trả lời bằng tiếng Việt nhé!`, lang: 'vi-VN' }
           ]);
@@ -17455,7 +17501,7 @@ Return strict JSON: {"score": number 0-100, "feedbackVi": "1 short warm Northern
 
         if (shouldSpeak) {
           speakQueue([
-            { text: `Từ số ${this.wordIdx + 1} trên ${total}: Trong câu vừa rồi, từ "${wObj.vi}" nói bằng Tiếng Anh là gì nào? Con bấm nút màu đỏ nói Tiếng Anh để Pika chấm điểm nhé!`, lang: 'vi-VN' }
+            { text: `Từ số ${this.wordIdx + 1} trên ${total}: Trong câu vừa nói, từ "${wObj.vi}" nói bằng Tiếng Anh là gì nào? Con bấm nút màu đỏ nói Tiếng Anh để Pika chấm điểm nhé!`, lang: 'vi-VN' }
           ]);
         }
       },
