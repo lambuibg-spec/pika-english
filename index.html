@@ -1175,6 +1175,99 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
 
+    /* PIKACHU CELEBRATION POPUP ("PIKA! PIKA!") */
+    .pika-win-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(45, 30, 26, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: pointer;
+    }
+    .pika-win-overlay.show {
+      display: flex;
+      animation: pikaOverlayFade 0.22s ease-out;
+    }
+    @keyframes pikaOverlayFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .pika-win-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #FFFDE7 0%, #FFE082 70%, #FFD54F 100%);
+      border: 4px solid #FF9800;
+      border-radius: 30px;
+      padding: 18px 24px 16px;
+      text-align: center;
+      max-width: 310px;
+      width: 92%;
+      box-shadow: 0 18px 46px rgba(255, 152, 0, 0.45), 0 0 0 6px rgba(255, 217, 61, 0.45);
+      overflow: hidden;
+      animation: pikaPopIn 0.42s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes pikaPopIn {
+      0% { transform: scale(0.35) translateY(40px); opacity: 0; }
+      65% { transform: scale(1.07) translateY(-6px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .pika-win-rays {
+      position: absolute;
+      inset: -45%;
+      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.42) 0deg 14deg, transparent 14deg 30deg);
+      animation: pikaSpinRays 7s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes pikaSpinRays {
+      to { transform: rotate(360deg); }
+    }
+    .pika-win-inner { position: relative; z-index: 2; }
+    .pika-win-shout {
+      display: inline-block;
+      background: linear-gradient(135deg, #FF5252, #FF9800);
+      color: #FFF;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      border: 3px solid #FFF;
+      box-shadow: 0 6px 16px rgba(255, 82, 82, 0.38);
+      animation: pikaShoutBounce 0.55s ease-in-out infinite alternate;
+    }
+    @keyframes pikaShoutBounce {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.08) rotate(2deg); }
+    }
+    .pika-win-svg {
+      width: 155px;
+      height: 155px;
+      margin: 4px auto -2px;
+      display: block;
+      filter: drop-shadow(0 8px 12px rgba(141, 78, 0, 0.25));
+      animation: pikaJumpJoy 0.48s ease-in-out infinite alternate;
+    }
+    @keyframes pikaJumpJoy {
+      0% { transform: translateY(4px) scale(0.98, 1.02); }
+      100% { transform: translateY(-10px) scale(1.04, 0.98); }
+    }
+    .pika-win-sub {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #4E342E;
+      margin-top: 2px;
+    }
+    .pika-win-stars {
+      font-size: 26px;
+      margin-top: 2px;
+      letter-spacing: 4px;
+    }
+
     .chat-input-row input {
       flex: 1;
       min-width: 0;
@@ -3402,6 +3495,59 @@
     <img id="photoLightboxImg" alt="Ảnh đã gửi cho Pika" />
   </div>
 
+  <!-- PIKACHU CELEBRATION OVERLAY ("PIKA! PIKA!") -->
+  <div class="pika-win-overlay" id="pikaWinOverlay" title="Chạm để đóng">
+    <div class="pika-win-card">
+      <div class="pika-win-rays"></div>
+      <div class="pika-win-inner">
+        <div class="pika-win-shout">⚡ PIKA! PIKA! ⚡</div>
+        <svg class="pika-win-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" aria-label="Pikachu chúc mừng">
+          <!-- Sparkles & Lightning Bolts -->
+          <path d="M20 44 L29 22 L26 39 L37 36 L25 60 L29 45 Z" fill="#FF9800" stroke="#FFF" stroke-width="1.5"/>
+          <path d="M140 42 L131 20 L134 37 L123 34 L135 58 L131 43 Z" fill="#FF9800" stroke="#FFF" stroke-width="1.5"/>
+          <polygon points="18,98 22,90 26,98 34,102 26,106 22,114 18,106 10,102" fill="#FF5252"/>
+          <polygon points="142,96 145,90 148,96 154,99 148,102 145,108 142,102 136,99" fill="#2ECC71"/>
+          <!-- Lightning Tail -->
+          <path d="M104 114 L126 98 L120 107 L144 84 L126 112 L133 107 L108 124 Z" fill="#FFB300" stroke="#4E342E" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Left & Right Ears (perked up happily!) -->
+          <path d="M56 56 Q34 20 26 12 Q46 16 68 44 Z" fill="#FFD93D" stroke="#4E342E" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M26 12 Q35 15 43 24 Q36 27 32 30 Q28 20 26 12 Z" fill="#3E2723"/>
+          <path d="M104 56 Q126 20 134 12 Q114 16 92 44 Z" fill="#FFD93D" stroke="#4E342E" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M134 12 Q125 15 117 24 Q124 27 128 30 Q132 20 134 12 Z" fill="#3E2723"/>
+          <!-- Feet -->
+          <ellipse cx="64" cy="139" rx="11" ry="6" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
+          <ellipse cx="96" cy="139" rx="11" ry="6" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
+          <!-- Body -->
+          <ellipse cx="80" cy="112" rx="30" ry="27" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
+          <!-- Raised Cheering Arms! -->
+          <ellipse cx="47" cy="95" rx="9" ry="14" fill="#FFD93D" stroke="#4E342E" stroke-width="3" transform="rotate(-48 47 95)"/>
+          <ellipse cx="113" cy="95" rx="9" ry="14" fill="#FFD93D" stroke="#4E342E" stroke-width="3" transform="rotate(48 113 95)"/>
+          <!-- Head -->
+          <ellipse cx="80" cy="70" rx="36" ry="31" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
+          <!-- Sparkling Happy Eyes -->
+          <circle cx="64" cy="67" r="7" fill="#2D1E1A"/>
+          <circle cx="96" cy="67" r="7" fill="#2D1E1A"/>
+          <circle cx="66.5" cy="64" r="2.8" fill="#FFF"/>
+          <circle cx="98.5" cy="64" r="2.8" fill="#FFF"/>
+          <circle cx="62" cy="70" r="1.4" fill="#FFF"/>
+          <circle cx="94" cy="70" r="1.4" fill="#FFF"/>
+          <!-- Nose -->
+          <polygon points="78,74 82,74 80,77" fill="#3E2723"/>
+          <!-- Glowing Rosy Cheeks -->
+          <circle cx="51" cy="79" r="9" fill="#FF5252"/>
+          <circle cx="109" cy="79" r="9" fill="#FF5252"/>
+          <circle cx="49" cy="76.5" r="2.5" fill="#FFCDD2" opacity="0.8"/>
+          <circle cx="107" cy="76.5" r="2.5" fill="#FFCDD2" opacity="0.8"/>
+          <!-- Big Open Joyful Mouth ("PIKA PIKA!") -->
+          <path d="M68 81 Q80 98 92 81 Q80 86 68 81 Z" fill="#D84315" stroke="#3E2723" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="80" cy="89" rx="6" ry="3.5" fill="#FF8A80"/>
+        </svg>
+        <div class="pika-win-sub" id="pikaWinSub">🎉 Giỏi quá Lita ơi!</div>
+        <div class="pika-win-stars" id="pikaWinStars">⭐⭐⭐</div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================
     // 0. PLATFORM DETECTION & WEB AUDIO SFX
@@ -3465,6 +3611,30 @@
           tone(659.25, 0.1, 0.12, 'triangle', 0.14);
           tone(783.99, 0.2, 0.14, 'triangle', 0.15);
           tone(1046.5, 0.32, 0.36, 'triangle', 0.17);
+        } else if (type === 'pikaWin') {
+          // Joyful victory fanfare + cute sparkling Pikachu chirp glides!
+          tone(523.25, 0.00, 0.11, 'triangle', 0.16);
+          tone(659.25, 0.09, 0.11, 'triangle', 0.16);
+          tone(783.99, 0.18, 0.12, 'triangle', 0.17);
+          tone(1046.5, 0.28, 0.22, 'triangle', 0.19);
+          tone(1318.5, 0.34, 0.30, 'sine', 0.14);
+          // Sparkle electric chirp ("Pi-ka! Pi-ka!")
+          const chirp = (f1, f2, start, dur) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f1, now + start);
+            osc.frequency.exponentialRampToValueAtTime(f2, now + start + dur);
+            g.gain.setValueAtTime(0.001, now + start);
+            g.gain.exponentialRampToValueAtTime(0.28, now + start + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + dur + 0.02);
+          };
+          chirp(920, 1340, 0.46, 0.11);
+          chirp(1100, 1620, 0.60, 0.14);
         } else if (type === 'tryagain') {
           tone(392, 0, 0.15, 'sine', 0.1);
           tone(349.23, 0.13, 0.2, 'sine', 0.1);
@@ -3711,7 +3881,11 @@
       cinema: 'rạp chiếu phim', children: 'trẻ em', people: 'mọi người', person: 'một người',
       man: 'người đàn ông', woman: 'người phụ nữ', men: 'đàn ông', women: 'phụ nữ', feet: 'bàn chân',
       teeth: 'hàm răng', mice: 'những con chuột',
-      heard: 'đã nghe', heart: 'trái tim', head: 'cái đầu', teach: 'dạy học', catch: 'bắt lấy', peach: 'quả đào', reach: 'với tới', rich: 'giàu có', church: 'nhà thờ', sandwich: 'bánh mì kẹp', march: 'tháng ba', bench: 'ghế dài', leaf: 'chiếc lá', fridge: 'tủ lạnh', page: 'trang sách', large: 'to lớn', said: 'đã nói', could: 'có thể', should: 'nên', hand: 'bàn tay', sand: 'cát', round: 'tròn', sound: 'âm thanh', cloud: 'đám mây', card: 'tấm thẻ', yard: 'cái sân', board: 'cái bảng', dish: 'cái đĩa', wish: 'điều ước', brush: 'chải/bàn chải', earth: 'trái đất', tooth: 'cái răng', chef: 'đầu bếp', roof: 'mái nhà', wolf: 'chó sói', club: 'câu lạc bộ', crab: 'con cua', map: 'bản đồ', lamp: 'cái đèn', leg: 'cái chân', bad: 'xấu/tệ', eight: 'tám', top: 'đỉnh/trên cùng', bottom: 'đáy/dưới cùng', drop: 'làm rơi', hop: 'nhảy lò cò', mop: 'cây lau nhà', pot: 'cái nồi', dot: 'dấu chấm', lot: 'nhiều', rock: 'hòn đá', sock: 'chiếc tất', lock: 'ổ khóa', knock: 'gõ cửa', body: 'cơ thể', pocket: 'túi áo/quần', doctor: 'bác sĩ', copy: 'chép lại', soft: 'mềm mại', left: 'bên trái', gift: 'món quà', lift: 'nhấc lên', next: 'tiếp theo', text: 'đoạn chữ', desk: 'bàn học', mask: 'khẩu trang', ask: 'hỏi', gold: 'màu vàng kim', hold: 'cầm/giữ', told: 'đã kể', sold: 'đã bán', fold: 'gấp lại', mind: 'tâm trí', behind: 'phía sau', stand: 'đứng', band: 'ban nhạc', land: 'mặt đất', send: 'gửi đi', end: 'kết thúc', spend: 'dành/tiêu', bend: 'uốn cong', plant: 'cây xanh', paint: 'vẽ/sơn', point: 'chỉ tay', count: 'đếm', tent: 'cái lều', rent: 'thuê'
+      heard: 'đã nghe', heart: 'trái tim', head: 'cái đầu', teach: 'dạy học', catch: 'bắt lấy', peach: 'quả đào', reach: 'với tới', rich: 'giàu có', church: 'nhà thờ', sandwich: 'bánh mì kẹp', march: 'tháng ba', bench: 'ghế dài', leaf: 'chiếc lá', fridge: 'tủ lạnh', page: 'trang sách', large: 'to lớn', said: 'đã nói', could: 'có thể', should: 'nên', hand: 'bàn tay', sand: 'cát', round: 'tròn', sound: 'âm thanh', cloud: 'đám mây', card: 'tấm thẻ', yard: 'cái sân', board: 'cái bảng', dish: 'cái đĩa', wish: 'điều ước', brush: 'chải/bàn chải', earth: 'trái đất', tooth: 'cái răng', chef: 'đầu bếp', roof: 'mái nhà', wolf: 'chó sói', club: 'câu lạc bộ', crab: 'con cua', map: 'bản đồ', lamp: 'cái đèn', leg: 'cái chân', bad: 'xấu/tệ', eight: 'tám', top: 'đỉnh/trên cùng', bottom: 'đáy/dưới cùng', drop: 'làm rơi', hop: 'nhảy lò cò', mop: 'cây lau nhà', pot: 'cái nồi', dot: 'dấu chấm', lot: 'nhiều', rock: 'hòn đá', sock: 'chiếc tất', lock: 'ổ khóa', knock: 'gõ cửa', body: 'cơ thể', pocket: 'túi áo/quần', doctor: 'bác sĩ', copy: 'chép lại', soft: 'mềm mại', left: 'bên trái', gift: 'món quà', lift: 'nhấc lên', next: 'tiếp theo', text: 'đoạn chữ', desk: 'bàn học', mask: 'khẩu trang', ask: 'hỏi', gold: 'màu vàng kim', hold: 'cầm/giữ', told: 'đã kể', sold: 'đã bán', fold: 'gấp lại', mind: 'tâm trí', behind: 'phía sau', stand: 'đứng', band: 'ban nhạc', land: 'mặt đất', send: 'gửi đi', end: 'kết thúc', spend: 'dành/tiêu', bend: 'uốn cong', plant: 'cây xanh', paint: 'vẽ/sơn', point: 'chỉ tay', count: 'đếm', tent: 'cái lều', rent: 'thuê',
+      pens: 'những cây bút mực', eye: 'con mắt', eyes: 'đôi mắt', boxes: 'những chiếc hộp',
+      dishes: 'những chiếc đĩa', buses: 'những chiếc xe buýt', classes: 'các lớp học',
+      dresses: 'những chiếc váy', peaches: 'những quả đào', watches: 'những chiếc đồng hồ',
+      babies: 'các em bé', cities: 'các thành phố', families: 'các gia đình', stories: 'những câu chuyện'
     };
 
     function getWordGlossVi(rawTok) {
@@ -4039,16 +4213,20 @@
       mop: 'móp p', map: 'mép p', lamp: 'lem p', heart: 'hát t', pot: 'pót t', dot: 'đót t',
       lot: 'lót t', pocket: 'póc kít t', eight: 'ết t', left: 'lép f t', gift: 'ghíp f t', lift: 'líp f t',
       text: 'téc s t', plant: 'pờ len t', point: 'poi n t', count: 'cao n t', tent: 'ten t', rent: 'ren t',
-      bottom: 'bót tầm', body: 'bo đi', doctor: 'đóc tơ', copy: 'có pi'
+      bottom: 'bót tầm', body: 'bo đi', doctor: 'đóc tơ', copy: 'có pi',
+      pens: 'pen s', eye: 'ai', eyes: 'ai s', boxes: 'bóc xì s', dishes: 'đít sh ì s',
+      buses: 'bắt xì s', classes: 'cờ lát xì s', dresses: 'đờ rét xì s', peaches: 'pích chì s',
+      watches: 'goát chì s', babies: 'bây bi s', cities: 'si ti s', families: 'phe mi li s',
+      stories: 'sờ to ri s'
     };
 
     // Persist AI-discovered dynamic vocabulary in localStorage so the dictionary grows permanently!
     (function loadPersistedDynamicVocab() {
       try {
-        const saved = JSON.parse(localStorage.getItem('pika_dyn_vocab_v2') || '{}');
+        const saved = JSON.parse(localStorage.getItem('pika_dyn_vocab_v3') || '{}');
         if (saved && typeof saved === 'object') {
           for (const [k, v] of Object.entries(saved)) {
-            if (v && v.r && !WORD_VIET_READ[k]) WORD_VIET_READ[k] = v.r;
+            if (v && v.r && !WORD_VIET_READ[k]) WORD_VIET_READ[k] = ensureEndingSoundHint(k, v.r);
             if (v && v.v && !WORD_GLOSS_VI[k]) WORD_GLOSS_VI[k] = v.v;
           }
         }
@@ -4060,7 +4238,7 @@
       const w = String(word || '').toLowerCase();
       if (!read || !w || w.length < 2) return read;
       // If read already ends with an explicit separated ending sound token, keep it as-is
-      if (/\s+(s|t|d|k|p|g|b|f|v|n|m|ch|sh|th|s t|f t|n d|n t|k s|s k)$/.test(read)) return read;
+      if (/\s+(s|t|d|k|p|g|b|f|v|n|m|ch|sh|th|s t|f t|n d|n t|k s|s k|t s|p s|g s|d s|b s|v s|f s)$/.test(read)) return read;
       let tail = '';
       if (/(ch|tch)$/.test(w)) tail = 'ch';
       else if (/(dge|ge)$/.test(w) && !/^(go|get)$/.test(w)) tail = 'ch';
@@ -4068,6 +4246,7 @@
       else if (/th$/.test(w)) tail = 'th';
       else if (/x$/.test(w)) tail = 'k s';
       else if (/(ce|se|ze|ss)$/.test(w)) tail = 's';
+      else if (/s$/.test(w)) tail = 's';
       else if (/(f|fe|ph)$/.test(w)) tail = 'f';
       else if (/ve$/.test(w)) tail = 'v';
       else if (/(d|de)$/.test(w)) tail = 'd';
@@ -4082,8 +4261,8 @@
     function formatVietReadHtml(readHint) {
       const s = String(readHint || '').trim();
       if (!s) return '';
-      // Highlight separated ending sound letters (e.g. "hớt d", "tóp p", "bích ch", "phát s t") in vivid coral-red so Lita immediately sees the ending sound!
-      const m = s.match(/^(.*?)(\s+(?:s\s+t|f\s+t|n\s+d|n\s+t|k\s+s|s\s+k|ch|sh|th|s|t|d|k|p|g|b|f|v))$/);
+      // Highlight separated ending sound letters (e.g. "pen s", "hớt d", "tóp p", "bích ch", "phát s t", "béc g s") in vivid coral-red!
+      const m = s.match(/^(.*?)(\s+(?:s\s+t|f\s+t|n\s+d|n\s+t|k\s+s|s\s+k|t\s+s|p\s+s|g\s+s|d\s+s|b\s+s|v\s+s|f\s+s|ch|sh|th|s|t|d|k|p|g|b|f|v))$/);
       if (m && m[1].trim()) {
         return `${escapeHtml(m[1])}<span class="gw-end">${escapeHtml(m[2])}</span>`;
       }
@@ -4093,7 +4272,7 @@
     function registerDynamicWords(wordMap) {
       if (!wordMap || typeof wordMap !== 'object') return;
       let saved = {};
-      try { saved = JSON.parse(localStorage.getItem('pika_dyn_vocab_v2') || '{}') || {}; } catch (_) { saved = {}; }
+      try { saved = JSON.parse(localStorage.getItem('pika_dyn_vocab_v3') || '{}') || {}; } catch (_) { saved = {}; }
       let dirty = false;
       for (const [rawK, val] of Object.entries(wordMap)) {
         const k = String(rawK || '').toLowerCase().replace(/[’`]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
@@ -4122,7 +4301,7 @@
           if (keys.length > 600) {
             for (const oldK of keys.slice(0, keys.length - 600)) delete saved[oldK];
           }
-          localStorage.setItem('pika_dyn_vocab_v2', JSON.stringify(saved));
+          localStorage.setItem('pika_dyn_vocab_v3', JSON.stringify(saved));
         } catch (_) {}
       }
     }
@@ -4750,6 +4929,37 @@
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 2100);
       }
+    }
+
+    let pikaCelebrateTimer = null;
+    let lastPikaCelebrateTs = 0;
+    function triggerPikaCelebrate(score = 100, customSub = '') {
+      const now = Date.now();
+      if (now - lastPikaCelebrateTs < 700) return;
+      lastPikaCelebrateTs = now;
+      const overlay = $('pikaWinOverlay');
+      if (overlay) {
+        const name = childGreetingName();
+        const sc = Math.max(0, Math.min(100, Math.round(Number(score) || 100)));
+        const stars = sc >= 85 ? '⭐⭐⭐' : '⭐⭐';
+        const subEl = $('pikaWinSub');
+        const starsEl = $('pikaWinStars');
+        if (subEl) subEl.textContent = customSub || `🎉 Giỏi quá ${name} ơi! (${sc}/100)`;
+        if (starsEl) starsEl.textContent = stars;
+        overlay.classList.remove('show');
+        void overlay.offsetWidth; // restart bounce animation
+        overlay.classList.add('show');
+        clearTimeout(pikaCelebrateTimer);
+        pikaCelebrateTimer = setTimeout(() => overlay.classList.remove('show'), 2500);
+      }
+      SFX.play('pikaWin');
+      launchConfetti();
+    }
+    if ($('pikaWinOverlay')) {
+      $('pikaWinOverlay').onclick = () => {
+        clearTimeout(pikaCelebrateTimer);
+        $('pikaWinOverlay').classList.remove('show');
+      };
     }
 
     // =========================================================
@@ -7424,13 +7634,16 @@
         return;
       }
       if (ev.isGood) {
+        triggerPikaCelebrate(ev.score);
         if (ev.focusIssue && !ev.isPerfect) {
           speakQueue([
+            { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
             { text: `Giỏi lắm ${name} ơi! Con đọc rất tốt rồi! Chỉ cần đọc rõ thêm từ này nữa là 100 điểm nhé:`, lang: 'vi-VN' },
             { text: ev.focusIssue.word, lang: state.accent, rate: 0.76 }
           ], opts.onEnd);
         } else {
           speakQueue([
+            { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
             { text: `Xuất sắc ${name} ơi! Con đọc rất chuẩn! Pika khen con giỏi quá!`, lang: 'vi-VN' },
             ...(opts.praiseEn === false ? [] : [{ text: 'Great job!', lang: state.accent }])
           ], opts.onEnd);
@@ -8274,9 +8487,11 @@ Return ONLY valid JSON:
             if (ev.isGood) {
               addStars(2, true);
               setPikaState('celebrating', ev.badgeTitle, ev.summaryText);
+              triggerPikaCelebrate(sc.score);
               // After praising good reading, speak Pika's short contextual reply so conversation continues smoothly!
               if (en) {
                 speakQueue([
+                  { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
                   { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc đạt ${sc.score} điểm luôn! Và Pika đáp lại là:`, lang: 'vi-VN' },
                   { text: en, lang: state.accent, highlightEl: botLineEl },
                   ...(vi ? [{ text: vi, lang: 'vi-VN' }] : [])
@@ -8564,6 +8779,8 @@ Return ONLY valid JSON:
       } else if (lang === 'en') {
         const segs = [];
         if (realScore !== null && realScore >= 85 && !reply.userFixEn) {
+          triggerPikaCelebrate(realScore);
+          segs.push({ text: 'Pika! Pika!', lang: state.accent, rate: 1.08 });
           segs.push({ text: `Giỏi quá! Con nói tốt lắm, đạt ${realScore} điểm!`, lang: 'vi-VN' });
         } else if (reply.userFixEn && realScore < 80) {
           segs.push({ text: `Gần đúng rồi, câu chuẩn hơn nên nói là:`, lang: 'vi-VN' });
@@ -9427,11 +9644,16 @@ Return ONLY valid JSON:
       if (score === 100) {
         $('dictFeedback').innerHTML = `🎉 Chính xác 100%! Bé viết siêu chuẩn luôn!<div class="gloss-line" style="justify-content:center;margin-top:8px;">${renderGlossHtml(target, true)}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">🇻🇳 ${escapeHtml(item.vi || '')}</div>`;
         setPikaState('celebrating', '🎉 Đúng rồi!', `Tuyệt vời! Bé viết đúng "${target}" rồi!`);
+        triggerPikaCelebrate(100, `🎉 Chuẩn 100%! Viết đúng "${target}"!`);
         if (!state.completedDict.includes(item.id)) {
           state.completedDict.push(item.id);
           renderDictUnits();
         }
         addStars(3, true);
+        speakQueue([
+          { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
+          { text: `Giỏi quá ${childGreetingName()} ơi! Con viết đúng rồi!`, lang: 'vi-VN' }
+        ]);
       } else {
         $('dictFeedback').innerHTML = `Đáp án đúng (chạm từng chữ để nghe):<div class="gloss-line" style="justify-content:center;margin-top:8px;">${renderGlossHtml(target, true)}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">🇻🇳 ${escapeHtml(item.vi || '')}</div>`;
         setPikaState('idle', '✍️ Gần đúng rồi!', 'Cố lên bé nhé! Chữ màu xanh là đúng, màu đỏ là cần chú ý.');
@@ -10299,7 +10521,11 @@ Return ONLY valid JSON:
           updateStarterBadge();
           renderAbcGrid();
           setPikaState('celebrating', `🎉 Đọc tốt (${best}/100)!`, `Xuất sắc ${childGreetingName()} ơi! Con đọc chữ "${item.letter}" (${item.word}) rõ và chuẩn lắm! +2 ⭐`);
-          speakVi(`Giỏi quá ${childGreetingName()} ơi! Con đọc chữ ${item.letter} rất chuẩn! Pika khen nhé!`);
+          triggerPikaCelebrate(best, `🎉 Giỏi quá! Đọc chuẩn chữ ${item.letter}!`);
+          speakQueue([
+            { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
+            { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc chữ ${item.letter} rất chuẩn! Pika khen nhé!`, lang: 'vi-VN' }
+          ]);
         } else {
           const ev = evaluatePronunciation(item.word, transcript, r1);
           const hint = getWordVietRead(item.word);
@@ -11033,8 +11259,10 @@ Return ONLY valid JSON:
               renderDailyGroups();
               renderDailyPhrases();
               setPikaState('celebrating', `🎉 Đọc tốt (${ev.score}/100)!`, `${ev.summaryText} Pika đáp: "${item.reply}"`);
+              triggerPikaCelebrate(ev.score);
               if (item.reply) {
                 speakQueue([
+                  { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
                   { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc chuẩn lắm!`, lang: 'vi-VN' },
                   { text: item.reply, lang: state.accent }
                 ]);
