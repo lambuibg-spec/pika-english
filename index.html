@@ -1100,16 +1100,72 @@
 
     .chat-input-row {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: nowrap;
       align-items: center;
     }
 
     .chat-input-row .btn {
-      padding: 9px 11px;
-      font-size: 13.5px;
+      padding: 9px 10px;
+      font-size: 13px;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .btn-cam {
+      background: linear-gradient(135deg, #42A5F5, #1E88E5);
+      color: #FFF;
+      border: 2px solid rgba(21, 101, 192, 0.2);
+      box-shadow: 0 3px 0 #1565C0;
+      min-width: 40px;
+      padding: 9px 9px !important;
+      font-size: 16px !important;
+    }
+    .btn-cam:active { transform: translateY(2px); box-shadow: 0 1px 0 #1565C0; }
+
+    .photo-picker-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #FFFDF2;
+      border: 2px solid #90CAF9;
+      border-radius: 14px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      box-shadow: 0 4px 12px rgba(30, 136, 229, 0.14);
+    }
+    .photo-picker-bar.open { display: flex; }
+    .photo-picker-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .msg-photo-thumb {
+      display: block;
+      max-width: 210px;
+      max-height: 210px;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      border: 2px solid #FFE082;
+      margin-top: 4px;
+      cursor: zoom-in;
+      object-fit: cover;
+      box-shadow: 0 3px 10px rgba(78, 52, 46, 0.12);
+    }
+    .photo-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(20, 14, 12, 0.86);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .photo-lightbox.open { display: flex; }
+    .photo-lightbox img {
+      max-width: 94vw;
+      max-height: 86vh;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
 
     .chat-input-row input {
@@ -3024,8 +3080,19 @@
 
       <div class="suggestions" id="chatSuggestions"></div>
 
+      <div class="photo-picker-bar" id="photoPickerBar">
+        <div class="photo-picker-actions">
+          <button class="btn btn-blue btn-sm" id="btnTakePhoto" type="button" style="min-height:34px;padding:5px 11px;font-size:12.5px;">📸 Chụp ảnh mới</button>
+          <button class="btn btn-soft btn-sm" id="btnPickGallery" type="button" style="min-height:34px;padding:5px 11px;font-size:12.5px;">🖼️ Chọn từ thư viện</button>
+        </div>
+        <button class="pill-btn btn-sm" id="btnClosePhotoBar" type="button" style="min-height:30px;padding:3px 9px;" title="Đóng">✕</button>
+      </div>
+      <input type="file" id="chatCameraInput" accept="image/*" capture="environment" style="display:none;" />
+      <input type="file" id="chatGalleryInput" accept="image/*" style="display:none;" />
+
       <div class="chat-input-row">
         <button class="btn btn-mic" id="btnChatVoice" type="button">🎤 Nói</button>
+        <button class="btn btn-cam" id="btnChatCamera" type="button" title="Chụp ảnh hoặc chọn ảnh gửi cho Pika">📷</button>
         <input type="text" id="chatInput" placeholder="Gõ tiếng Anh..." autocomplete="off" />
         <button class="btn btn-primary" id="btnChatSend" type="button">Gửi ⚡</button>
       </div>
@@ -3320,6 +3387,11 @@
         <button class="btn btn-primary btn-sm" id="btnSaveSettings" type="button">Lưu cài đặt ⚡</button>
       </div>
     </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX PREVIEW -->
+  <div class="photo-lightbox" id="photoLightbox" title="Chạm để đóng">
+    <img id="photoLightboxImg" alt="Ảnh đã gửi cho Pika" />
   </div>
 
   <script>
@@ -7836,6 +7908,8 @@ Return ONLY valid JSON:
           });
         } else if (m.type === 'user_vi') {
           appendUserViMessage(m.text, null, true);
+        } else if (m.type === 'user_photo') {
+          appendUserPhotoMessage(m.thumb || '', m.caption || '', true, m.descEn || '');
         } else if (m.type === 'coach' && m.coach) {
           appendCoachTranslationMessage(m.viOrig || '', m.coach, true);
           if (m.coach.suggestions && m.coach.suggestions.length) lastSuggs = m.coach.suggestions;
@@ -7860,9 +7934,13 @@ Return ONLY valid JSON:
       }
       box.innerHTML = list.map(s => {
         const isCur = s.id === state.activeChatId;
-        const userMsgs = s.messages.filter(m => m.type === 'user_en' || m.type === 'user_vi');
+        const userMsgs = s.messages.filter(m => m.type === 'user_en' || m.type === 'user_vi' || m.type === 'user_photo');
         const previewObj = userMsgs.length ? userMsgs[userMsgs.length - 1] : s.messages[s.messages.length - 1];
-        const previewTxt = previewObj ? (previewObj.text || previewObj.en || (previewObj.coach && previewObj.coach.en) || '') : '';
+        const previewTxt = previewObj
+          ? (previewObj.type === 'user_photo'
+            ? ('📷 ' + (previewObj.caption || 'Ảnh đã gửi cho Pika'))
+            : (previewObj.text || previewObj.en || (previewObj.coach && previewObj.coach.en) || ''))
+          : '';
         return `
           <div class="chat-hist-item ${isCur ? 'current' : ''}" data-sid="${escapeHtml(s.id)}">
             <div class="chat-hist-main">
@@ -8077,6 +8155,8 @@ Return ONLY valid JSON:
             en: userEcho.en,
             phoneticVi: userEcho.phoneticVi || '',
             userTip: userEcho.userTip || '',
+            heading: userEcho.heading || '',
+            photoDescVi: userEcho.photoDescVi || '',
             wordMap: userEcho.wordMap || null
           } : null
         });
@@ -8086,10 +8166,13 @@ Return ONLY valid JSON:
       const hasEcho = !!(userEcho && userEcho.en);
       const cleanEchoRead = hasEcho ? buildCleanVietReadLine(userEcho.en, userEcho.phoneticVi || '') : '';
       const echoTip = hasEcho ? (userEcho.userTip || '') : '';
+      const echoHeading = hasEcho ? (userEcho.heading || '🎓 Dịch sang Tiếng Anh & Tập đọc theo Pika:') : '';
+      const echoPhotoDesc = hasEcho ? (userEcho.photoDescVi || '') : '';
       div.innerHTML = `
         ${hasEcho ? `
           <div class="msg-user-echo" style="margin-top:0;margin-bottom:8px;">
-            <div class="msg-user-echo-head">🎓 Dịch sang Tiếng Anh &amp; Tập đọc theo Pika:</div>
+            <div class="msg-user-echo-head">${escapeHtml(echoHeading)}</div>
+            ${echoPhotoDesc ? `<div style="font-size:12.5px;font-weight:800;color:#2E7D32;margin-bottom:5px;line-height:1.4;">👀 ${escapeHtml(echoPhotoDesc)}</div>` : ''}
             <div class="gloss-line js-echo-line" style="gap:3px;">${renderGlossHtml(userEcho.en, true)}</div>
             ${cleanEchoRead ? `<div style="font-size:11.5px;font-weight:800;color:#1565C0;margin-top:3px;">🗣️ Cách đọc: ${escapeHtml(cleanEchoRead)}</div>` : ''}
             ${echoTip ? `<div style="font-size:11.5px;font-weight:800;color:#8D4E00;margin-top:3px;">👄 Mẹo đọc: ${escapeHtml(echoTip)}</div>` : ''}
@@ -8768,6 +8851,264 @@ Return ONLY valid JSON:
       return converseWithPika(userText, 'en');
     }
 
+    // =========================================================
+    // 9B. CAMERA & PHOTO VISION (Snap/Pick photo -> Pika sees, teaches English & grades!)
+    // =========================================================
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không đọc được file ảnh'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('File ảnh không hợp lệ'));
+          img.onload = () => {
+            const drawScaled = (maxDim, quality) => {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, w);
+              c.height = Math.max(1, h);
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              return c.toDataURL('image/jpeg', quality);
+            };
+            try {
+              const sendUrl = drawScaled(960, 0.78);
+              const thumbUrl = drawScaled(260, 0.68);
+              const base64 = sendUrl.split(',')[1] || '';
+              resolve({ base64, thumbUrl, previewUrl: sendUrl });
+            } catch (e) {
+              reject(e);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function pruneOldPhotoThumbs() {
+      // Keep thumbnail data URLs for the 12 most recent photo messages across saved sessions so localStorage stays super lightweight
+      let count = 0;
+      for (const s of (state.chatSessions || [])) {
+        if (!Array.isArray(s.messages)) continue;
+        for (let i = s.messages.length - 1; i >= 0; i--) {
+          if (s.messages[i].type === 'user_photo' && s.messages[i].thumb) {
+            count++;
+            if (count > 12) s.messages[i].thumb = '';
+          }
+        }
+      }
+    }
+
+    function appendUserPhotoMessage(thumbUrl, caption = '', isRestoring = false, descEn = '') {
+      state.chatHistory.push({
+        role: 'user',
+        text: `[Sent a photo${descEn ? ': ' + descEn : ''}]${caption ? ' ' + caption : ''}`,
+        lang: 'photo'
+      });
+      if (!isRestoring) {
+        recordChatMessage({ type: 'user_photo', thumb: thumbUrl || '', caption: caption || '', descEn: descEn || '' });
+        pruneOldPhotoThumbs();
+        saveChatSessions();
+      }
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.innerHTML = `
+        <div style="margin-bottom:4px;font-size:12.5px;font-weight:900;color:#1565C0;">📷 Ảnh gửi cho Pika:</div>
+        ${thumbUrl
+          ? `<img class="msg-photo-thumb js-photo-zoom" src="${thumbUrl}" alt="Ảnh gửi cho Pika" />`
+          : `<div style="font-size:12px;font-weight:800;color:var(--muted);padding:6px 8px;background:#FFFDF2;border-radius:10px;">🖼️ (Ảnh cũ đã lưu tóm tắt)</div>`}
+        ${caption ? `<div style="font-size:14.5px;font-weight:800;color:var(--brown);margin-top:5px;">"${escapeHtml(caption)}"</div>` : ''}
+      `;
+      const imgEl = div.querySelector('.js-photo-zoom');
+      if (imgEl && thumbUrl) {
+        imgEl.onclick = () => {
+          $('photoLightboxImg').src = thumbUrl;
+          $('photoLightbox').classList.add('open');
+        };
+      }
+      $('chatBox').appendChild(div);
+      $('chatBox').scrollTop = $('chatBox').scrollHeight;
+      return div;
+    }
+
+    async function analyzePhotoWithPika(base64Jpeg, caption = '') {
+      const name = state.childName || 'Lita';
+      const camLvl = state.camLevel === 'flyers' ? 'A2 Flyers' : (state.camLevel === 'movers' ? 'A1 Movers' : 'Pre-A1 Starters');
+      if (!state.apiKey) {
+        return {
+          photoDescVi: 'Bố mẹ hãy bật Gemini API Key trong ⚙️ Cài đặt để Pika nhìn ảnh và dạy tiếng Anh theo đồ vật thật nhé!',
+          userEn: 'Look at my photo, Pika!',
+          userTip: 'Bấm ⚙️ Cài đặt để gắn Gemini Key giúp Pika nhận diện mọi bức ảnh bé chụp nhé!',
+          reply: 'Nice photo! Tell me what is in it!',
+          vi: 'Ảnh đẹp quá! Kể cho Pika xem trong ảnh có gì nhé!',
+          wordMap: { look: ['lúc', 'nhìn'], photo: ['phâu tâu', 'bức ảnh'] },
+          suggestions: ['This is my toy.', 'This is a cat.', 'I like this picture.']
+        };
+      }
+
+      const hist = state.chatHistory.slice(-8).map(h =>
+        `${h.role === 'user' ? 'Speaker' : 'Pika'}: ${h.text}${h.vi ? ` [VI: ${h.vi}]` : ''}`
+      ).join('\n');
+
+      const promptTxt = `You are Pika, a warm, clever Cambridge Young Learners (${camLvl}) English coach & friend of a 7-year-old Vietnamese girl named Tuệ Nhi (nickname: ${name}).
+Recent conversation:
+${hist}
+
+The speaker just took/sent this PHOTO to Pika${caption ? ` with the message: "${caption}"` : ''}.
+
+YOUR TASK (FOLLOW 100%):
+1. Look closely at what is inside the photo:
+   - CASE A (Real-life object, animal, food, toy, person, place, scenery):
+     • "photoDescVi": Describe warmly in 1 short Northern Vietnamese sentence what Pika sees in the photo (use ạ/nhé/đấy, NEVER Southern nha/nè). Respect if talking to ${name}'s dad/mum from context!
+     • "userEn": Teach 1 simple, natural Cambridge English sentence describing the main thing in the photo so ${name} can practice saying it (5-9 words, e.g. "This is a cute white cat.", "I can see a red apple on the table.").
+   - CASE B (English worksheet, book page, word list, homework text):
+     • "photoDescVi": Briefly explain/translate the worksheet content or give the helpful answer hint in clear Northern Vietnamese (1-2 concise sentences).
+     • "userEn": Pick the clearest key English sentence/phrase from the worksheet so ${name} can practice reading it aloud!
+   - If the speaker included a specific question ("${caption}"), make sure "photoDescVi" and "reply" directly answer their question!
+2. "userTip": 1 very short Northern Vietnamese pronunciation tip for 1 key word or ending sound in "userEn" (e.g. "Nhớ bật nhẹ âm cuối t ở từ cat nhé!").
+3. "reply" + "vi": Pika's 1 super-short, cheerful contextual English response/question about the photo (4-9 English words MAX!) + natural Northern Vietnamese translation.
+4. "wordMap": CRITICAL — include EVERY English word appearing in "userEn", "reply", AND all 3 "suggestions", mapping each lowercase word to ["easy Vietnamese reading (keep single ending s/t/k/d/v/m/n, ZERO extra -ờ like tờ/cờ/đờ)", "short Vietnamese meaning"].
+5. "suggestions": 3 very short English reply ideas (3-6 words) about this photo.
+
+Return ONLY valid JSON:
+{
+  "photoDescVi": "Warm concise Northern Vietnamese description/explanation of the photo",
+  "userEn": "Simple natural English sentence for this photo (5-9 words)",
+  "userTip": "1 short Northern Vietnamese pronunciation tip",
+  "reply": "1 super-short cheerful English reply/question about the photo (4-9 words MAX)",
+  "vi": "Natural Northern Vietnamese translation of reply",
+  "wordMap": {"word": ["vietnamese reading", "short vietnamese meaning"]},
+  "suggestions": ["3 very short English reply ideas about the photo"]
+}`;
+
+      const models = getGeminiModelChain(state.aiModel);
+      let lastErr = null;
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } },
+                  { text: promptTxt }
+                ]
+              }],
+              generationConfig: { temperature: 0.5, responseMimeType: 'application/json' }
+            })
+          });
+          if (!res.ok) {
+            lastErr = new Error('HTTP ' + res.status);
+            continue;
+          }
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+          if (parsed && (parsed.userEn || parsed.reply)) return parsed;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      console.warn('Gemini photo vision fallback:', lastErr);
+      return {
+        photoDescVi: 'Pika nhận được ảnh rồi nhưng mạng hơi chậm nên chưa soi rõ hết — bạn thử gửi lại 1 lần nữa nhé!',
+        userEn: 'Look at this nice photo!',
+        userTip: 'Nhớ đọc rõ từ "photo" là "phâu tâu" nhé!',
+        reply: 'What is in your photo?',
+        vi: 'Trong bức ảnh của bạn có gì thế?',
+        wordMap: { photo: ['phâu tâu', 'bức ảnh'] },
+        suggestions: ['This is my toy.', 'It is very cute.', 'I like it!']
+      };
+    }
+
+    async function handleUserPhoto(file) {
+      if (!file) return;
+      $('photoPickerBar').classList.remove('open');
+      const caption = ($('chatInput').value || '').trim();
+      $('chatInput').value = '';
+
+      setPikaState('listening', '📷 Pika đang xem bức ảnh vừa gửi...', 'Chờ 1–2 giây nhé, Pika đang nhìn kỹ ảnh để dạy Tiếng Anh đây!');
+      try {
+        const { base64, thumbUrl } = await compressImageFile(file);
+        appendUserPhotoMessage(thumbUrl, caption, false);
+        addStars(1, false);
+
+        const res = await analyzePhotoWithPika(base64, caption);
+        if (res.wordMap) registerDynamicWords(res.wordMap);
+
+        // Save short photo English description into the last user_photo message so context stays sharp after reload
+        const sess = (state.chatSessions || []).find(s => s.id === state.activeChatId);
+        if (sess && Array.isArray(sess.messages)) {
+          for (let i = sess.messages.length - 1; i >= 0; i--) {
+            if (sess.messages[i].type === 'user_photo') {
+              sess.messages[i].descEn = res.userEn || '';
+              saveChatSessions();
+              break;
+            }
+          }
+        }
+        // Update chatHistory photo summary so future turns remember what was in the picture!
+        for (let i = state.chatHistory.length - 1; i >= 0; i--) {
+          if (state.chatHistory[i].lang === 'photo') {
+            state.chatHistory[i].text = `[Photo: ${res.userEn || ''} — ${res.photoDescVi || ''}]${caption ? ' User asked: ' + caption : ''}`;
+            break;
+          }
+        }
+
+        const userEcho = res.userEn ? {
+          en: res.userEn,
+          phoneticVi: '',
+          userTip: res.userTip || '',
+          heading: '📸 Pika nhìn thấy trong ảnh & Dạy câu Tiếng Anh:',
+          photoDescVi: res.photoDescVi || '',
+          wordMap: res.wordMap || null
+        } : null;
+
+        const replyCard = appendBotMessage(
+          res.reply || 'What a great photo!',
+          res.vi || 'Bức ảnh đẹp quá!',
+          '',
+          res.suggestions || [],
+          false,
+          userEcho
+        );
+        const echoLineEl = replyCard ? replyCard.querySelector('.js-echo-line') : null;
+        const echoRepeatBtn = replyCard ? replyCard.querySelector('.js-echo-repeat') : null;
+
+        setPikaState('speaking', '📸 Pika xem xong ảnh rồi!', `Nghe Pika đọc câu Tiếng Anh về bức ảnh rồi bấm "🎤 Bé đọc theo & chấm điểm!" nhé!`);
+        const segs = [];
+        if (res.photoDescVi) segs.push({ text: res.photoDescVi, lang: 'vi-VN' });
+        if (res.userEn) {
+          segs.push({ text: 'Câu tiếng Anh cho bức ảnh này là:', lang: 'vi-VN' });
+          segs.push({ text: res.userEn, lang: state.accent, rate: 0.85, highlightEl: echoLineEl });
+          segs.push({ text: 'Nghe Pika đọc chậm rồi đọc theo nhé:', lang: 'vi-VN' });
+          segs.push({ text: res.userEn, lang: state.accent, rate: 0.72, highlightEl: echoLineEl });
+          if (res.userTip) segs.push({ text: res.userTip, lang: 'vi-VN' });
+          segs.push({ text: `Bây giờ ${childGreetingName()} bấm nút màu đỏ để đọc theo Pika chấm điểm nhé!`, lang: 'vi-VN' });
+        }
+        speakQueue(segs, () => {
+          if (state.handsFree && state.activeTab === 'chat' && echoRepeatBtn) {
+            setTimeout(() => {
+              if (state.handsFree && state.activeTab === 'chat') echoRepeatBtn.click();
+            }, 350);
+          }
+        });
+      } catch (err) {
+        setPikaState('idle', '⚠️ Chưa gửi được ảnh', 'Pika chưa đọc được ảnh này (' + (err.message || 'lỗi file') + '). Bạn thử chụp lại nhé!');
+      }
+    }
+
     function triggerChatVoice() {
       if (VoiceEngine.active) {
         VoiceEngine.finish();
@@ -8784,6 +9125,43 @@ Return ONLY valid JSON:
     }
 
     $('btnChatVoice').onclick = triggerChatVoice;
+    $('btnChatCamera').onclick = () => {
+      $('photoPickerBar').classList.toggle('open');
+    };
+    $('btnClosePhotoBar').onclick = () => $('photoPickerBar').classList.remove('open');
+    $('btnTakePhoto').onclick = () => {
+      $('chatCameraInput').value = '';
+      $('chatCameraInput').click();
+    };
+    $('btnPickGallery').onclick = () => {
+      $('chatGalleryInput').value = '';
+      $('chatGalleryInput').click();
+    };
+    $('chatCameraInput').onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleUserPhoto(f);
+      e.target.value = '';
+    };
+    $('chatGalleryInput').onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleUserPhoto(f);
+      e.target.value = '';
+    };
+    $('chatInput').addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) {
+            e.preventDefault();
+            handleUserPhoto(f);
+            break;
+          }
+        }
+      }
+    });
+    $('photoLightbox').onclick = () => $('photoLightbox').classList.remove('open');
     $('btnChatReset').onclick = () => startChatTopic(true);
     $('btnChatHistory').onclick = () => {
       renderChatHistoryModal();
