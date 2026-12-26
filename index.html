@@ -995,40 +995,43 @@
     }
     .gloss-word .gw-read {
       font-family: 'Nunito', sans-serif;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #1565C0;
-      margin-top: 1px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0D47A1;
+      line-height: 1.15;
+      margin-top: 2px;
       white-space: nowrap;
+      text-shadow: 0 0.5px 0 rgba(13, 71, 161, 0.12);
     }
     .gloss-word .gw-vi {
       font-family: 'Nunito', sans-serif;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       color: #A15C00;
-      margin-top: 1px;
+      margin-top: 2px;
       white-space: nowrap;
     }
     .gloss-word.sm {
-      padding: 2px 6px 2px;
-      border-radius: 9px;
+      padding: 4px 7px 3px;
+      border-radius: 10px;
     }
-    .gloss-word.sm .gw-en { font-size: 15px; }
-    .gloss-word.sm .gw-read { font-size: 9.5px; }
-    .gloss-word.sm .gw-vi { font-size: 9.5px; }
+    .gloss-word.sm .gw-en { font-size: 15.5px; }
+    .gloss-word.sm .gw-read { font-size: 18px; font-weight: 900; color: #0D47A1; line-height: 1.15; }
+    .gloss-word.sm .gw-vi { font-size: 10.5px; }
+    .sugg-item .gloss-word.sm .gw-read { font-size: 14.5px; font-weight: 900; }
     .target-sentence .gloss-word .gw-en { font-size: 24px; }
-    .target-sentence .gloss-word .gw-read { font-size: 11.5px; }
-    .target-sentence .gloss-word .gw-vi { font-size: 11.5px; }
+    .target-sentence .gloss-word .gw-read { font-size: 22px; font-weight: 900; color: #0D47A1; }
+    .target-sentence .gloss-word .gw-vi { font-size: 12px; }
     .viet-read-pill {
       display: inline-block;
       background: #E3F2FD;
-      color: #1565C0;
-      border: 1.5px solid #90CAF9;
+      color: #0D47A1;
+      border: 2px solid #64B5F6;
       border-radius: 999px;
-      padding: 3px 11px;
-      font-size: 13.5px;
+      padding: 5px 15px;
+      font-size: 22px;
       font-weight: 900;
-      margin-top: 4px;
+      margin-top: 5px;
     }
     .clock-en-main .gloss-word .gw-en { font-size: 22px; color: var(--orange-dark); }
     .daily-en .gloss-word .gw-en { font-size: 18px; }
@@ -2196,13 +2199,14 @@
     }
     .coach-phonetic-line {
       margin-top: 6px;
-      padding: 6px 10px;
+      padding: 7px 11px;
       background: #E3F2FD;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
+      border: 1.5px solid #90CAF9;
+      border-radius: 11px;
+      font-size: 19px;
+      font-weight: 900;
       color: #0D47A1;
-      line-height: 1.45;
+      line-height: 1.38;
     }
     .coach-practice-result {
       margin-top: 8px;
@@ -7338,10 +7342,10 @@
       const rowsHtml = (ev.issues || []).map(it => {
         const icon = it.issueType === 'missing' ? '🔴' : (it.issueType === 'ending' ? '🟡' : '🟠');
         const label = it.issueType === 'missing'
-          ? `<strong>Đọc thiếu</strong> từ <strong>"${escapeHtml(it.word)}"</strong>${it.readHint ? ` <span style="color:#1565C0;">(${escapeHtml(it.readHint)})</span>` : ''}`
+          ? `<strong>Đọc thiếu</strong> từ <strong>"${escapeHtml(it.word)}"</strong>${it.readHint ? ` <strong style="color:#0D47A1;font-size:16px;">(${escapeHtml(it.readHint)})</strong>` : ''}`
           : (it.issueType === 'ending'
-            ? `Từ <strong>"${escapeHtml(it.word)}"</strong>${it.readHint ? ` <span style="color:#1565C0;">(${escapeHtml(it.readHint)})</span>` : ''}: <strong>thiếu âm cuối -${escapeHtml(it.missingTail)}</strong>`
-            : `Từ <strong>"${escapeHtml(it.word)}"</strong>${it.readHint ? ` <span style="color:#1565C0;">(${escapeHtml(it.readHint)})</span>` : ''}: chưa rõ${it.heard ? ` (nghe thành <em>"${escapeHtml(it.heard)}"</em>)` : ''}`);
+            ? `Từ <strong>"${escapeHtml(it.word)}"</strong>${it.readHint ? ` <strong style="color:#0D47A1;font-size:16px;">(${escapeHtml(it.readHint)})</strong>` : ''}: <strong>thiếu âm cuối -${escapeHtml(it.missingTail)}</strong>`
+            : `Từ <strong>"${escapeHtml(it.word)}"</strong>${it.readHint ? ` <strong style="color:#0D47A1;font-size:16px;">(${escapeHtml(it.readHint)})</strong>` : ''}: chưa rõ${it.heard ? ` (nghe thành <em>"${escapeHtml(it.heard)}"</em>)` : ''}`);
         return `
           <div class="pron-issue-row">
             <span>${icon} ${label}</span>
@@ -8174,7 +8178,7 @@ Return ONLY valid JSON:
             <div class="msg-user-echo-head">${escapeHtml(echoHeading)}</div>
             ${echoPhotoDesc ? `<div style="font-size:12.5px;font-weight:800;color:#2E7D32;margin-bottom:5px;line-height:1.4;">👀 ${escapeHtml(echoPhotoDesc)}</div>` : ''}
             <div class="gloss-line js-echo-line" style="gap:3px;">${renderGlossHtml(userEcho.en, true)}</div>
-            ${cleanEchoRead ? `<div style="font-size:11.5px;font-weight:800;color:#1565C0;margin-top:3px;">🗣️ Cách đọc: ${escapeHtml(cleanEchoRead)}</div>` : ''}
+            ${cleanEchoRead ? `<div class="coach-phonetic-line" style="margin-top:6px;">🗣️ Cách đọc: ${escapeHtml(cleanEchoRead)}</div>` : ''}
             ${echoTip ? `<div style="font-size:11.5px;font-weight:800;color:#8D4E00;margin-top:3px;">👄 Mẹo đọc: ${escapeHtml(echoTip)}</div>` : ''}
             <div class="msg-meta" style="margin-top:6px;gap:5px;">
               <button class="pill-btn btn-sm js-echo-speak" type="button" style="min-height:30px;padding:3px 9px;font-size:12px;">🔊 Đọc chậm</button>
@@ -10064,7 +10068,8 @@ Return ONLY valid JSON:
           <span class="w-ico">${item.emoji}</span>
           <span style="text-align:left;">
             <div style="line-height:1.1;">${escapeHtml(item.word)}</div>
-            ${subRead1 ? `<div style="font-size:11.5px;font-family:'Nunito',sans-serif;color:#1565C0;">${escapeHtml(subRead1)}</div>` : ''}
+            ${ipa1 ? `<div style="font-size:11px;font-family:'Nunito',sans-serif;color:#6A1B9A;font-weight:800;">${escapeHtml(ipa1)}</div>` : ''}
+            ${r1 ? `<div style="font-size:18px;font-family:'Nunito',sans-serif;color:#0D47A1;font-weight:900;line-height:1.15;">${escapeHtml(r1)}</div>` : ''}
             <div style="font-size:12px;font-family:'Nunito',sans-serif;color:#8D4E00;">${escapeHtml(vi1 || getWordGlossVi(item.word))}</div>
           </span>
         </button>
@@ -10072,7 +10077,8 @@ Return ONLY valid JSON:
           <span class="w-ico">${item.emoji2}</span>
           <span style="text-align:left;">
             <div style="line-height:1.1;">${escapeHtml(item.word2)}</div>
-            ${subRead2 ? `<div style="font-size:11.5px;font-family:'Nunito',sans-serif;color:#1565C0;">${escapeHtml(subRead2)}</div>` : ''}
+            ${ipa2 ? `<div style="font-size:11px;font-family:'Nunito',sans-serif;color:#6A1B9A;font-weight:800;">${escapeHtml(ipa2)}</div>` : ''}
+            ${r2 ? `<div style="font-size:18px;font-family:'Nunito',sans-serif;color:#0D47A1;font-weight:900;line-height:1.15;">${escapeHtml(r2)}</div>` : ''}
             <div style="font-size:12px;font-family:'Nunito',sans-serif;color:#8D4E00;">${escapeHtml(vi2 || getWordGlossVi(item.word2))}</div>
           </span>
         </button>
