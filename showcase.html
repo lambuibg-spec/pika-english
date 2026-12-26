@@ -3,176 +3,325 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎬 Rạp Xem Trước 50+ Màn Phim Hoạt Hình Pikachu Thật &amp; Âm Thanh</title>
+  <title>⚔️ Đấu Trường 41 Pokémon • 50+ Màn Ăn Mừng 10.5 Giây (Pikachu Chiến Thắng)</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at top, #18224A, #070A18 70%);
-      color: #FFFDF5; min-height: 100vh; padding: 14px;
+      background: radial-gradient(circle at 50% 10%, #1C255A 0%, #0A0E26 55%, #040614 100%);
+      color: #FFF; min-height: 100vh; padding: 12px 12px 28px;
     }
     .wrap { max-width: 960px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 20px; color: #FFD600; }
-    .sub { margin: 0 0 12px; font-size: 13px; color: #CFD8DC; }
-    .cinema-card {
-      position: relative; background: #0B1026; border: 3px solid #FFD600; border-radius: 22px;
-      padding: 12px; box-shadow: 0 0 34px rgba(255,214,0,0.4), 0 14px 36px rgba(0,0,0,0.6);
-      margin-bottom: 14px; overflow: hidden;
+    h1 { margin: 0 0 6px; font-size: clamp(17px, 4.2vw, 24px); color: #FFD600; text-align: center; text-shadow: 0 2px 12px rgba(255,214,0,0.5); }
+    .sub { text-align: center; font-size: 12.5px; color: #FFE082; margin-bottom: 12px; line-height: 1.45; }
+    .stage-box {
+      position: relative; max-width: 680px; margin: 0 auto 12px;
+      border-radius: 20px; border: 3px solid #FFD600; overflow: hidden;
+      background: #070B1E; aspect-ratio: 16 / 9;
+      box-shadow: 0 0 32px rgba(255,214,0,0.45), 0 14px 32px rgba(0,0,0,0.55);
     }
-    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .badge {
-      background: linear-gradient(135deg, #FF1744, #FF9100, #FFD600); color: #FFF;
-      font-weight: 900; font-size: 15px; padding: 4px 14px; border-radius: 999px; border: 2px solid #FFF;
+    .stage-box.shake { animation: sh 0.14s infinite; }
+    @keyframes sh { 0%{transform:translate(-3px,2px)} 50%{transform:translate(3px,-2px)} 100%{transform:translate(-2px,-1px)} }
+    #bgC, #fxC { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    #bgC { z-index: 1; } #fxC { z-index: 4; }
+    .spr { position: absolute; z-index: 3; object-fit: contain; pointer-events: none; transform-origin: center bottom; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.55)); }
+    .spr.pika { width: 24%; height: 44%; left: 10%; bottom: 13%; }
+    .spr.enemy { width: 31%; height: 54%; right: 8%; bottom: 12%; }
+    .hud { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 6; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .hp-card { width: 44%; background: rgba(8,12,32,0.8); border: 1.5px solid #FFD600; border-radius: 10px; padding: 4px 8px; }
+    .hp-card.en { border-color: #FF7043; text-align: right; }
+    .hp-n { font-size: 11px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hp-bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.22); overflow: hidden; margin-top: 3px; }
+    .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00E676, #69F0AE); transition: width 0.14s linear; }
+    .hp-fill.mid { background: linear-gradient(90deg, #FFD600, #FFA000); }
+    .hp-fill.low { background: linear-gradient(90deg, #FF1744, #FF5252); }
+    .hp-s { font-size: 9.5px; color: #FFE082; font-weight: 800; margin-top: 2px; }
+    .banner {
+      position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 7;
+      padding: 4px 12px; border-radius: 999px; background: rgba(10,14,38,0.88);
+      border: 1.5px solid #FFD600; color: #FFF59D; font-size: 12px; font-weight: 900;
+      white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis;
     }
-    .title { font-size: 14px; font-weight: 800; color: #FFF59D; }
-    .video-box {
-      position: relative; width: 100%; max-width: 680px; margin: 0 auto;
-      aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000;
-      border: 2.5px solid #40C4FF; box-shadow: 0 0 24px rgba(64,196,255,0.45);
+    .ko {
+      position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%) scale(0.4);
+      z-index: 8; padding: 8px 18px; border-radius: 16px;
+      background: linear-gradient(135deg, #FFD600, #FF6D00); border: 3px solid #FFF;
+      font-size: 20px; font-weight: 900; opacity: 0; pointer-events: none;
+      box-shadow: 0 0 28px rgba(255,214,0,0.95); transition: all 0.3s cubic-bezier(0.2,1.35,0.35,1);
     }
-    video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .ko.show { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(-3deg); }
+    #vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 10; display: none; background: #000; }
+    .prog-track { max-width: 680px; margin: 0 auto 8px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FFD600, #FF6D00, #00E5FF); }
+    .title-bar { text-align: center; font-size: 14.5px; font-weight: 900; color: #FFD600; margin-bottom: 8px; min-height: 22px; }
+    .ctrls { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 14px; }
     .btn {
-      border: 2px solid #FFD600; background: #1B2552; color: #FFF; font-weight: 800;
-      font-size: 12.5px; padding: 7px 13px; border-radius: 12px; cursor: pointer;
+      border: 1.5px solid rgba(255,214,0,0.7); background: rgba(255,255,255,0.12); color: #FFF;
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
-    .btn.primary { background: linear-gradient(135deg, #FF6D00, #FFD600); color: #2E1A00; border-color: #FFF; }
-    .btn:active { transform: scale(0.96); }
-    .sfx-bar {
-      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,214,0,0.35);
-      border-radius: 16px; padding: 10px; margin-bottom: 14px;
-    }
-    .sfx-bar h2 { margin: 0 0 8px; font-size: 14px; color: #FFF59D; }
-    .sfx-grid { display: flex; flex-wrap: wrap; gap: 7px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .btn.pri { background: linear-gradient(135deg, #FFD600, #FF9100); color: #3E2723; border-color: #FFF; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
     .card {
-      text-align: left; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.18);
-      border-radius: 14px; padding: 9px 10px; color: #FFF; cursor: pointer; transition: 0.12s;
+      background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.2); border-radius: 14px;
+      padding: 8px 10px; color: #FFF; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      transition: transform 0.12s, border-color 0.15s;
     }
-    .card:hover, .card.active { border-color: #FFD600; background: rgba(255,214,0,0.16); transform: translateY(-1px); }
-    .card.mile { border-color: #E040FB; background: rgba(224,64,251,0.16); }
-    .c-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; color: #FFD600; margin-bottom: 3px; }
-    .c-name { font-size: 12.5px; font-weight: 700; line-height: 1.3; color: #FFFDF5; }
+    .card:hover { transform: translateY(-2px); border-color: #FFD600; }
+    .card.active { border-color: #FFD600; background: rgba(255,214,0,0.22); box-shadow: 0 0 16px rgba(255,214,0,0.35); }
+    .card.mile { border-color: #E040FB; }
+    .card img { width: 42px; height: 42px; object-fit: contain; flex-shrink: 0; }
+    .c-meta { min-width: 0; }
+    .c-id { font-size: 10.5px; color: #FFD600; font-weight: 900; }
+    .c-nm { font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-mv { font-size: 10.5px; color: #B3E5FC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>🎬 Rạp Xem Trước 50+ Màn Phim Hoạt Hình Pikachu Thật (30 Cảnh Chính Chủ + Vô Cực ∞)</h1>
-    <p class="sub">Bấm vào bất kỳ màn nào bên dưới để xem trực tiếp cảnh phim hoạt hình Pikachu thật bay lên trời, đánh nhau, bắn điện 100.000V / 10 Triệu Volt có đầy đủ tiếng gốc &amp; tiếng điện giật!</p>
+    <h1>⚔️ ĐẤU TRƯỜNG 41 POKÉMON • 50+ MÀN ĂN MỪNG TRÒN 10.5 GIÂY</h1>
+    <div class="sub">Đủ 40 đối thủ Pokémon trong ảnh + Pikachu (#1–#41) • 40+ bối cảnh khác nhau • Đòn đánh đúng từng con theo phim Pokémon Việt Nam • Pikachu luôn tung đòn chiến thắng K.O.!</div>
 
-    <div class="cinema-card">
-      <div class="top-bar">
-        <span class="badge" id="curBadge">⚡ COMBO x2!</span>
-        <span class="title" id="curTitle">☁️ #2: PIKACHU BAY VỌT LÊN TRỜI XANH BỔ NHÀO BẮN ĐIỆN!</span>
+    <div class="stage-box" id="stage">
+      <canvas id="bgC" width="640" height="360"></canvas>
+      <img class="spr pika" id="pikaImg" src="./assets/pokemon/25.gif" alt="Pikachu" />
+      <img class="spr enemy" id="enImg" src="./assets/pokemon/6.gif" alt="Enemy" />
+      <canvas id="fxC" width="640" height="360"></canvas>
+      <div class="hud">
+        <div class="hp-card">
+          <div class="hp-n">⚡ PIKACHU (LITA)</div>
+          <div class="hp-bar"><div class="hp-fill" id="pHp"></div></div>
+          <div class="hp-s" id="pHpT">HP 100%</div>
+        </div>
+        <div class="hp-card en">
+          <div class="hp-n" id="eName">🔥 CHARIZARD</div>
+          <div class="hp-bar"><div class="hp-fill" id="eHp"></div></div>
+          <div class="hp-s" id="eHpT">HP 100%</div>
+        </div>
       </div>
-      <div class="video-box">
-        <video id="player" controls playsinline webkit-playsinline poster="./assets/pikachu_fly_3d.png"></video>
-      </div>
-      <div class="controls">
-        <button class="btn primary" onclick="playPrev()">⬅️ Màn trước</button>
-        <button class="btn primary" onclick="playNext()">Màn sau ➡️</button>
-        <button class="btn" onclick="playRandom()">🎲 Ngẫu nhiên 1-50</button>
-        <button class="btn" onclick="playInfinity()">♾️ Thử Vô Cực x51+</button>
-        <a class="btn" href="./index.html" style="text-decoration:none;">⚡ Về App Học Pika &amp; Lita</a>
-      </div>
+      <div class="banner" id="ban">Chọn bất kỳ con Pokémon nào bên dưới để xem trận đấu 10.5 giây!</div>
+      <div class="ko" id="ko">🏆 K.O! PIKACHU CHIẾN THẮNG! ⚡</div>
+      <video id="vid" playsinline webkit-playsinline controls></video>
     </div>
 
-    <div class="sfx-bar">
-      <h2>🔊 Bấm nghe riêng từng clip Giọng Pikachu Hoạt Hình Thật &amp; Tiếng Điện Giật:</h2>
-      <div class="sfx-grid">
-        <button class="btn" onclick="playAud('./assets/pika_voice_happy.mp3')">⚡ Pika-Pikaaa! (Vui)</button>
-        <button class="btn" onclick="playAud('./assets/pika_voice_spark.mp3')">⚡ Điện rẹt rẹt + Pika-Pika!</button>
-        <button class="btn" onclick="playAud('./assets/pika_voice_thunder.mp3')">💥 PI-KA-CHUUUU!! + 100.000V</button>
-        <button class="btn" onclick="playAud('./assets/pika_voice_pokeball.mp3')">🔴 Quả cầu Pokéball bung mở</button>
-        <button class="btn" onclick="playAud('./assets/pika_voice_blastoff.mp3')">🚀 Đội Hỏa Tiễn bay lên trời!</button>
-        <button class="btn primary" onclick="playZapSynth()">⚡⚡ Tiếng Điện Giật Rẹt Rẹt 3 Lớp</button>
-      </div>
+    <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+    <div class="title-bar" id="titleBar"></div>
+
+    <div class="ctrls">
+      <button class="btn" onclick="playStep(-1)">⬅️ Trận trước</button>
+      <button class="btn pri" onclick="replay()">▶️ Đấu lại (10.5s)</button>
+      <button class="btn" onclick="playStep(1)">Trận tiếp ➡️</button>
+      <button class="btn" onclick="playRandom()">🎲 Ngẫu nhiên</button>
+      <button class="btn" id="btnMode" onclick="toggleAnime()">🎬 Xem Clip Anime 10.6s</button>
+      <a class="btn" href="./index.html" style="text-decoration:none;">🏠 Về App Pika &amp; Lita</a>
     </div>
 
     <div class="grid" id="grid"></div>
   </div>
-  <audio id="aud" playsinline></audio>
+
+  <audio id="aud" preload="auto"></audio>
   <script>
     const CLIPS = {
-      c01:'./assets/clips/c01_pika_sky_charizard.mp4', c02:'./assets/clips/c02_pika_pillar_sky.mp4',
-      c03:'./assets/clips/c03_pika_dash_fire.mp4',     c04:'./assets/clips/c04_charizard_clash.mp4',
-      c05:'./assets/clips/c05_fire_vs_volt_boom.mp4',  c06:'./assets/clips/c06_pika_win_smile.mp4',
-      c07:'./assets/clips/c07_pika_sky_eb_elec.mp4',   c08:'./assets/clips/c08_pika_irontail_elec.mp4',
-      c09:'./assets/clips/c09_pika_air_leap_elec.mp4', c10:'./assets/clips/c10_ten_million_volt.mp4',
-      c11:'./assets/clips/c11_rainbow_volt_hit.mp4',   c12:'./assets/clips/c12_mega_stadium_boom.mp4',
-      c13:'./assets/clips/c13_raichu_thunderbolt.mp4', c14:'./assets/clips/c14_raichu_sky_drop.mp4',
-      c15:'./assets/clips/c15_raichu_volt_clash.mp4',  c16:'./assets/clips/c16_raichu_electroweb.mp4',
-      c17:'./assets/clips/c17_raichu_rainbow_win.mp4', c18:'./assets/clips/c18_pika_happy_pet.mp4',
-      c19:'./assets/clips/c19_ep56_inkay_clash.mp4',   c20:'./assets/clips/c20_ep56_rocket_blast.mp4',
-      c21:'./assets/clips/c21_ep56_pika_spark.mp4',    c22:'./assets/clips/c22_pika_jump_mightyena.mp4',
-      c23:'./assets/clips/c23_pika_bolt_blast.mp4',    c24:'./assets/clips/c24_pika_vs_gengar.mp4',
-      c25:'./assets/clips/c25_pika_electroweb_charge.mp4', c26:'./assets/clips/c26_pika_pink_dynamax.mp4',
-      c27:'./assets/clips/c27_pika_vs_electrode.mp4',  c28:'./assets/clips/c28_gigantamax_pikachu.mp4',
-      c29:'./assets/clips/c29_pika_vs_heracross.mp4',  c30:'./assets/clips/c30_pika_sky_dive_bolt.mp4'
+      c01:'./assets/clips/c01_pika_sky_charizard.mp4', c02:'./assets/clips/c02_pika_pillar_sky.mp4', c03:'./assets/clips/c03_pika_dash_fire.mp4',
+      c04:'./assets/clips/c04_charizard_clash.mp4', c05:'./assets/clips/c05_fire_vs_volt_boom.mp4', c06:'./assets/clips/c06_pika_win_smile.mp4',
+      c07:'./assets/clips/c07_pika_sky_eb_elec.mp4', c08:'./assets/clips/c08_pika_irontail_elec.mp4', c09:'./assets/clips/c09_pika_air_leap_elec.mp4',
+      c10:'./assets/clips/c10_ten_million_volt.mp4', c11:'./assets/clips/c11_rainbow_volt_hit.mp4', c12:'./assets/clips/c12_mega_stadium_boom.mp4',
+      c13:'./assets/clips/c13_raichu_thunderbolt.mp4', c14:'./assets/clips/c14_raichu_sky_drop.mp4', c15:'./assets/clips/c15_raichu_volt_clash.mp4',
+      c16:'./assets/clips/c16_raichu_electroweb.mp4', c17:'./assets/clips/c17_raichu_rainbow_win.mp4', c18:'./assets/clips/c18_pika_happy_pet.mp4',
+      c19:'./assets/clips/c19_ep56_inkay_clash.mp4', c20:'./assets/clips/c20_ep56_rocket_blast.mp4', c21:'./assets/clips/c21_ep56_pika_spark.mp4',
+      c22:'./assets/clips/c22_pika_jump_mightyena.mp4', c23:'./assets/clips/c23_pika_bolt_blast.mp4', c24:'./assets/clips/c24_pika_vs_gengar.mp4',
+      c25:'./assets/clips/c25_pika_electroweb_charge.mp4', c26:'./assets/clips/c26_pika_pink_dynamax.mp4', c27:'./assets/clips/c27_pika_vs_electrode.mp4',
+      c28:'./assets/clips/c28_gigantamax_pikachu.mp4', c29:'./assets/clips/c29_pika_vs_heracross.mp4', c30:'./assets/clips/c30_pika_sky_dive_bolt.mp4'
     };
-    const ITEMS = [
-      [1,'c21','⚡ Pika-Pika phóng điện rẹt rẹt chào mừng'], [2,'c30','☁️ Bay vọt lên trời xanh bổ nhào bắn sét'],
-      [3,'c01','🐉 Bay lên trời đấu Rồng Lửa Charizard'], [4,'c20','🚀 100.000V đánh bay Đội Hỏa Tiễn lên trời'],
-      [5,'c07','⚡ Bay lên không phóng Cầu Điện đấu Electivire'], [6,'c13','⚡ Thunderbolt vàng rực đại chiến Raichu'],
-      [7,'c24','👻 Đại chiến Ma Tím Gengar & Cầu Bóng Tối'], [8,'c08','⚔️ Đuôi Sắt Ánh Bạc chém nổ bụi mù'],
-      [9,'c22','🦅 Nhảy bay nóc đấu trường đấu Mightyena'], [10,'c10','👑 MỐC x10: Siêu chiêu 10 Triệu Volt 7 sắc cầu vồng!'],
-      [11,'c02','🌩️ Cột Sét Vàng khổng lồ xuyên bầu trời'], [12,'c25','🕸️ Bay xẹt đuôi bắn Lưới Điện vàng rực'],
-      [13,'c14','⚡ Bay giữa không trung giáng sét nổ đất'], [14,'c03','🔥 Charizard hóa lửa rồng vs Pikachu lao xé gió'],
-      [15,'c29','☄️ Lao như sao băng sét đấu Bọ Cứng Heracross'], [16,'c19','💥 Thunderbolt đấu chiêu Psybeam nổ ầm'],
-      [17,'c09','🤸 Nhào lộn trên không tung Đuôi Sét'], [18,'c18','🥰 Pikachu cười tít mắt ^ ^ ăn mừng dễ thương'],
-      [19,'c27','💣 Đối đầu Quả Cầu Điện Electrode bắn sét'], [20,'c11','👑 MỐC x20: 7 Luồng Sét Cầu Vồng 10M Volt đập nổ tung!'],
-      [21,'c15','⚡ Xông thẳng đấu điện đối diện Raichu'], [22,'c23','⚡ Lao xé gió bắn cột tia sét khổng lồ'],
-      [23,'c26','💖 Hóa sức mạnh Khổng Lồ Dynamax Hồng-Vàng'], [24,'c16','🕸️ Lưới Điện sét vàng phủ kín đấu trường'],
-      [25,'c04','🐉 Chung kết Thế Giới: Charizard bão lửa vs Pikachu'], [26,'c17','🌈 Vụ nổ điện cầu vồng rực sáng chiến thắng'],
-      [27,'c12','💥 Sét nổ chấn động toàn sân vận động'], [28,'c06','🌟 Pikachu mỉm cười chiến thắng rực nắng cùng Ash'],
-      [29,'c05','🔥 Va chạm cực đại Lửa Đỏ vs Sét Vàng'], [30,'c28','👑 MỐC x30: Pikachu Khổng Lồ Gigantamax gầm vang trời!'],
-      [31,'c30','🌠 Bay xuyên 40 ngôi sao băng bắn sét'], [32,'c02','🌌 Cột sét Rồng Vàng xuyên Bắc Cực Quang'],
-      [33,'c07','❄️ Bão tuyết kim cương & Cầu Điện Băng'], [34,'c04','🌋 Đấu trường nham thạch tái đấu Charizard'],
-      [35,'c13','🎶 Đại hội Sấm Sét 7 màu cùng Raichu'], [36,'c10','🔮 Thiên hà 10 Triệu Volt 7 luồng sét vũ trụ'],
-      [37,'c20','🚀 Pháo hoa đánh bay Đội Hỏa Tiễn lên Sao Hỏa'], [38,'c25','🌸 Lưới Điện phép thuật giữa vườn hoa anh đào'],
-      [39,'c24','🎃 Đêm sao băng Halloween đấu Ma Tím Gengar'], [40,'c11','💎 MỐC x40: Vương miện Kim Cương 50 Triệu Volt!'],
-      [41,'c29','⚔️ Cú lao sao băng sét đại thắng Heracross'], [42,'c14','🌌 Bay lên ngân hà giáng sét cực quang'],
-      [43,'c08','⚔️ Đuôi Sắt băng kim cương xuyên bão tuyết'], [44,'c17','🎆 Siêu lễ hội pháo hoa điện cầu vồng'],
-      [45,'c05','🔥 Đại va chạm thiên hà Lửa Rồng vs Sét 7 sắc'], [46,'c23','🌌 Cơn bão sấm sét Bắc Cực Quang siêu tốc'],
-      [47,'c19','🚀 Siêu sét đánh tan Đội Hỏa Tiễn trên đỉnh núi'], [48,'c15','🏆 Cúp vàng Quán Quân Quả Cầu Sét Mặt Trời'],
-      [49,'c28','🟣 Gigantamax Pikachu 100 Triệu Volt rung Trái Đất'], [50,'c10','👑🌟 ĐẠI HUYỀN THOẠI #50: 1 TỶ VOLT CHÚC MỪNG LITA!!']
+    const SHOWS = [
+      [1,'4','CHARMANDER','Phun Lửa (Flamethrower)','flamethrower','thunderbolt','Điện 100.000 Vôn',['#29B6F6','#FFF59D','#2E7D32'],'c01'],
+      [2,'7','SQUIRTLE','Bơm Thủy Lực (Hydro Pump)','hydro_pump','volt_tackle','Xung Kích Sấm Sét',['#0288D1','#B3E5FC','#FFE082'],'c30'],
+      [3,'12','BUTTERFREE','Tia Bảy Màu (Psybeam)','moon_music','electroweb','Lưới Điện Sấm Sét',['#F06292','#FFF3E0','#43A047'],'c21'],
+      [4,'143','SNORLAX','Tia Hủy Diệt (Hyper Beam)','hyper_beam','iron_tail','Đuôi Sắt Sấm Sét',['#1E88E5','#E1F5FE','#388E3C'],'c22'],
+      [5,'1','BULBASAUR','Bão Lá Sắc (Razor Leaf)','razor_leaf','thunderbolt','Điện 100.000 Vôn',['#FF8A65','#FFF9C4','#2E7D32'],'c07'],
+      [6,'104','CUBONE','Xương Phi Tiêu (Bonemerang)','combat_bone','iron_tail','Đuôi Sắt Ánh Bạc',['#BF360C','#FFD54F','#8D3E20'],'c23'],
+      [7,'35','CLEFAIRY','Ánh Trăng Hồng (Moonblast)','moon_music','volt_tackle','Xung Kích Sấm Sét',['#0D1033','#3949AB','#263238'],'c18'],
+      [8,'148','DRAGONAIR','Sóng Rồng (Dragon Pulse)','draco_meteor','thunderbolt','Điện 100.000 Vôn',['#00695C','#B2DFDB','#004D40'],'c08'],
+      [9,'149','DRAGONITE','Mưa Thiên Thạch (Draco Meteor)','draco_meteor','electroweb','Lưới Điện Phản Đòn',['#0D47A1','#E3F2FD','#B3E5FC'],'c09'],
+      [10,'6','CHARIZARD','Đại Bão Lửa (Fire Blast)','fire_blast','ten_million','Siêu Điện 10 Triệu Vôn',['#0A0E2A','#311B92','#D84315'],'c04'],
+      [11,'147','DRATINI','Lốc Xoáy Rồng (Twister)','hydro_pump','thunderbolt','Điện 100.000 Vôn',['#0277BD','#B3E5FC','#1B5E20'],'c02'],
+      [12,'136','FLAREON','Vòng Xoáy Lửa (Fire Spin)','fire_wheel','volt_tackle','Xung Kích Sấm Sét',['#21070A','#FF5722','#3E2723'],'c03'],
+      [13,'134','VAPOREON','Đại Sóng Thần (Surf)','surf_wave','thunderbolt','Điện 100.000 Vôn',['#01579B','#4FC3F7','#006064'],'c14'],
+      [14,'23','EKANS','Bom Bùn Độc (Sludge Bomb)','combat_bone','iron_tail','Đuôi Sắt Sấm Sét',['#1A092B','#7B1FA2','#1B2E24'],'c19'],
+      [15,'94','GENGAR','Quả Cầu Bóng Tối (Shadow Ball)','shadow_ball','electroweb','Lưới Điện Xé Đêm',['#0B0418','#4A148C','#1C1628'],'c24'],
+      [16,'39','JIGGLYPUFF','Khúc Hát Sóng Âm (Sing)','moon_music','thunderbolt','Điện 100.000 Vôn',['#1A062E','#AD1457','#26123E'],'c26'],
+      [17,'135','JOLTEON','Mưa Kim Điện (Pin Missile)','enemy_bolt','volt_tackle','Xung Kích Sấm Sét',['#06091F','#283593','#12182B'],'c27'],
+      [18,'471','GLACEON','Bão Tuyết (Blizzard)','blizzard','iron_tail','Đuôi Sắt Phá Băng',['#041326','#1565C0','#B3E5FC'],'c08'],
+      [19,'57','PRIMEAPE','Cận Chiến (Close Combat)','combat_bone','thunderbolt','Điện 100.000 Vôn',['#E65100','#FFF3E0','#5D4037'],'c29'],
+      [20,'150','MEWTWO','Siêu Cầu Tâm Linh (Psystrike)','psystrike','ten_million','Siêu Điện 10 Triệu Vôn',['#050218','#512DA8','#1A133B'],'c10'],
+      [21,'92','GASTLY','Ánh Mắt Bóng Đêm (Night Shade)','shadow_ball','thunderbolt','Điện 100.000 Vôn',['#080618','#37474F','#212121'],'c24'],
+      [22,'93','HAUNTER','Móng Vuốt Ma (Shadow Claw)','shadow_claw','electroweb','Lưới Điện Sấm Sét',['#090D24','#4A148C','#1B2D20'],'c19'],
+      [23,'145','ZAPDOS','Đại Pháo Sấm Sét (Zap Cannon)','enemy_bolt','ten_million','Siêu Điện 10 Triệu Vôn',['#05081A','#3949AB','#263238'],'c11'],
+      [24,'196','ESPEON','Sức Mạnh Tâm Linh (Psychic)','psystrike','volt_tackle','Xung Kích Sấm Sét',['#E65100','#FFF9C4','#8D6E63'],'c26'],
+      [25,'77','PONYTA','Bánh Xe Lửa (Flame Wheel)','fire_wheel','thunderbolt','Điện 100.000 Vôn',['#BF360C','#FFCA28','#4E342E'],'c05'],
+      [26,'58','GROWLITHE','Hỏa Kích (Flame Charge)','flamethrower','iron_tail','Đuôi Sắt Sấm Sét',['#26080E','#D84315','#3E2723'],'c03'],
+      [27,'470','LEAFEON','Lưỡi Kiếm Lá (Leaf Blade)','razor_leaf','volt_tackle','Xung Kích Sấm Sét',['#1B5E20','#C8E6C9','#1B4320'],'c12'],
+      [28,'26','RAICHU','Xung Kích Điện (Volt Tackle)','enemy_bolt','thunderbolt','Điện 100.000 Vôn',['#101830','#2E5B88','#37474F'],'c13'],
+      [29,'197','UMBREON','Xung Kích Bóng Tối (Dark Pulse)','shadow_claw','electroweb','Lưới Điện Chói Lòa',['#06091F','#283593','#1B2838'],'c15'],
+      [30,'382','KYOGRE','Sóng Khởi Nguyên (Origin Pulse)','surf_wave','ten_million','Siêu Điện 10 Triệu Vôn',['#020B24','#01579B','#003652'],'c28'],
+      [31,'115','KANGASKHAN','Siêu Cú Đấm (Mega Punch)','combat_bone','iron_tail','Đuôi Sắt Ánh Bạc',['#F57C00','#FFF8E1','#E6B15C'],'c29'],
+      [32,'131','LAPRAS','Tia Băng Lạnh (Ice Beam)','ice_beam','thunderbolt','Điện 100.000 Vôn',['#0D47A1','#E1F5FE','#0277BD'],'c16'],
+      [33,'658','GRENINJA','Phi Tiêu Nước (Water Shuriken)','water_shuriken','volt_tackle','Xung Kích Sấm Sét',['#0A102E','#3949AB','#263238'],'c20'],
+      [34,'130','GYARADOS','Vòi Rồng Biển Cả (Hydro Pump)','hydro_pump','ten_million','Siêu Điện 10 Triệu Vôn',['#061028','#284B78','#013A63'],'c17'],
+      [35,'43','ODDISH','Tia Mặt Trời (Solar Beam)','solar_beam','electroweb','Lưới Điện Lấp Lánh',['#039BE5','#FFF9C4','#33691E'],'c06'],
+      [36,'144','ARTICUNO','Hàn Băng (Sheer Cold)','blizzard','thunderbolt','Điện 100.000 Vôn',['#0A254E','#B3E5FC','#90CAF9'],'c14'],
+      [37,'146','MOLTRES','Cánh Lửa (Sky Attack)','fire_blast','volt_tackle','Xung Kích Sấm Sét',['#310505','#FF6D00','#4E1A0E'],'c25'],
+      [38,'132','DITTO','Biến Hình (Transform)','moon_music','iron_tail','Đuôi Sắt Sấm Sét',['#7B1FA2','#FFD54F','#F48FB1'],'c21'],
+      [39,'144_shiny','MYSTIC ARTICUNO #7','Bão Băng Kim Cương','ice_beam','ten_million','Siêu Điện 10 Triệu Vôn',['#07193C','#4DD0E1','#006064'],'c10'],
+      [40,'146_shiny','VALOR MOLTRES #8','Bão Lửa Thần Hộ Mệnh','fire_blast','ten_million','50 Triệu Vôn 7 Sắc',['#2B040E','#FF5252','#3E1520'],'c05'],
+      [41,'6','MEGA CHARIZARD','Bão Lửa Hủy Diệt (Blast Burn)','fire_blast','ten_million','Siêu Điện 10 Triệu Vôn',['#040214','#4A148C','#120A38'],'c01'],
+      [42,'26','ALOLAN RAICHU','Sấm Sét Trời Giáng (Thunder)','enemy_bolt','volt_tackle','Xung Kích Sấm Sét',['#041326','#1565C0','#B3E5FC'],'c13'],
+      [43,'94','KING GENGAR','Đại Cầu Bóng Tối','shadow_ball','electroweb','Lưới Điện 100.000V',['#0B0418','#4A148C','#1C1628'],'c24'],
+      [44,'658','ASH GRENINJA','Đại Phi Tiêu Nước','water_shuriken','iron_tail','Đuôi Sắt Siêu Sấm',['#0A102E','#3949AB','#263238'],'c20'],
+      [45,'130','MEGA GYARADOS','Tia Hủy Diệt Đại Dương','hyper_beam','ten_million','Siêu Điện 10 Triệu Vôn',['#061028','#284B78','#013A63'],'c17'],
+      [46,'149','CHAMPION DRAGONITE','Bão Thiên Thạch Rồng','draco_meteor','volt_tackle','Xung Kích Bay Trời',['#0A0E2A','#311B92','#D84315'],'c09'],
+      [47,'145','THUNDER ZAPDOS','Siêu Pháo Sấm Sét','enemy_bolt','ten_million','50 Triệu Vôn 7 Sắc',['#05081A','#3949AB','#263238'],'c11'],
+      [48,'382','PRIMAL KYOGRE','Đại Hồng Thủy Vũ Trụ','surf_wave','ten_million','80 Triệu Vôn 7 Sắc',['#020B24','#01579B','#003652'],'c28'],
+      [49,'144','LEGEND ARTICUNO','Bão Băng Đóng Băng','blizzard','ten_million','100 Triệu Vôn 7 Sắc',['#07193C','#4DD0E1','#006064'],'c04'],
+      [50,'150','MEGA MEWTWO #50','Siêu Cầu Hủy Diệt (Psystrike)','psystrike','ten_million','SIÊU ĐIỆN 1 TỶ VÔN!',['#040214','#8E24AA','#120A38'],'c10']
     ];
-    let curId = 2;
-    function selectShow(num, autoPlay = true) {
-      curId = num;
-      const isInf = num > 50;
-      const row = isInf ? ITEMS[((num - 51) * 7 + 9) % 50] : ITEMS[num - 1];
-      document.getElementById('curBadge').textContent = isInf ? `♾️👑 VÔ CỰC x${num}!` : (num % 10 === 0 ? `👑 MỐC VÀNG x${num}!` : `🔥 COMBO x${num}! ⚡`);
-      document.getElementById('curTitle').textContent = (isInf ? `♾️ VÔ CỰC x${num}: ` : `#${num}/50: `) + row[2];
-      const v = document.getElementById('player');
-      v.src = CLIPS[row[1]];
-      v.load();
-      if (autoPlay) v.play().catch(() => {});
-      document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', Number(c.dataset.id) === row[0] && !isInf));
+
+    let curIdx = 9, raf = 0, timers = [], animeMode = false;
+    const bgCtx = document.getElementById('bgC').getContext('2d');
+    const fxCtx = document.getElementById('fxC').getContext('2d');
+    const aud = document.getElementById('aud');
+    const vid = document.getElementById('vid');
+
+    function playSound(src) { try { aud.pause(); aud.src = src; aud.currentTime = 0; aud.play().catch(()=>{}); } catch(_){} }
+    function drawBolt(ctx,x1,y1,x2,y2,d,dep,col,w){
+      if(dep<=0){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col;ctx.lineWidth=w*2.2;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,w*0.8);ctx.stroke();return;}
+      const mx=(x1+x2)/2+(Math.random()-0.5)*d, my=(y1+y2)/2+(Math.random()-0.5)*d;
+      drawBolt(ctx,x1,y1,mx,my,d*0.55,dep-1,col,w); drawBolt(ctx,mx,my,x2,y2,d*0.55,dep-1,col,w);
     }
-    function playPrev() { selectShow(curId <= 1 ? 50 : curId - 1, true); }
-    function playNext() { selectShow(curId >= 50 ? 51 : curId + 1, true); }
-    function playRandom() { selectShow(Math.floor(Math.random() * 50) + 1, true); }
-    function playInfinity() { selectShow(51 + Math.floor(Math.random() * 50), true); }
-    function playAud(src) { const a = document.getElementById('aud'); a.pause(); a.src = src; a.currentTime = 0; a.play().catch(() => {}); }
-    function playZapSynth() {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      const ctx = new AC(), buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const now = ctx.currentTime, dur = 1.8, m = ctx.createGain();
-      m.gain.setValueAtTime(0.001, now); m.gain.linearRampToValueAtTime(0.5, now + 0.03); m.gain.exponentialRampToValueAtTime(0.001, now + dur); m.connect(ctx.destination);
-      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
-      for (let t = 0; t < dur; t += 0.04) bp.frequency.setValueAtTime(1400 + Math.random() * 4000, now + t);
-      s.connect(bp); bp.connect(m); s.start(now); s.stop(now + dur);
+
+    function stopAll(){
+      cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers=[];
+      document.getElementById('stage').classList.remove('shake');
+      document.getElementById('ko').classList.remove('show');
+      vid.pause(); vid.style.display='none';
     }
-    document.getElementById('grid').innerHTML = ITEMS.map(([id, c, nm]) => `
-      <button class="card ${id % 10 === 0 ? 'mile' : ''}" data-id="${id}" onclick="selectShow(${id}, true)">
-        <div class="c-top"><span>${id % 10 === 0 ? '👑' : '🎬'} Màn #${id}</span><span>▶️ 9.5s</span></div>
-        <div class="c-name">${nm}</div>
+
+    function startBattle(idx) {
+      stopAll();
+      curIdx = (idx + SHOWS.length) % SHOWS.length;
+      const sh = SHOWS[curIdx];
+      document.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('active', i===curIdx));
+      document.getElementById('titleBar').textContent = `⚔️ Màn #${sh[0]}/50 (10.5s): PIKACHU vs ${sh[2]} (${sh[3]})`;
+
+      if (animeMode) {
+        vid.src = CLIPS[sh[8]] || CLIPS.c01;
+        vid.style.display = 'block';
+        vid.play().catch(()=>{});
+        return;
+      }
+
+      const pikaImg = document.getElementById('pikaImg'), enImg = document.getElementById('enImg');
+      const pHp = document.getElementById('pHp'), eHp = document.getElementById('eHp');
+      const pHpT = document.getElementById('pHpT'), eHpT = document.getElementById('eHpT');
+      const ban = document.getElementById('ban'), ko = document.getElementById('ko'), prog = document.getElementById('prog');
+      pikaImg.src = './assets/pokemon/25.gif'; enImg.src = `./assets/pokemon/${sh[1]}.gif`;
+      document.getElementById('eName').textContent = sh[2];
+      pHp.style.width='100%'; pHp.className='hp-fill'; pHpT.textContent='HP 100%';
+      eHp.style.width='100%'; eHp.className='hp-fill'; eHpT.textContent='HP 100%';
+      ban.textContent = `⚪ Triệu hồi PIKACHU vs ${sh[2]}!`;
+      playSound('./assets/pika_voice_happy.mp3');
+
+      timers.push(setTimeout(()=>{ ban.textContent = `💥 ${sh[2]} ra đòn: ${sh[3]}!`; }, 2000));
+      timers.push(setTimeout(()=>{ pHp.style.width='84%'; pHpT.textContent='HP 84% • Né cực ngầu!'; }, 3700));
+      timers.push(setTimeout(()=>{
+        ban.textContent = `⚡ PIKACHU BAY LÊN TRỜI TUNG ĐÒN: ${sh[6].toUpperCase()}!!`;
+        document.getElementById('stage').classList.add('shake');
+        playSound(sh[5]==='ten_million' ? './assets/pika_voice_thunder.mp3' : './assets/pika_voice_spark.mp3');
+      }, 5000));
+      timers.push(setTimeout(()=>{
+        document.getElementById('stage').classList.remove('shake');
+        eHp.style.width='0%'; eHp.className='hp-fill low'; eHpT.textContent='HP 0% • K.O!';
+        playSound('./assets/pika_voice_blastoff.mp3');
+      }, 7400));
+      timers.push(setTimeout(()=>{
+        ko.classList.add('show');
+        ban.textContent = `🏆 K.O! PIKACHU CHIẾN THẮNG ${sh[2]}! ⭐`;
+        playSound('./assets/pika_voice_happy.mp3');
+      }, 8100));
+
+      const t0 = performance.now(), dur = 10500;
+      let frame = 0;
+      const tick = (now) => {
+        const el = now - t0, t = el / 1000;
+        prog.style.width = Math.min(100, (el / dur) * 100) + '%';
+        if (el >= dur) return;
+        frame++;
+        const bw = 640, bh = 360;
+        const g = bgCtx.createLinearGradient(0,0,0,bh*0.68);
+        g.addColorStop(0, sh[7][0]); g.addColorStop(1, sh[7][1]);
+        bgCtx.fillStyle = g; bgCtx.fillRect(0,0,bw,bh);
+        bgCtx.fillStyle = sh[7][2]; bgCtx.fillRect(0,bh*0.65,bw,bh*0.35);
+        fxCtx.clearRect(0,0,bw,bh);
+
+        let pTx=0,pTy=0,pSc=1,eTx=0,eTy=0,eSc=1,eRot=0,eOp=1,eF='drop-shadow(0 0 12px #FF7043)';
+        if (t < 2) { pSc=0.3+Math.min(1,t/0.8)*0.7; eSc=pSc; pTy=-Math.abs(Math.sin(t*7))*12; }
+        else if (t < 5) {
+          eTx = -Math.sin(Math.min(1,(t-2)/1.5)*Math.PI)*24;
+          if (t > 2.3 && t < 4.7) {
+            const p = Math.min(1, (t-2.3)/2.0), cx = 460 + (140-460)*p, cy = 200;
+            fxCtx.save();
+            if (sh[4]==='water_shuriken') {
+              for(let k=0;k<3;k++){const kp=Math.max(0,Math.min(1,p*1.35-k*0.22));if(!kp)continue;fxCtx.save();fxCtx.translate(460+(140-460)*kp,200+(k-1)*24);fxCtx.rotate(-t*22);fxCtx.fillStyle='#00E5FF';for(let b=0;b<4;b++){fxCtx.rotate(Math.PI/2);fxCtx.beginPath();fxCtx.moveTo(0,0);fxCtx.lineTo(10,-8);fxCtx.lineTo(28,0);fxCtx.lineTo(10,8);fxCtx.fill();}fxCtx.restore();}
+            } else if (sh[4]==='fire_blast' || sh[4]==='flamethrower' || sh[4]==='fire_wheel') {
+              const rg=fxCtx.createRadialGradient(cx,cy,4,cx,cy,44);rg.addColorStop(0,'#FFFDE7');rg.addColorStop(0.5,'#FF9100');rg.addColorStop(1,'transparent');fxCtx.fillStyle=rg;fxCtx.beginPath();fxCtx.arc(cx,cy,44,0,Math.PI*2);fxCtx.fill();
+            } else if (sh[4]==='ice_beam' || sh[4]==='blizzard') {
+              drawBolt(fxCtx,460,200,cx,cy,26,3,'#00E5FF',4);
+            } else if (sh[4]==='shadow_ball' || sh[4]==='psystrike' || sh[4]==='shadow_claw') {
+              const rg=fxCtx.createRadialGradient(cx,cy,4,cx,cy,42);rg.addColorStop(0,'#FFF');rg.addColorStop(0.5,'#D500F9');rg.addColorStop(1,'transparent');fxCtx.fillStyle=rg;fxCtx.beginPath();fxCtx.arc(cx,cy,42,0,Math.PI*2);fxCtx.fill();
+            } else {
+              drawBolt(fxCtx,460,200,cx,cy,28,3,'#69F0AE',4);
+            }
+            fxCtx.restore();
+          }
+          if (t > 3.1) pTy = -Math.sin(Math.min(1,(t-3.1)/1.4)*Math.PI)*70;
+        } else if (t < 8.1) {
+          const p3=(t-5)/3.1; pTy=-76-Math.sin(t*14)*8; pTx=26; pSc=1.15;
+          const hx=180+(492-180)*Math.min(1,p3*1.45), hy=88+(224-88)*Math.min(1,p3*1.45);
+          if (sh[5]==='ten_million') { ['#FF1744','#FF9100','#FFD600','#00E676','#00E5FF','#2979FF','#E040FB'].forEach((c,i)=>drawBolt(fxCtx,180,88,hx,hy+(i-3)*12,34,4,c,2.8)); }
+          else { drawBolt(fxCtx,180,88,hx,hy,38,4,'#FFD600',5); drawBolt(fxCtx,180,76,hx,hy+12,30,3,'#40C4FF',3); }
+          if (t > 5.4 && t < 7.5) { const hp=Math.max(0,Math.round((1-(t-5.4)/2)*100)); eHp.style.width=hp+'%'; eHp.className='hp-fill '+(hp<=25?'low':hp<=55?'mid':''); eHpT.textContent=hp>0?`HP ${hp}%`:'HP 0% • K.O!'; }
+          if (t < 7.1) { eTx=(Math.random()-0.5)*16; eF=(frame%4<2)?'brightness(4) invert(0.85) drop-shadow(0 0 22px #FFD600)':'brightness(1.8) sepia(1)'; }
+          else { const bp=Math.min(1,(t-7.1)/0.95); eTx=bp*95; eTy=-bp*165; eSc=Math.max(0.05,1-bp*0.92); eRot=bp*900; eOp=Math.max(0,1-bp*1.05); }
+        } else {
+          pTx=95; pTy=-Math.abs(Math.sin(t*9.5))*28; pSc=1.24; eOp=0;
+        }
+        pikaImg.style.transform=`translate3d(${pTx}px,${pTy}px,0) scaleX(-1) scale(${pSc})`;
+        enImg.style.transform=`translate3d(${eTx}px,${eTy}px,0) scale(${eSc}) rotate(${eRot}deg)`;
+        enImg.style.opacity=eOp; enImg.style.filter=eF;
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    function replay(){ startBattle(curIdx); }
+    function playStep(d){ startBattle(curIdx + d); }
+    function playRandom(){ startBattle(Math.floor(Math.random()*SHOWS.length)); }
+    function toggleAnime(){
+      animeMode = !animeMode;
+      document.getElementById('btnMode').textContent = animeMode ? '⚔️ Về Đấu Trường 41 Con (10.5s)' : '🎬 Xem Clip Anime 10.6s';
+      replay();
+    }
+
+    document.getElementById('grid').innerHTML = SHOWS.map((sh, i) => `
+      <button class="card ${sh[0]%10===0?'mile':''}" onclick="startBattle(${i})">
+        <img src="./assets/pokemon/${sh[1]}.gif" alt="${sh[2]}" loading="lazy" />
+        <div class="c-meta">
+          <div class="c-id">${sh[0]%10===0?'👑':'⚔️'} #${sh[0]} • 10.5s</div>
+          <div class="c-nm">vs ${sh[2]}</div>
+          <div class="c-mv">${sh[3]}</div>
+        </div>
       </button>
     `).join('');
-    selectShow(2, false);
+    startBattle(9);
   </script>
 </body>
 </html>

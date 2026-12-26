@@ -1496,6 +1496,166 @@
       display: block;
       background: #070B1E;
     }
+    /* 41-POKÉMON ANIME BATTLE ARENA (10.5s 60FPS STAGE) */
+    .pika-battle-arena {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+      background: #070B1E;
+      display: block;
+    }
+    .pika-battle-arena.anime-video-mode { display: none; }
+    #pikaArenaBg, #pikaArenaFx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    #pikaArenaBg { z-index: 1; }
+    #pikaArenaFx { z-index: 4; }
+    .arena-sprite {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      object-fit: contain;
+      image-rendering: auto;
+      will-change: transform, opacity, filter;
+      transform-origin: center bottom;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.52));
+    }
+    .arena-sprite.pika-spr {
+      width: 24%;
+      height: 44%;
+      left: 10%;
+      bottom: 13%;
+    }
+    .arena-sprite.enemy-spr {
+      width: 31%;
+      height: 54%;
+      right: 8%;
+      bottom: 12%;
+    }
+    .arena-hud {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      right: 7px;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .arena-hp-card {
+      width: 44%;
+      background: rgba(8, 12, 32, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      border-radius: 10px;
+      padding: 3px 6px 4px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .arena-hp-card.pika-hp { border-color: #FFD600; }
+    .arena-hp-card.enemy-hp { border-color: #FF7043; text-align: right; }
+    .arena-hp-name {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .arena-hp-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .arena-hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00E676, #69F0AE);
+      transition: width 0.14s linear, background 0.2s ease;
+    }
+    .arena-hp-fill.mid { background: linear-gradient(90deg, #FFD600, #FFA000); }
+    .arena-hp-fill.low { background: linear-gradient(90deg, #FF1744, #FF5252); }
+    .arena-hp-sub {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #FFE082;
+      margin-top: 1px;
+    }
+    .arena-move-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%) scale(0.92);
+      z-index: 7;
+      max-width: 94%;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(10, 14, 38, 0.86);
+      border: 1.5px solid #FFD600;
+      color: #FFF59D;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .arena-move-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .arena-move-banner.enemy-turn { border-color: #FF5252; color: #FFCDD2; }
+    .arena-move-banner.pika-turn { border-color: #FFD600; background: linear-gradient(135deg, rgba(255,152,0,0.92), rgba(255,214,0,0.95)); color: #3E2723; }
+    .arena-ko-stamp {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(0.35) rotate(-8deg);
+      z-index: 8;
+      padding: 6px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FFD600, #FF6D00);
+      color: #FFF;
+      border: 3px solid #FFF;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+      box-shadow: 0 0 28px rgba(255, 214, 0, 0.95), 0 8px 22px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.35, 0.35, 1);
+    }
+    .arena-ko-stamp.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+    }
+    .pika-mode-btn {
+      background: rgba(255, 214, 0, 0.22);
+      color: #FFF59D;
+      border: 1.5px solid rgba(255, 214, 0, 0.8);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .pika-cinema-tag {
       position: absolute;
       top: 8px;
@@ -4189,9 +4349,29 @@
         <div class="pika-win-halo" id="pikaWinHalo"></div>
         <!-- REAL POKÉMON ANIME ACTION THEATER (30 Authentic 9-10s Pikachu Flying/Battle/Thunderbolt Clips + 60FPS Outer Lightning!) -->
         <div class="pika-cinema-frame" id="pikaCinemaFrame">
-          <span class="pika-cinema-tag" id="pikaCinemaTag">🎬 PHIM HOẠT HÌNH THẬT</span>
+          <span class="pika-cinema-tag" id="pikaCinemaTag">⚔️ ĐẤU TRƯỜNG 41 POKÉMON • 10.5s</span>
           <button class="pika-unmute-btn" id="btnVideoUnmute" type="button">🔊 Bật tiếng phim!</button>
-          <video id="pikaAnimeVideo" playsinline webkit-playsinline preload="none" poster="./assets/pikachu_attack_3d.png"></video>
+          <div class="pika-battle-arena" id="pikaBattleArena">
+            <canvas id="pikaArenaBg" width="640" height="360"></canvas>
+            <img class="arena-sprite pika-spr" id="arenaPikaImg" src="./assets/pokemon/25.gif" alt="Pikachu" />
+            <img class="arena-sprite enemy-spr" id="arenaEnemyImg" src="./assets/pokemon/6.gif" alt="Đối thủ Pokémon" />
+            <canvas id="pikaArenaFx" width="640" height="360"></canvas>
+            <div class="arena-hud">
+              <div class="arena-hp-card pika-hp">
+                <div class="arena-hp-name" id="arenaPikaName">⚡ PIKACHU (LITA)</div>
+                <div class="arena-hp-bar"><div class="arena-hp-fill" id="arenaPikaHpFill"></div></div>
+                <div class="arena-hp-sub" id="arenaPikaHpTxt">HP 100%</div>
+              </div>
+              <div class="arena-hp-card enemy-hp">
+                <div class="arena-hp-name" id="arenaEnemyName">🔥 CHARIZARD</div>
+                <div class="arena-hp-bar"><div class="arena-hp-fill" id="arenaEnemyHpFill"></div></div>
+                <div class="arena-hp-sub" id="arenaEnemyHpTxt">HP 100%</div>
+              </div>
+            </div>
+            <div class="arena-move-banner" id="arenaMoveBanner">⚡ TRẬN ĐẤU BẮT ĐẦU!</div>
+            <div class="arena-ko-stamp" id="arenaKoStamp">🏆 K.O! PIKACHU CHIẾN THẮNG! ⚡</div>
+          </div>
+          <video id="pikaAnimeVideo" playsinline webkit-playsinline preload="none" poster="./assets/pikachu_attack_3d.png" style="display:none;"></video>
         </div>
         <img class="pika-actor ball" id="actorBall1" src="./assets/pokeball_3d.png" alt="Quả cầu Pokéball 3D" style="display:none;" />
         <img class="pika-actor ball" id="actorBall2" src="./assets/pokeball_3d.png" alt="Quả cầu Pokéball 3D 2" style="display:none;" />
@@ -4210,6 +4390,7 @@
         </div>
         <div class="pika-show-controls">
           <div class="pika-progress-track"><div class="pika-progress-fill" id="pikaProgressFill"></div></div>
+          <button class="pika-mode-btn" id="btnToggleAnimeClip" type="button" title="Chuyển xem clip phim Anime gốc 10.6s">🎬 Anime</button>
           <button class="pika-skip-btn" id="btnPikaSkip" type="button">⏭️ Học tiếp</button>
         </div>
       </div>
@@ -5857,66 +6038,73 @@
       c30: './assets/clips/c30_pika_sky_dive_bolt.mp4'
     };
 
+    // =========================================================================
+    // 41-POKÉMON AUTHENTIC ANIME BATTLE ENGINE — 50 UNIQUE SHOWS + INFINITY (x51 -> ∞)
+    // Every single battle lasts a FULL 10.5 SECONDS (10500ms)!
+    // 40 distinct Pokémon opponents from the official 41-Pokémon roster (#1-#41),
+    // 40+ unique animated battlegrounds, canon signature moves per Pokémon (Pokémon Vietnam Official),
+    // AND Pikachu ALWAYS delivers the decisive winning K.O. finisher!
+    // =========================================================================
     const PIKA_50_SHOWS = [
-      // === CHƯƠNG 1: KHỞI ĐẦU TIA SÉT (1 - 10) ===
-      { id: 1,  dur: 9800, clip: 'c21', fx: 'lightning',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.34), rgba(16,22,56,0.95) 64%, #050818)', title: '⚡ #1: PIKA PIKA! PHÓNG TIA ĐIỆN RẸT RẸT CHÀO MỪNG!', short: 'Pika-Pika phóng điện rẹt rẹt', cap1: '⚡ PIKA! PIKA! CHÚC MỪNG LITA!', cap2: '⚡ ĐIỆN RẸT RẸT PHÓNG TUNG TÓE! ⚡' },
-      { id: 2,  dur: 9800, clip: 'c30', fx: 'sky_bolts',  border: '#40C4FF', bg: 'linear-gradient(180deg, #0D47A1 0%, #1976D2 48%, #0A1538 100%)', title: '☁️ #2: PIKACHU BAY VỌT LÊN TRỜI XANH BỔ NHÀO BẮN ĐIỆN!', short: 'Pikachu bay lên trời xanh bắn sét', cap1: '☁️ PIKACHU BAY VÚT LÊN BẦU TRỜI XANH!', cap2: '⚡ BỔ NHÀO XÉ SÉT ĐẬP THẲNG XUỐNG ĐẤT! 💥' },
-      { id: 3,  dur: 9500, clip: 'c01', fx: 'fire_bolts', border: '#FF6D00', bg: 'radial-gradient(circle at 50% 44%, rgba(255,109,0,0.38), rgba(38,14,28,0.95) 60%, #0D0410)', title: '🐉 #3: PIKACHU BAY LÊN TRỜI ĐẤU RỒNG LỬA CHARIZARD!', short: 'Pikachu bay đấu Rồng Lửa Charizard', cap1: '🐉 PIKACHU BAY LƯỢN ĐỐI ĐẦU CHARIZARD!', cap2: '🔥 SÉT VÀNG XUYÊN BÃO LỬA RỒNG! ⚡' },
-      { id: 4,  dur: 9800, clip: 'c20', fx: 'blast_star', border: '#FFD600', bg: 'linear-gradient(180deg, #0D47A1 0%, #1E88E5 45%, #4FC3F7 80%, #1A237E 100%)', title: '🚀 #4: PIKACHU HÉT 100.000V ĐÁNH BAY ĐỘI HỎA TIỄN LÊN TRỜI!', short: '100.000V đánh bay Đội Hỏa Tiễn', cap1: '⚡ PI-KA-CHUUUUUU!! THUNDERBOLT!! ⚡', cap2: '🚀 ĐỘI HỎA TIỄN LẠI BAY MẤT RỒI! ✨' },
-      { id: 5,  dur: 9500, clip: 'c07', fx: 'sky_bolts',  border: '#00E5FF', bg: 'radial-gradient(circle at 50% 44%, rgba(0,229,255,0.34), rgba(12,26,64,0.95) 60%, #050B20)', title: '⚡ #5: PIKACHU BAY LÊN KHÔNG PHÓNG CẦU ĐIỆN XANH ĐẤU ELECTIVIRE!', short: 'Bay phóng Cầu Điện đấu Electivire', cap1: '⚡ PIKACHU BAY CAO PHÓNG QUẢ CẦU ĐIỆN XANH!', cap2: '💥 NỔ SÉT ĐỐI ĐẦU ELECTIVIRE! ⚡' },
-      { id: 6,  dur: 9600, clip: 'c13', fx: 'lightning',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.40), rgba(32,18,12,0.95) 60%, #0E0704)', title: '⚡ #6: SIÊU THUNDERBOLT VÀNG RỰC ĐẠI CHIẾN RAICHU!', short: 'Thunderbolt đại chiến Raichu', cap1: '⚡ PIKACHU TUNG ĐIỆN 100.000V VÀNG CHÓI!', cap2: '💥 ĐẤU ĐIỆN NẢY LỬA CÙNG RAICHU! ⚡' },
-      { id: 7,  dur: 9600, clip: 'c24', fx: 'shadow',     border: '#E040FB', bg: 'radial-gradient(circle at 50% 44%, rgba(170,0,255,0.38), rgba(24,10,54,0.95) 60%, #080316)', title: '👻 #7: ĐẠI CHIẾN MA TÍM GENGAR & CẦU BÓNG TỐI!', short: 'Đại chiến Ma Tím Gengar', cap1: '👻 MA TÍM GENGAR PHÓNG CẦU BÓNG TỐI TÍM!', cap2: '⚡ PIKACHU PHẢN ĐÒN XÉ TAN BÓNG ĐÊM! ⚡' },
-      { id: 8,  dur: 9500, clip: 'c08', fx: 'iron_tail',  border: '#80D8FF', bg: 'radial-gradient(circle at 50% 44%, rgba(128,216,255,0.36), rgba(14,28,58,0.95) 60%, #050C1C)', title: '⚔️ #8: SIÊU CHIÊU ĐUÔI SẮT ÁNH BẠC & SÉT NỔ BỤI MÙ!', short: 'Đuôi Sắt Ánh Bạc chém đối thủ', cap1: '⚔️ ĐUÔI SẮT PHÁT SÁNG CHÉM THẲNG ĐỐI THỦ!', cap2: '💥 QUÉT SÉT RUNG CHUYỂN ĐẤU TRƯỜNG! ⚡' },
-      { id: 9,  dur: 9500, clip: 'c22', fx: 'sky_bolts',  border: '#FFD54F', bg: 'radial-gradient(circle at 50% 44%, rgba(255,213,79,0.34), rgba(20,30,66,0.95) 60%, #060C22)', title: '🦅 #9: PIKACHU BẬT NHẢY BAY LÊN NÓC ĐẤU TRƯỜNG ĐẤU SÓI MIGHTYENA!', short: 'Bay nóc đấu trường đấu Mightyena', cap1: '🦅 PIKACHU NHẢY BAY VÚT LÊN NÓC NHÀ!', cap2: '⚡ TUNG ĐÒN SÉT TỪ TRÊN CAO XUỐNG! 💥' },
-      { id: 10, dur: 10000,clip: 'c10', fx: 'rainbow',    border: '#E040FB', bg: 'radial-gradient(circle at 50% 42%, rgba(213,0,249,0.44), rgba(24,12,68,0.96) 56%, #050418)', title: '👑 #10 MỐC VÀNG: SIÊU CHIÊU 10 TRIỆU VOLT 7 SẮC CẦU VỒNG!!', short: 'Mốc x10 Siêu chiêu 10 Triệu Volt 7 màu', cap1: '👑 PIKACHU ĐỘI MŨ ASH GỌI 10 TRIỆU VOLT!!', cap2: '🌈 7 LUỒNG SÉT CẦU VỒNG CHÓI LÒA BẦU TRỜI! 👑' },
+      // === CHƯƠNG 1: 10 TRẬN ĐẤU KINH ĐIỂN (#1 - #10) ===
+      { id: 1,  dur: 10500, clip: 'c01', enemyId: '4',   enemyName: 'CHARMANDER',  enemyVi: 'Khủng Long Lửa',   typeBadge: '🔥 Hệ Lửa',     enemyMoveEn: 'Flamethrower', enemyMoveVi: 'Phun Lửa Rực Cháy',    enemyFx: 'flamethrower',  pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'meadow_sun',      border: '#FF7043', bg: 'radial-gradient(circle at 50% 44%, rgba(255,112,67,0.34), rgba(16,22,56,0.95) 64%, #050818)', fx: 'lightning',  title: '🔥 #1: PIKACHU vs CHARMANDER — ĐẤU PHUN LỬA TRÊN THẢO NGUYÊN!', short: 'Pikachu vs Charmander (Phun Lửa)' },
+      { id: 2,  dur: 10500, clip: 'c30', enemyId: '7',   enemyName: 'SQUIRTLE',    enemyVi: 'Rùa Phun Nước',    typeBadge: '💧 Hệ Nước',    enemyMoveEn: 'Hydro Pump',   enemyMoveVi: 'Bơm Thủy Lực',         enemyFx: 'hydro_pump',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'sunny_beach',     border: '#40C4FF', bg: 'linear-gradient(180deg, #0D47A1 0%, #1976D2 48%, #0A1538 100%)', fx: 'sky_bolts',  title: '💧 #2: PIKACHU vs SQUIRTLE — VÒI RỒNG NƯỚC BÃI BIỂN XANH!', short: 'Pikachu vs Squirtle (Bơm Thủy Lực)' },
+      { id: 3,  dur: 10500, clip: 'c21', enemyId: '12',  enemyName: 'BUTTERFREE',  enemyVi: 'Bướm Phấn Tiên',   typeBadge: '🦋 Hệ Côn Trùng',enemyMoveEn: 'Psybeam',      enemyMoveVi: 'Tia Bảy Màu Phấn Tiên',enemyFx: 'moon_music',    pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện Sấm Sét',       pikaFx: 'electroweb',  scene: 'sakura_forest',   border: '#F48FB1', bg: 'radial-gradient(circle at 50% 44%, rgba(244,143,177,0.34), rgba(38,16,46,0.95) 60%, #0D0414)', fx: 'petals',     title: '🦋 #3: PIKACHU vs BUTTERFREE — TIA BẢY MÀU RỪNG HOA ANH ĐÀO!', short: 'Pikachu vs Butterfree (Tia 7 Màu)' },
+      { id: 4,  dur: 10500, clip: 'c22', enemyId: '143', enemyName: 'SNORLAX',     enemyVi: 'Gấu Khổng Lồ',     typeBadge: '💥 Hệ Thường',  enemyMoveEn: 'Hyper Beam',   enemyMoveVi: 'Tia Sáng Hủy Diệt',    enemyFx: 'hyper_beam',    pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Sấm Sét',        pikaFx: 'iron_tail',   scene: 'windy_hill',      border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.34), rgba(14,32,48,0.95) 60%, #050E1A)', fx: 'fireworks',  title: '💥 #4: PIKACHU vs SNORLAX — ĐẤU TIA HỦY DIỆT TRÊN ĐỒI XANH!', short: 'Pikachu vs Snorlax (Tia Hủy Diệt)' },
+      { id: 5,  dur: 10500, clip: 'c07', enemyId: '1',   enemyName: 'BULBASAUR',   enemyVi: 'Ếch Kỳ Lân Lá',    typeBadge: '🍃 Hệ Cỏ',      enemyMoveEn: 'Razor Leaf',   enemyMoveVi: 'Bão Lá Sắc & Roi Mây', enemyFx: 'razor_leaf',    pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'morning_garden',  border: '#69F0AE', bg: 'radial-gradient(circle at 50% 44%, rgba(105,240,174,0.32), rgba(12,38,34,0.95) 60%, #051412)', fx: 'petals',     title: '🍃 #5: PIKACHU vs BULBASAUR — BÃO LÁ SẮC KHU VƯỜN NẮNG MAI!', short: 'Pikachu vs Bulbasaur (Bão Lá Sắc)' },
+      { id: 6,  dur: 10500, clip: 'c23', enemyId: '104', enemyName: 'CUBONE',      enemyVi: 'Khủng Long Xương', typeBadge: '🦴 Hệ Đất',     enemyMoveEn: 'Bonemerang',   enemyMoveVi: 'Xương Phi Tiêu Xoay',  enemyFx: 'combat_bone',   pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Ánh Bạc',        pikaFx: 'iron_tail',   scene: 'red_canyon',      border: '#FFAB40', bg: 'radial-gradient(circle at 50% 44%, rgba(255,171,64,0.36), rgba(44,20,12,0.95) 60%, #140804)', fx: 'meteors',    title: '🦴 #6: PIKACHU vs CUBONE — XƯƠNG PHI TIÊU HẺM NÚI HOÀNG HÔN!', short: 'Pikachu vs Cubone (Xương Phi Tiêu)' },
+      { id: 7,  dur: 10500, clip: 'c18', enemyId: '35',  enemyName: 'CLEFAIRY',    enemyVi: 'Tiên Hồng Mặt Trăng',typeBadge: '🌙 Hệ Tiên',  enemyMoveEn: 'Moonblast',    enemyMoveVi: 'Ánh Trăng Rực Rỡ',     enemyFx: 'moon_music',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'moon_peak',       border: '#FF80AB', bg: 'radial-gradient(circle at 50% 44%, rgba(255,128,171,0.34), rgba(26,14,56,0.95) 60%, #090418)', fx: 'aurora',     title: '🌙 #7: PIKACHU vs CLEFAIRY — ÁNH TRĂNG HỒNG ĐỈNH NÚI SAO ĐÊM!', short: 'Pikachu vs Clefairy (Ánh Trăng Hồng)' },
+      { id: 8,  dur: 10500, clip: 'c08', enemyId: '148', enemyName: 'DRAGONAIR',   enemyVi: 'Rồng Xanh Thần',   typeBadge: '🐉 Hệ Rồng',    enemyMoveEn: 'Dragon Pulse', enemyMoveVi: 'Sóng Rồng Thần Thoại', enemyFx: 'draco_meteor',  pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'jade_lake',       border: '#80D8FF', bg: 'radial-gradient(circle at 50% 44%, rgba(128,216,255,0.36), rgba(10,32,58,0.95) 60%, #040E1C)', fx: 'sky_bolts',  title: '🐉 #8: PIKACHU vs DRAGONAIR — SÓNG RỒNG XANH HỒ SƯƠNG NGỌC!', short: 'Pikachu vs Dragonair (Sóng Rồng)' },
+      { id: 9,  dur: 10500, clip: 'c09', enemyId: '149', enemyName: 'DRAGONITE',   enemyVi: 'Rồng Vàng Khổng Lồ',typeBadge: '🐉 Hệ Rồng',   enemyMoveEn: 'Draco Meteor', enemyMoveVi: 'Mưa Thiên Thạch Rồng', enemyFx: 'draco_meteor',  pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện Phản Đòn',      pikaFx: 'electroweb',  scene: 'sky_clouds',      border: '#FFD54F', bg: 'radial-gradient(circle at 50% 44%, rgba(255,213,79,0.36), rgba(18,30,68,0.95) 60%, #060B22)', fx: 'meteors',    title: '☄️ #9: PIKACHU vs DRAGONITE — MƯA THIÊN THẠCH TRÊN TẦNG MÂY!', short: 'Pikachu vs Dragonite (Thiên Thạch Rồng)' },
+      { id: 10, dur: 10500, clip: 'c04', enemyId: '6',   enemyName: 'CHARIZARD',   enemyVi: 'Rồng Lửa Khổng Lồ',typeBadge: '🔥 Hệ Lửa/Bay', enemyMoveEn: 'Fire Blast',   enemyMoveVi: 'Đại Bão Lửa Chữ Đại',  enemyFx: 'fire_blast',    pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn',  pikaFx: 'ten_million', scene: 'world_stadium',   border: '#FF3D00', bg: 'radial-gradient(circle at 50% 42%, rgba(255,61,0,0.44), rgba(34,12,56,0.96) 56%, #090314)', fx: 'rainbow',    title: '👑 #10 MỐC VÀNG: PIKACHU vs CHARIZARD — CHUNG KẾT ĐẠI BÃO LỬA!', short: 'Mốc x10 Pikachu vs Charizard (Bão Lửa)' },
 
-      // === CHƯƠNG 2: ĐẤU TRƯỜNG HUYỀN THOẠI (11 - 20) ===
-      { id: 11, dur: 9800, clip: 'c02', fx: 'sky_bolts',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,234,0,0.42), rgba(14,22,58,0.96) 58%, #04081A)', title: '🌩️ #11: CỘT SÉT VÀNG KHỔNG LỒ XUYÊN THẲNG LÊN BẦU TRỜI!', short: 'Cột sét khổng lồ xuyên bầu trời', cap1: '🌩️ CỘT SÉT VÀNG BẮN XUYÊN TẦNG MÂY!', cap2: '⚡ PIKACHU BỐC CHÁY SẤM SÉT TOÀN THÂN! ⚡' },
-      { id: 12, dur: 9600, clip: 'c25', fx: 'lightning',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.36), rgba(18,24,62,0.95) 60%, #06091E)', title: '🕸️ #12: PIKACHU BAY XẸT ĐUÔI BẮN LƯỚI ĐIỆN VÀNG RỰC!', short: 'Bay xẹt đuôi phóng Lưới Điện', cap1: '⚡ PIKACHU BAY LƯỢN TÍCH LƯỚI ĐIỆN VÀNG!', cap2: '🕸️ BẮN ELECTROWEB KHÓA CHẶT ĐỐI THỦ! ⚡' },
-      { id: 13, dur: 9600, clip: 'c14', fx: 'sky_bolts',  border: '#40C4FF', bg: 'radial-gradient(circle at 50% 44%, rgba(64,196,255,0.36), rgba(16,28,62,0.95) 60%, #050B20)', title: '⚡ #13: PIKACHU BAY LÊN TRỜI TUNG SÉT ĐÁNH NỔ MẶT ĐẤT!', short: 'Bay trên không giáng sét xuống đất', cap1: '⚡ PIKACHU BAY LƠ LỬNG GIỮA ĐẤU TRƯỜNG!', cap2: '💥 GIÁNG SÉT TỪ TRỜI XUỐNG NỔ ĐÙNG! ⚡' },
-      { id: 14, dur: 9500, clip: 'c03', fx: 'fire_bolts', border: '#FF3D00', bg: 'radial-gradient(circle at 50% 44%, rgba(255,61,0,0.42), rgba(48,12,18,0.96) 58%, #140408)', title: '🔥 #14: CHARIZARD HÓA LỬA RỒNG VS PIKACHU LAO XÉ GIÓ SẤM SÉT!', short: 'Pikachu xé gió đấu Rồng Lửa Charizard', cap1: '🔥 CHARIZARD BỐC LỬA RỒNG KHỔNG LỒ!', cap2: '⚡ PIKACHU LAO XÉ GIÓ SÉT VÀNG-XANH! 💥' },
-      { id: 15, dur: 9600, clip: 'c29', fx: 'meteors',    border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.36), rgba(12,28,66,0.95) 60%, #040B20)', title: '☄️ #15: PIKACHU LAO NHƯ SAO BĂNG SÉT ĐẤU BỌ CỨNG HERACROSS!', short: 'Lao như sao băng đấu Heracross', cap1: '☄️ PIKACHU PHÓNG VỌT NHƯ SAO BĂNG SÉT!', cap2: '💥 ĐÁNH BẬT QUÁI VẬT HERACROSS! ⚡' },
-      { id: 16, dur: 9800, clip: 'c19', fx: 'fireworks',  border: '#00E5FF', bg: 'radial-gradient(circle at 50% 44%, rgba(0,229,255,0.36), rgba(14,24,62,0.95) 60%, #05091E)', title: '💥 #16: PIKACHU BẮN THUNDERBOLT ĐẤU CHIÊU PSYBEAM NỔ ẦM!', short: 'Thunderbolt đấu Psybeam nổ ầm', cap1: '⚡ ALL RIGHT PIKACHU, USE THUNDERBOLT!', cap2: '💥 VA CHẠM TIA SÉT VS PSYBEAM NỔ TUNG! 🎆' },
-      { id: 17, dur: 9500, clip: 'c09', fx: 'iron_tail',  border: '#80D8FF', bg: 'radial-gradient(circle at 50% 44%, rgba(128,216,255,0.34), rgba(14,32,68,0.95) 60%, #050E22)', title: '🤸 #17: PIKACHU BAY NHÀO LỘN TRÊN KHÔNG TUNG ĐUÔI SÉT!', short: 'Nhào lộn trên không tung Đuôi Sét', cap1: '🤸 PIKACHU BẬT NHẢY NHÀO LỘN TRÊN KHÔNG!', cap2: '⚡ VUNG ĐUÔI SÉT QUẬT NGÃ ELECTIVIRE! 💥' },
-      { id: 18, dur: 8800, clip: 'c18', fx: 'petals',     border: '#FF80AB', bg: 'radial-gradient(circle at 50% 44%, rgba(255,128,171,0.36), rgba(50,18,52,0.94) 60%, #180618)', title: '🥰 #18: PIKACHU CƯỜI TÍT MẮT ^ ^ ĂN MỪNG SIÊU ĐÁNG YÊU!', short: 'Pikachu cười tít mắt ăn mừng', cap1: '🥰 PIKACHU VUI SƯỚNG CƯỜI TÍT MẮT ^ ^!', cap2: '🌸 PHẦN THƯỞNG DỄ THƯƠNG TẶNG LITA! 💖' },
-      { id: 19, dur: 9500, clip: 'c27', fx: 'lightning',  border: '#FF5252', bg: 'radial-gradient(circle at 50% 44%, rgba(255,82,82,0.36), rgba(22,22,62,0.95) 60%, #070720)', title: '💣 #19: PIKACHU ĐỐI ĐẦU QUẢ CẦU ĐIỆN ELECTRODE BẮN SÉT!', short: 'Đấu Quả Cầu Điện Electrode', cap1: '💣 ĐỐI ĐẦU QUẢ CẦU ĐIỆN ELECTRODE!', cap2: '⚡ TÓE SÉT VÀNG-XANH RỰC CHÁY SÂN ĐẤU! 💥' },
-      { id: 20, dur: 9600, clip: 'c11', fx: 'rainbow',    border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,214,0,0.44), rgba(40,14,68,0.96) 56%, #090418)', title: '👑 #20 MỐC VÀNG: 7 LUỒNG SÉT CẦU VỒNG 10 TRIỆU VOLT ĐẬP NỔ TUNG!', short: 'Mốc x20 — 7 Luồng Sét Cầu Vồng nổ tung', cap1: '🌈 7 LUỒNG SÉT CẦU VỒNG HỘI TỤ ĐẬP THẲNG!', cap2: '👑 CHÚC MỪNG LITA CHẠM MỐC x20 HUYỀN THOẠI! 🏆' },
+      // === CHƯƠNG 2: MA QUÁI, BĂNG TUYẾT & ĐẠI DƯƠNG (#11 - #20) ===
+      { id: 11, dur: 10500, clip: 'c02', enemyId: '147', enemyName: 'DRATINI',     enemyVi: 'Rồng Nước Nhỏ',    typeBadge: '🐉 Hệ Rồng',    enemyMoveEn: 'Twister',      enemyMoveVi: 'Lốc Xoáy Rồng Xanh',   enemyFx: 'hydro_pump',    pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'blue_waterfall',  border: '#4FC3F7', bg: 'radial-gradient(circle at 50% 44%, rgba(79,195,247,0.34), rgba(12,28,62,0.95) 60%, #040A1E)', fx: 'sky_bolts',  title: '🌪️ #11: PIKACHU vs DRATINI — LỐC XOÁY RỒNG THÁC NƯỚC XANH!', short: 'Pikachu vs Dratini (Lốc Xoáy Rồng)' },
+      { id: 12, dur: 10500, clip: 'c03', enemyId: '136', enemyName: 'FLAREON',     enemyVi: 'Cáo Lửa Đuôi Bông',typeBadge: '🔥 Hệ Lửa',     enemyMoveEn: 'Fire Spin',    enemyMoveVi: 'Vòng Xoáy Lửa Rực',    enemyFx: 'fire_wheel',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'volcano_lava',    border: '#FF6D00', bg: 'radial-gradient(circle at 50% 44%, rgba(255,109,0,0.40), rgba(46,12,14,0.96) 58%, #140406)', fx: 'fire_bolts', title: '🔥 #12: PIKACHU vs FLAREON — VÒNG XOÁY LỬA MIỆNG NÚI LỬA!', short: 'Pikachu vs Flareon (Vòng Xoáy Lửa)' },
+      { id: 13, dur: 10500, clip: 'c14', enemyId: '134', enemyName: 'VAPOREON',    enemyVi: 'Cáo Nước Biển Xanh',typeBadge: '💧 Hệ Nước',   enemyMoveEn: 'Surf',         enemyMoveVi: 'Đại Sóng Thần Biển',   enemyFx: 'surf_wave',     pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'open_ocean',      border: '#00E5FF', bg: 'radial-gradient(circle at 50% 44%, rgba(0,229,255,0.36), rgba(8,28,64,0.95) 60%, #030B1E)', fx: 'sky_bolts',  title: '🌊 #13: PIKACHU vs VAPOREON — ĐẠI SÓNG THẦN ĐẠI DƯƠNG XANH!', short: 'Pikachu vs Vaporeon (Đại Sóng Thần)' },
+      { id: 14, dur: 10500, clip: 'c19', enemyId: '23',  enemyName: 'EKANS',       enemyVi: 'Rắn Tím Độc',      typeBadge: '☠️ Hệ Độc',     enemyMoveEn: 'Sludge Bomb',  enemyMoveVi: 'Bom Bùn Độc Tím',      enemyFx: 'combat_bone',   pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Sấm Sét',        pikaFx: 'iron_tail',   scene: 'purple_swamp',    border: '#CE93D8', bg: 'radial-gradient(circle at 50% 44%, rgba(206,147,216,0.34), rgba(32,12,48,0.95) 60%, #0C0416)', fx: 'shadow',     title: '☠️ #14: PIKACHU vs EKANS — BOM BÙN ĐỘC ĐẦM LẦY SƯƠNG TÍM!', short: 'Pikachu vs Ekans (Bom Bùn Độc)' },
+      { id: 15, dur: 10500, clip: 'c24', enemyId: '94',  enemyName: 'GENGAR',      enemyVi: 'Ma Tím Cười Quái', typeBadge: '👻 Hệ Ma',      enemyMoveEn: 'Shadow Ball',  enemyMoveVi: 'Quả Cầu Bóng Tối',     enemyFx: 'shadow_ball',   pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện Xé Bóng Đêm',   pikaFx: 'electroweb',  scene: 'haunted_castle',  border: '#E040FB', bg: 'radial-gradient(circle at 50% 44%, rgba(170,0,255,0.40), rgba(24,10,54,0.96) 58%, #080316)', fx: 'shadow',     title: '👻 #15: PIKACHU vs GENGAR — QUẢ CẦU BÓNG TỐI LÂU ĐÀI MA ÁM!', short: 'Pikachu vs Gengar (Cầu Bóng Tối)' },
+      { id: 16, dur: 10500, clip: 'c26', enemyId: '39',  enemyName: 'JIGGLYPUFF',  enemyVi: 'Bóng Hồng Ca Hát', typeBadge: '🎵 Hệ Tiên',    enemyMoveEn: 'Sing Wave',    enemyMoveVi: 'Khúc Hát Sóng Âm',     enemyFx: 'moon_music',    pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'concert_stage',   border: '#FF4081', bg: 'radial-gradient(circle at 50% 44%, rgba(255,64,129,0.36), rgba(44,12,52,0.95) 60%, #140418)', fx: 'fireworks',  title: '🎵 #16: PIKACHU vs JIGGLYPUFF — SÓNG ÂM NỐT NHẠC SÂN KHẤU!', short: 'Pikachu vs Jigglypuff (Sóng Âm)' },
+      { id: 17, dur: 10500, clip: 'c27', enemyId: '135', enemyName: 'JOLTEON',     enemyVi: 'Cáo Sấm Sét',      typeBadge: '⚡ Hệ Điện',    enemyMoveEn: 'Pin Missile',  enemyMoveVi: 'Mưa Kim Điện Xẹt',     enemyFx: 'enemy_bolt',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'neon_city',       border: '#FFF176', bg: 'radial-gradient(circle at 50% 44%, rgba(255,241,118,0.34), rgba(14,20,56,0.95) 60%, #05071A)', fx: 'lightning',  title: '⚡ #17: PIKACHU vs JOLTEON — MƯA KIM ĐIỆN THÀNH PHỐ NEON!', short: 'Pikachu vs Jolteon (Mưa Kim Điện)' },
+      { id: 18, dur: 10500, clip: 'c08', enemyId: '471', enemyName: 'GLACEON',     enemyVi: 'Cáo Băng Tuyết',   typeBadge: '❄️ Hệ Băng',    enemyMoveEn: 'Blizzard',     enemyMoveVi: 'Bão Tuyết Kim Cương',  enemyFx: 'blizzard',      pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Phá Băng',       pikaFx: 'iron_tail',   scene: 'aurora_snow',     border: '#80D8FF', bg: 'radial-gradient(circle at 50% 44%, rgba(128,216,255,0.40), rgba(10,36,68,0.95) 60%, #041224)', fx: 'snow',       title: '❄️ #18: PIKACHU vs GLACEON — BÃO TUYẾT BẮC CỰC QUANG!', short: 'Pikachu vs Glaceon (Bão Tuyết)' },
+      { id: 19, dur: 10500, clip: 'c29', enemyId: '57',  enemyName: 'PRIMEAPE',    enemyVi: 'Khỉ Quyền Vương',  typeBadge: '🥊 Hệ Giác Đấu',enemyMoveEn: 'Close Combat', enemyMoveVi: 'Cận Chiến Liên Hoàn',  enemyFx: 'combat_bone',   pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'cloud_dojo',      border: '#FFAB40', bg: 'radial-gradient(circle at 50% 44%, rgba(255,171,64,0.36), rgba(38,20,16,0.95) 60%, #120806)', fx: 'fire_bolts', title: '🥊 #19: PIKACHU vs PRIMEAPE — CẬN CHIẾN VÕ ĐÀI TRÊN MÂY!', short: 'Pikachu vs Primeape (Cận Chiến)' },
+      { id: 20, dur: 10500, clip: 'c10', enemyId: '150', enemyName: 'MEWTWO',      enemyVi: 'Siêu Nhân Tâm Linh',typeBadge: '🔮 Huyền Thoại',enemyMoveEn: 'Psystrike',    enemyMoveVi: 'Siêu Cầu Tâm Linh',    enemyFx: 'psystrike',     pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn',  pikaFx: 'ten_million', scene: 'cosmic_lab',      border: '#D500F9', bg: 'radial-gradient(circle at 50% 42%, rgba(213,0,249,0.44), rgba(22,10,64,0.96) 56%, #060318)', fx: 'rainbow',    title: '👑 #20 MỐC VÀNG: PIKACHU vs MEWTWO — SIÊU CẦU TÂM LINH VŨ TRỤ!', short: 'Mốc x20 Pikachu vs Mewtwo (Psystrike)' },
 
-      // === CHƯƠNG 3: CHUNG KẾT THẾ GIỚI & GIGANTAMAX (21 - 30) ===
-      { id: 21, dur: 9600, clip: 'c15', fx: 'lightning',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.38), rgba(20,24,62,0.95) 60%, #06091E)', title: '⚡ #21: PIKACHU XÔNG THẲNG ĐẤU ĐIỆN ĐỐI DIỆN RAICHU NỔ CẦU SÉT!', short: 'Đấu điện trực diện Raichu nổ cầu sét', cap1: '⚡ PIKACHU XÔNG THẲNG ĐẤU ĐIỆN ĐỐI DIỆN!', cap2: '💥 NỔ BÙNG QUẢ CẦU SÉT VÀNG CHÓI! ⚡' },
-      { id: 22, dur: 9600, clip: 'c23', fx: 'sky_bolts',  border: '#FFF176', bg: 'radial-gradient(circle at 50% 44%, rgba(255,241,118,0.36), rgba(14,22,58,0.95) 60%, #05081A)', title: '⚡ #22: PIKACHU LAO XÉ GIÓ BẮN CỘT TIA SÉT VÀNG KHỔNG LỒ!', short: 'Lao xé gió bắn cột sét khổng lồ', cap1: '⚡ PIKACHU LAO VỌT VỚI TỐC ĐỘ ÁNH SÁNG!', cap2: '💥 CỘT TIA SÉT VÀNG BÙNG NỔ TRÀN MÀN HÌNH! ⚡' },
-      { id: 23, dur: 9600, clip: 'c26', fx: 'aurora',     border: '#FF4081', bg: 'radial-gradient(circle at 50% 44%, rgba(255,64,129,0.40), rgba(38,10,58,0.95) 58%, #10031C)', title: '💖 #23: PIKACHU HÓA SỨC MẠNH DYNAMAX HỒNG-VÀNG CỰC NGẦU!', short: 'Pikachu hóa sức mạnh Dynamax Hồng', cap1: '💖 NĂNG LƯỢNG DYNAMAX HỒNG BÙNG PHÁT!', cap2: '⚡ PIKACHU TỎA HÁO QUANG KHỔNG LỒ! ✨' },
-      { id: 24, dur: 9500, clip: 'c16', fx: 'lightning',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.36), rgba(16,28,60,0.95) 60%, #050C1E)', title: '🕸️ #24: LƯỚI ĐIỆN SÉT VÀNG PHỦ KÍN ĐẤU TRƯỜNG!', short: 'Lưới điện sét vàng phủ kín sân', cap1: '🕸️ PHÓNG LƯỚI ĐIỆN SÉT VÀNG KHỔNG LỒ!', cap2: '⚡ KHÓA CHẶT SÂN ĐẤU BẰNG 100.000 VOLT! 💥' },
-      { id: 25, dur: 10000,clip: 'c04', fx: 'fire_bolts', border: '#FF3D00', bg: 'radial-gradient(circle at 50% 44%, rgba(255,61,0,0.44), rgba(50,10,16,0.96) 58%, #160306)', title: '🐉 #25: TRẬN CHUNG KẾT THẾ GIỚI: CHARIZARD BÃO LỬA VS PIKACHU SÉT!', short: 'Chung kết Charizard vs Pikachu', cap1: '🐉 CHARIZARD BAY PHUN BÃO LỬA RỰC TRỜI!', cap2: '⚡ PIKACHU BỌC SÉT LAO THẲNG XUYÊN LỬA! 🔥' },
-      { id: 26, dur: 9500, clip: 'c17', fx: 'rainbow',    border: '#69F0AE', bg: 'radial-gradient(circle at 50% 44%, rgba(105,240,174,0.36), rgba(16,32,68,0.95) 60%, #050E22)', title: '🌈 #26: VỤ NỔ ĐIỆN CẦU VỒNG RỰC SÁNG CHIẾN THẮNG!', short: 'Vụ nổ điện cầu vồng chiến thắng', cap1: '🌈 ÁNH SÁNG ĐIỆN CẦU VỒNG BÙNG NỔ!', cap2: '🏆 CHIẾN THẮNG RỰC RỠ CỦA PIKACHU! ⭐' },
-      { id: 27, dur: 9500, clip: 'c12', fx: 'fireworks',  border: '#FF9100', bg: 'radial-gradient(circle at 50% 44%, rgba(255,145,0,0.38), rgba(30,16,44,0.95) 60%, #0A0514)', title: '💥 #27: SÉT VÀNG NỔ BÙM KHỔNG LỒ CHẤN ĐỘNG ĐẤU TRƯỜNG!', short: 'Sét nổ chấn động đấu trường', cap1: '⚡ SẤM SÉT ĐẬP NỔ TUNG SÂN VẬN ĐỘNG!', cap2: '🎆 MƯA PHÁO HOA CHÚC MỪNG LITA! ⭐' },
-      { id: 28, dur: 9000, clip: 'c06', fx: 'petals',     border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.36), rgba(24,36,78,0.94) 60%, #080E26)', title: '🌟 #28: PIKACHU MỈM CƯỜI CHIẾN THẮNG RỰC ÁNH NẮNG CÙNG ASH!', short: 'Pikachu mỉm cười chiến thắng cùng Ash', cap1: '🌟 NHÀ VÔ ĐỊCH THẾ GIỚI PIKACHU & ASH!', cap2: '💖 MỈM CƯỜI TỰ HÀO CHÚC MỪNG LITA! ⭐' },
-      { id: 29, dur: 9800, clip: 'c05', fx: 'fire_bolts', border: '#FF6D00', bg: 'radial-gradient(circle at 50% 44%, rgba(255,109,0,0.44), rgba(46,12,18,0.96) 58%, #140408)', title: '🔥 #29: VA CHẠM CỰC ĐẠI LỬA ĐỎ VS SÉT VÀNG NỔ SÁNG RỰC TRỜI!', short: 'Va chạm cực đại Lửa Đỏ vs Sét Vàng', cap1: '🔥⚡ ĐÒN QUYẾT ĐỊNH LỬA ĐỎ VS SÉT VÀNG!', cap2: '💥 BÙNG NỔ ÁNH SÁNG CHẤN ĐỘNG TOÀN CẦU! 🏆' },
-      { id: 30, dur: 10000,clip: 'c28', fx: 'crowns',     border: '#E040FB', bg: 'radial-gradient(circle at 50% 42%, rgba(213,0,249,0.46), rgba(32,8,58,0.96) 56%, #090218)', title: '👑 #30 MỐC VÀNG: PIKACHU KHỔNG LỒ GIGANTAMAX GẦM VANG TRỜI ĐÊM!!', short: 'Mốc x30 Pikachu Khổng Lồ Gigantamax', cap1: '👑 PIKACHU HÓA KHỔNG LỒ GIGANTAMAX!!', cap2: '🌩️ MỐC VÀNG x30 HUYỀN THOẠI CỦA LITA! 👑' },
+      // === CHƯƠNG 3: THẦN THÚ, SẤM SÉT & ĐẠI CHIẾN (#21 - #30) ===
+      { id: 21, dur: 10500, clip: 'c24', enemyId: '92',  enemyName: 'GASTLY',      enemyVi: 'Cầu Khí Ma',       typeBadge: '👻 Hệ Ma',      enemyMoveEn: 'Night Shade',  enemyMoveVi: 'Ánh Mắt Bóng Đêm',     enemyFx: 'shadow_ball',   pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'ghost_tower',     border: '#B388FF', bg: 'radial-gradient(circle at 50% 44%, rgba(179,136,255,0.34), rgba(20,10,48,0.95) 60%, #070316)', fx: 'shadow',     title: '🌫️ #21: PIKACHU vs GASTLY — ÁNH MẮT BÓNG ĐÊM THÁP CỔ!', short: 'Pikachu vs Gastly (Ánh Mắt Bóng Đêm)' },
+      { id: 22, dur: 10500, clip: 'c19', enemyId: '93',  enemyName: 'HAUNTER',     enemyVi: 'Bóng Ma Móng Vuốt',typeBadge: '👻 Hệ Ma',      enemyMoveEn: 'Shadow Claw',  enemyMoveVi: 'Móng Vuốt Bóng Đêm',   enemyFx: 'shadow_claw',   pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện Sấm Sét',       pikaFx: 'electroweb',  scene: 'storm_woods',     border: '#AA00FF', bg: 'radial-gradient(circle at 50% 44%, rgba(170,0,255,0.38), rgba(20,12,48,0.95) 60%, #070416)', fx: 'shadow',     title: '🟣 #22: PIKACHU vs HAUNTER — MÓNG VUỐT BÓNG ĐÊM RỪNG SẤM!', short: 'Pikachu vs Haunter (Móng Vuốt Ma)' },
+      { id: 23, dur: 10500, clip: 'c11', enemyId: '145', enemyName: 'ZAPDOS',      enemyVi: 'Chim Thần Sấm Sét',typeBadge: '⚡ Thần Chim',  enemyMoveEn: 'Zap Cannon',   enemyMoveVi: 'Đại Pháo Sấm Sét',     enemyFx: 'enemy_bolt',    pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn',  pikaFx: 'ten_million', scene: 'thunder_plant',   border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,214,0,0.44), rgba(14,20,56,0.96) 58%, #040718)', fx: 'lightning',  title: '⚡ #23: PIKACHU vs ZAPDOS — ĐẠI PHÁO SẤM SÉT CHIM THẦN!', short: 'Pikachu vs Zapdos (Đại Pháo Sấm Sét)' },
+      { id: 24, dur: 10500, clip: 'c26', enemyId: '196', enemyName: 'ESPEON',      enemyVi: 'Mèo Ánh Dương',    typeBadge: '✨ Hệ Tâm Linh',enemyMoveEn: 'Psychic',      enemyMoveVi: 'Sức Mạnh Tâm Linh',    enemyFx: 'psystrike',     pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'sun_temple',      border: '#FF80AB', bg: 'radial-gradient(circle at 50% 44%, rgba(255,128,171,0.36), rgba(46,20,54,0.95) 60%, #140718)', fx: 'aurora',     title: '✨ #24: PIKACHU vs ESPEON — SỨC MẠNH TÂM LINH ĐỀN ÁNH DƯƠNG!', short: 'Pikachu vs Espeon (Tâm Linh)' },
+      { id: 25, dur: 10500, clip: 'c05', enemyId: '77',  enemyName: 'PONYTA',      enemyVi: 'Ngựa Bờm Lửa',     typeBadge: '🔥 Hệ Lửa',     enemyMoveEn: 'Flame Wheel',  enemyMoveVi: 'Bánh Xe Lửa Phi Tốc',  enemyFx: 'fire_wheel',    pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'sunset_prairie',  border: '#FF9100', bg: 'radial-gradient(circle at 50% 44%, rgba(255,145,0,0.38), rgba(48,18,16,0.95) 60%, #160706)', fx: 'fire_bolts', title: '🔥 #25: PIKACHU vs PONYTA — BÁNH XE LỬA THẢO NGUYÊN HOÀNG HÔN!', short: 'Pikachu vs Ponyta (Bánh Xe Lửa)' },
+      { id: 26, dur: 10500, clip: 'c03', enemyId: '58',  enemyName: 'GROWLITHE',   enemyVi: 'Chó Sư Tử Lửa',    typeBadge: '🔥 Hệ Lửa',     enemyMoveEn: 'Flame Charge', enemyMoveVi: 'Hỏa Kích Sư Tử',       enemyFx: 'flamethrower',  pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Sấm Sét',        pikaFx: 'iron_tail',   scene: 'lantern_town',    border: '#FF5722', bg: 'radial-gradient(circle at 50% 44%, rgba(255,87,34,0.38), rgba(46,14,18,0.95) 60%, #140508)', fx: 'fireworks',  title: '🔥 #26: PIKACHU vs GROWLITHE — HỎA KÍCH PHỐ CỔ ĐÈN LỒNG!', short: 'Pikachu vs Growlithe (Hỏa Kích)' },
+      { id: 27, dur: 10500, clip: 'c12', enemyId: '470', enemyName: 'LEAFEON',     enemyVi: 'Cáo Lá Rừng Xanh', typeBadge: '🌿 Hệ Cỏ',      enemyMoveEn: 'Leaf Blade',   enemyMoveVi: 'Lưỡi Kiếm Lá Xanh',    enemyFx: 'razor_leaf',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'ancient_woods',   border: '#00E676', bg: 'radial-gradient(circle at 50% 44%, rgba(0,230,118,0.34), rgba(10,40,32,0.95) 60%, #041410)', fx: 'petals',     title: '🌿 #27: PIKACHU vs LEAFEON — LƯỠI KIẾM LÁ RỪNG CỔ THỤ!', short: 'Pikachu vs Leafeon (Kiếm Lá Xanh)' },
+      { id: 28, dur: 10500, clip: 'c13', enemyId: '26',  enemyName: 'RAICHU',      enemyVi: 'Anh Trai Sấm Sét', typeBadge: '⚡ Hệ Điện',    enemyMoveEn: 'Volt Tackle',  enemyMoveVi: 'Xung Kích Điện Cam',   enemyFx: 'enemy_bolt',    pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'electric_gym',    border: '#FFA000', bg: 'radial-gradient(circle at 50% 44%, rgba(255,160,0,0.40), rgba(32,18,12,0.95) 60%, #0E0704)', fx: 'lightning',  title: '⚡ #28: PIKACHU vs RAICHU — ĐẠI CHIẾN XUNG KÍCH ĐIỆN NHÀ GYM!', short: 'Pikachu vs Raichu (Xung Kích Điện)' },
+      { id: 29, dur: 10500, clip: 'c15', enemyId: '197', enemyName: 'UMBREON',     enemyVi: 'Mèo Đêm Ánh Trăng',typeBadge: '🌑 Hệ Bóng Tối',enemyMoveEn: 'Dark Pulse',   enemyMoveVi: 'Xung Kích Bóng Tối',   enemyFx: 'shadow_claw',   pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện Chói Lòa',      pikaFx: 'electroweb',  scene: 'crescent_hill',   border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.32), rgba(14,16,44,0.96) 60%, #050616)', fx: 'meteors',    title: '🌑 #29: PIKACHU vs UMBREON — XUNG KÍCH BÓNG TỐI ĐÊM SAO BĂNG!', short: 'Pikachu vs Umbreon (Bóng Tối)' },
+      { id: 30, dur: 10500, clip: 'c28', enemyId: '382', enemyName: 'KYOGRE',      enemyVi: 'Thần Cá Voi Biển', typeBadge: '🌊 Thần Biển',  enemyMoveEn: 'Origin Pulse', enemyMoveVi: 'Sóng Thủy Triều Khởi Nguyên', enemyFx: 'surf_wave', pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn', pikaFx: 'ten_million', scene: 'deep_sea_storm',  border: '#00B0FF', bg: 'radial-gradient(circle at 50% 42%, rgba(0,176,255,0.44), rgba(8,22,68,0.96) 56%, #020820)', fx: 'crowns',     title: '👑 #30 MỐC VÀNG: PIKACHU vs KYOGRE — ĐẠI HỒNG THỦY THẦN BIỂN CẢ!', short: 'Mốc x30 Pikachu vs Kyogre (Đại Hồng Thủy)' },
 
-      // === CHƯƠNG 4: SIÊU CHIÊU VŨ TRỤ & BẮC CỰC QUANG (31 - 40) ===
-      { id: 31, dur: 9800, clip: 'c30', fx: 'meteors',    border: '#00E5FF', bg: 'radial-gradient(circle at 50% 42%, rgba(0,229,255,0.38), rgba(10,18,58,0.96) 58%, #030616)', title: '🌠 #31: PIKACHU BAY XUYÊN MƯA SAO BĂNG BẮN SÉT!', short: 'Bay xuyên mưa sao băng bắn sét', cap1: '🌠 PIKACHU BAY CAO GIỮA 40 NGÔI SAO BĂNG!', cap2: '⚡ XÉ GIÓ BẮN SÉT RỰC SÁNG TRỜI ĐÊM! 🌠' },
-      { id: 32, dur: 9800, clip: 'c02', fx: 'aurora',     border: '#00E676', bg: 'radial-gradient(circle at 50% 42%, rgba(0,230,118,0.34), rgba(10,30,62,0.96) 58%, #030A1C)', title: '🌌 #32: CỘT SÉT RỒNG VÀNG XUYÊN DẢI BẮC CỰC QUANG!', short: 'Cột sét xuyên Bắc Cực Quang', cap1: '🌌 BẮC CỰC QUANG XANH-TÍM LUNG LINH!', cap2: '⚡ CỘT SÉT VÀNG PHÓNG THẲNG LÊN TRỜI CAO! 🌌' },
-      { id: 33, dur: 9500, clip: 'c07', fx: 'snow',       border: '#80D8FF', bg: 'radial-gradient(circle at 50% 44%, rgba(128,216,255,0.40), rgba(10,38,72,0.95) 60%, #041428)', title: '❄️ #33: BÃO TUYẾT KIM CƯƠNG & QUẢ CẦU ĐIỆN BĂNG!', short: 'Bão tuyết kim cương & sét băng', cap1: '❄️ BÔNG TUYẾT KIM CƯƠNG RƠI LẤP LÁNH!', cap2: '⚡ PIKACHU BAY PHÓNG QUẢ CẦU ĐIỆN BĂNG! ❄️' },
-      { id: 34, dur: 9800, clip: 'c04', fx: 'fireworks',  border: '#FF3D00', bg: 'radial-gradient(circle at 50% 44%, rgba(255,61,0,0.44), rgba(44,10,20,0.96) 58%, #120308)', title: '🌋 #34: ĐẤU TRƯỜNG NHAM THẠCH — TÁI ĐẤU RỒNG LỬA CHARIZARD!', short: 'Tái đấu Charizard đấu trường lửa', cap1: '🌋 ĐẤU TRƯỜNG NÚI LỬA RỰC CHÁY!', cap2: '⚡ PIKACHU BỌC SÉT PHÁ TAN BÃO LỬA! 🎆' },
-      { id: 35, dur: 9600, clip: 'c13', fx: 'rainbow',    border: '#E040FB', bg: 'radial-gradient(circle at 50% 44%, rgba(224,64,251,0.38), rgba(28,12,64,0.96) 60%, #090318)', title: '🎶 #35: ĐẠI HỘI SẤM SÉT 7 MÀU CÙNG RAICHU!', short: 'Đại hội sấm sét 7 màu', cap1: '🌈 SẤM SÉT 7 SẮC CẦU VỒNG BÙNG NỔ!', cap2: '⚡ PIKACHU BẮN THUNDERBOLT SIÊU CẤP! 🎆' },
-      { id: 36, dur: 9800, clip: 'c10', fx: 'aurora',     border: '#7C4DFF', bg: 'radial-gradient(circle at 50% 44%, rgba(124,77,255,0.44), rgba(14,12,56,0.96) 58%, #040318)', title: '🔮 #36: THIÊN HÀ 10 TRIỆU VOLT — 7 LUỒNG SÉT VŨ TRỤ!', short: 'Thiên hà 10 Triệu Volt vũ trụ', cap1: '🔮 MỞ CỔNG THIÊN HÀ 10 TRIỆU VOLT!', cap2: '🌈 7 LUỒNG SÉT PHÓNG XUYÊN VŨ TRỤ! ✨' },
-      { id: 37, dur: 9800, clip: 'c20', fx: 'fireworks',  border: '#FF9100', bg: 'linear-gradient(180deg, #B71C1C 0%, #E65100 45%, #3E2723 100%)', title: '🚀 #37: PHÁO HOA ĐÁNH BAY ĐỘI HỎA TIỄN LÊN SAO HỎA!', short: 'Đánh bay Đội Hỏa Tiễn lên Sao Hỏa', cap1: '⚡ PIKACHU GIẬT SÉT 500.000 VOLT!!', cap2: '🚀 ĐỘI HỎA TIỄN BAY THẲNG LÊN SAO HỎA! 🎆' },
-      { id: 38, dur: 9500, clip: 'c25', fx: 'petals',     border: '#69F0AE', bg: 'radial-gradient(circle at 50% 44%, rgba(105,240,174,0.36), rgba(10,44,36,0.95) 60%, #041612)', title: '🌸 #38: LƯỚI ĐIỆN PHÉP THUẬT TRONG VƯỜN HOA ANH ĐÀO!', short: 'Lưới điện giữa vườn hoa anh đào', cap1: '🌸 CÁNH HOA ANH ĐÀO BAY KHẮP BẦU TRỜI!', cap2: '⚡ PIKACHU BAY XẸT LƯỚI ĐIỆN LẤP LÁNH! 🌸' },
-      { id: 39, dur: 9600, clip: 'c24', fx: 'meteors',    border: '#AB47BC', bg: 'radial-gradient(circle at 50% 44%, rgba(171,71,188,0.40), rgba(28,10,54,0.96) 60%, #090316)', title: '🎃 #39: ĐÊM SAO BĂNG HALLOWEEN ĐẤU MA TÍM GENGAR!', short: 'Đêm sao băng đấu Ma Tím Gengar', cap1: '👻 GENGAR XUẤT HIỆN GIỮA ĐÊM SAO BĂNG!', cap2: '⚡ PIKACHU TỎA SÉT XUA TAN BÓNG TỐI! 🌠' },
-      { id: 40, dur: 10000,clip: 'c11', fx: 'crowns',     border: '#00E5FF', bg: 'radial-gradient(circle at 50% 42%, rgba(0,229,255,0.44), rgba(14,22,72,0.96) 56%, #040822)', title: '💎 #40 MỐC VÀNG: VƯƠNG MIỆN KIM CƯƠNG — 50 TRIỆU VOLT!!', short: 'Mốc x40 Vương miện Kim Cương 50M Volt', cap1: '💎 MƯA VƯƠNG MIỆN KIM CƯƠNG TẶNG LITA!', cap2: '🌩️ 7 LUỒNG SÉT KIM CƯƠNG 50 TRIỆU VOLT! 👑' },
+      // === CHƯƠNG 4: NINJA, RỒNG BIỂN & TAM CHIM THẦN (#31 - #40) ===
+      { id: 31, dur: 10500, clip: 'c29', enemyId: '115', enemyName: 'KANGASKHAN',  enemyVi: 'Chuột Túi Mẹ Con', typeBadge: '👊 Hệ Thường',  enemyMoveEn: 'Mega Punch',   enemyMoveVi: 'Siêu Cú Đấm Sao Băng', enemyFx: 'combat_bone',   pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Ánh Bạc',        pikaFx: 'iron_tail',   scene: 'desert_oasis',    border: '#FFCA28', bg: 'radial-gradient(circle at 50% 44%, rgba(255,202,40,0.34), rgba(46,28,14,0.95) 60%, #140B04)', fx: 'meteors',    title: '👊 #31: PIKACHU vs KANGASKHAN — SIÊU CÚ ĐẤM SA MẠC ỐC ĐẢO!', short: 'Pikachu vs Kangaskhan (Siêu Đấm)' },
+      { id: 32, dur: 10500, clip: 'c16', enemyId: '131', enemyName: 'LAPRAS',      enemyVi: 'Khủng Long Biển',  typeBadge: '❄️ Hệ Nước/Băng',enemyMoveEn: 'Ice Beam',    enemyMoveVi: 'Tia Băng Lạnh Zíc Zắc',enemyFx: 'ice_beam',      pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'glacier_bay',     border: '#40C4FF', bg: 'radial-gradient(circle at 50% 44%, rgba(64,196,255,0.38), rgba(10,36,72,0.95) 60%, #041226)', fx: 'snow',       title: '❄️ #32: PIKACHU vs LAPRAS — TIA BĂNG LẠNH VỊNH BĂNG HÀ!', short: 'Pikachu vs Lapras (Tia Băng Lạnh)' },
+      { id: 33, dur: 10500, clip: 'c20', enemyId: '658', enemyName: 'GRENINJA',    enemyVi: 'Ếch Ninja Phi Tiêu',typeBadge: '🌊 Hệ Nước/Tối',enemyMoveEn: 'Water Shuriken',enemyMoveVi: 'Phi Tiêu Nước Ninja',  enemyFx: 'water_shuriken',pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'ninja_village',   border: '#29B6F6', bg: 'radial-gradient(circle at 50% 44%, rgba(41,182,246,0.38), rgba(12,20,56,0.96) 60%, #04081A)', fx: 'petals',     title: '🌊 #33: PIKACHU vs GRENINJA — PHI TIÊU NƯỚC LÀNG NINJA ĐÊM!', short: 'Pikachu vs Greninja (Phi Tiêu Nước)' },
+      { id: 34, dur: 10500, clip: 'c17', enemyId: '130', enemyName: 'GYARADOS',    enemyVi: 'Rồng Biển Khổng Lồ',typeBadge: '🐉 Hệ Nước/Bay',enemyMoveEn: 'Hydro Pump',  enemyMoveVi: 'Vòi Rồng Biển Cả',     enemyFx: 'hydro_pump',    pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn',  pikaFx: 'ten_million', scene: 'stormy_sea',      border: '#00E5FF', bg: 'radial-gradient(circle at 50% 44%, rgba(0,229,255,0.40), rgba(10,24,62,0.96) 58%, #03091C)', fx: 'lightning',  title: '🐉 #34: PIKACHU vs GYARADOS — VÒI RỒNG BIỂN BÃO SẤM CHỚP!', short: 'Pikachu vs Gyarados (Vòi Rồng Biển)' },
+      { id: 35, dur: 10500, clip: 'c06', enemyId: '43',  enemyName: 'ODDISH',      enemyVi: 'Củ Cải Lá Xanh',   typeBadge: '☀️ Hệ Cỏ',      enemyMoveEn: 'Solar Beam',   enemyMoveVi: 'Tia Năng Lượng Mặt Trời',enemyFx: 'solar_beam',  pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện Lấp Lánh',      pikaFx: 'electroweb',  scene: 'sunflower_field', border: '#AEEA00', bg: 'radial-gradient(circle at 50% 44%, rgba(174,234,0,0.32), rgba(16,42,24,0.95) 60%, #06140A)', fx: 'petals',     title: '☀️ #35: PIKACHU vs ODDISH — TIA MẶT TRỜI VƯỜN HOA HƯỚNG DƯƠNG!', short: 'Pikachu vs Oddish (Tia Mặt Trời)' },
+      { id: 36, dur: 10500, clip: 'c14', enemyId: '144', enemyName: 'ARTICUNO',    enemyVi: 'Chim Thần Băng',   typeBadge: '❄️ Thần Chim',  enemyMoveEn: 'Sheer Cold',   enemyMoveVi: 'Hàn Băng Tuyệt Đối',   enemyFx: 'blizzard',      pikaMoveEn: 'Thunderbolt',      pikaMoveVi: 'Điện 100.000 Vôn',        pikaFx: 'thunderbolt', scene: 'ice_summit',      border: '#80D8FF', bg: 'radial-gradient(circle at 50% 42%, rgba(128,216,255,0.44), rgba(10,30,68,0.96) 58%, #040D22)', fx: 'snow',       title: '❄️ #36: PIKACHU vs ARTICUNO — HÀN BĂNG ĐỈNH NÚI TUYẾT!', short: 'Pikachu vs Articuno (Hàn Băng)' },
+      { id: 37, dur: 10500, clip: 'c25', enemyId: '146', enemyName: 'MOLTRES',     enemyVi: 'Phượng Hoàng Lửa', typeBadge: '🔥 Thần Chim',  enemyMoveEn: 'Sky Attack',   enemyMoveVi: 'Phượng Hoàng Cánh Lửa',enemyFx: 'fire_blast',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'phoenix_crater',  border: '#FF6D00', bg: 'radial-gradient(circle at 50% 42%, rgba(255,109,0,0.44), rgba(48,10,14,0.96) 58%, #160306)', fx: 'fire_bolts', title: '🔥 #37: PIKACHU vs MOLTRES — PHƯỢNG HOÀNG LỬA ĐỈNH NÚI LỬA!', short: 'Pikachu vs Moltres (Cánh Lửa)' },
+      { id: 38, dur: 10500, clip: 'c21', enemyId: '132', enemyName: 'DITTO',       enemyVi: 'Thạch Tím Biến Hình',typeBadge: '🟣 Biến Hình',enemyMoveEn: 'Transform',    enemyMoveVi: 'Biến Hình Phép Thuật', enemyFx: 'moon_music',    pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Sấm Sét',        pikaFx: 'iron_tail',   scene: 'candy_rainbow',   border: '#EA80FC', bg: 'radial-gradient(circle at 50% 44%, rgba(234,128,252,0.38), rgba(38,14,62,0.95) 60%, #10041C)', fx: 'rainbow',    title: '🟣 #38: PIKACHU vs DITTO — BIẾN HÌNH VƯƠNG QUỐC CẦU VỒNG!', short: 'Pikachu vs Ditto (Biến Hình)' },
+      { id: 39, dur: 10500, clip: 'c10', enemyId: '144_shiny', enemyName: 'MYSTIC ARTICUNO', enemyVi: 'Vệ Thần Băng Xanh #7', typeBadge: '💎 Vệ Thần Băng', enemyMoveEn: 'Diamond Blizzard', enemyMoveVi: 'Bão Băng Kim Cương', enemyFx: 'ice_beam', pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn', pikaFx: 'ten_million', scene: 'crystal_fortress', border: '#00E5FF', bg: 'radial-gradient(circle at 50% 42%, rgba(0,229,255,0.44), rgba(12,26,72,0.96) 58%, #040A24)', fx: 'aurora', title: '💎 #39: PIKACHU vs VỆ THẦN BĂNG (#7) — PHÁO ĐÀI PHA LÊ!', short: 'Pikachu vs Vệ Thần Băng #7' },
+      { id: 40, dur: 10500, clip: 'c05', enemyId: '146_shiny', enemyName: 'VALOR MOLTRES',   enemyVi: 'Vệ Thần Hỏa Phượng #8',typeBadge: '🔥 Vệ Thần Lửa',  enemyMoveEn: 'Sacred Fire',      enemyMoveVi: 'Bão Lửa Thần Hộ Mệnh',enemyFx: 'fire_blast',pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 50 Triệu Vôn', pikaFx: 'ten_million', scene: 'crimson_gate',     border: '#FF1744', bg: 'radial-gradient(circle at 50% 42%, rgba(255,23,68,0.46), rgba(46,10,24,0.96) 56%, #14030A)', fx: 'crowns', title: '👑 #40 MỐC VÀNG: PIKACHU vs VỆ THẦN LỬA (#8) — CỔNG TRỜI ĐỎ!', short: 'Mốc x40 Pikachu vs Vệ Thần Lửa #8' },
 
-      // === CHƯƠNG 5: ĐỈNH CAO ĐẠI HUYỀN THOẠI (41 - 50) & VÔ CỰC (51 -> ∞) ===
-      { id: 41, dur: 9600, clip: 'c29', fx: 'fireworks',  border: '#FFD600', bg: 'radial-gradient(circle at 50% 44%, rgba(255,214,0,0.40), rgba(16,26,64,0.96) 60%, #050A20)', title: '⚔️ #41: CÚ LAO SAO BĂNG SÉT ĐẠI THẮNG HERACROSS!', short: 'Sao băng sét đại thắng Heracross', cap1: '☄️ PIKACHU XÔNG PHA NHƯ THIÊN THẠCH!', cap2: '🎆 CHIẾN THẮNG PHÁO HOA RỰC RỠ! ⭐' },
-      { id: 42, dur: 9600, clip: 'c14', fx: 'aurora',     border: '#E040FB', bg: 'radial-gradient(circle at 50% 42%, rgba(233,30,99,0.36), rgba(18,12,62,0.96) 58%, #040318)', title: '🌌 #42: PIKACHU BAY LÊN NGÂN HÀ GIÁNG SÉT CỰC QUANG!', short: 'Bay lên ngân hà giáng sét cực quang', cap1: '🌌 BAY CAO GIỮA DẢI NGÂN HÀ LUNG LINH!', cap2: '⚡ GIÁNG CỘT SÉT CỰC QUANG CHÓI LÒA! ✨' },
-      { id: 43, dur: 9600, clip: 'c08', fx: 'snow',       border: '#80D8FF', bg: 'radial-gradient(circle at 50% 44%, rgba(128,216,255,0.40), rgba(18,26,64,0.96) 58%, #060A20)', title: '⚔️ #43: ĐUÔI SẮT BĂNG KIM CƯƠNG XUYÊN BÃO TUYẾT!', short: 'Đuôi Sắt băng xuyên bão tuyết', cap1: '❄️ TUYẾT KIM CƯƠNG RƠI ĐẦY ĐẤU TRƯỜNG!', cap2: '⚔️ ĐUÔI SẮT CHÉM BÙNG LỐC SÉT! ⚡' },
-      { id: 44, dur: 9600, clip: 'c17', fx: 'fireworks',  border: '#FF4081', bg: 'radial-gradient(circle at 50% 44%, rgba(255,64,129,0.40), rgba(30,12,68,0.96) 58%, #0A031A)', title: '🎆 #44: SIÊU LỄ HỘI PHÁO HOA ĐIỆN CẦU VỒNG!', short: 'Lễ hội pháo hoa điện cầu vồng', cap1: '🌈 ÁNH SÁNG ĐIỆN CẦU VỒNG BÙNG SÁNG!', cap2: '🎆 16 CHÙM PHÁO HOA NỔ CHÚC MỪNG LITA! ⭐' },
-      { id: 45, dur: 9800, clip: 'c05', fx: 'rainbow',    border: '#D500F9', bg: 'radial-gradient(circle at 50% 42%, rgba(213,0,249,0.44), rgba(20,8,56,0.96) 56%, #050214)', title: '🔥 #45: ĐẠI VA CHẠM THIÊN HÀ: LỬA RỒNG VS SÉT 7 SẮC!', short: 'Đại va chạm thiên hà Lửa vs Sét', cap1: '🔥⚡ ĐỈNH CAO QUYẾT ĐẤU THIÊN HÀ!', cap2: '💥 NỔ SÁNG RỰC CẢ BẦU TRỜI SAO! 👑' },
-      { id: 46, dur: 9800, clip: 'c23', fx: 'aurora',     border: '#00E676', bg: 'radial-gradient(circle at 50% 42%, rgba(0,230,118,0.36), rgba(12,26,66,0.96) 58%, #03091C)', title: '🌌 #46: CƠN BÃO SẤM SÉT BẮC CỰC QUANG SIÊU TỐC!', short: 'Bão sấm sét Bắc Cực Quang siêu tốc', cap1: '🌌 CỰC QUANG RỰC SÁNG TRỜI ĐÊM!', cap2: '⚡ PIKACHU XÉ GIÓ BẮN CỘT SÉT KHỔNG LỒ! ⚡' },
-      { id: 47, dur: 9800, clip: 'c19', fx: 'blast_star', border: '#FFD600', bg: 'linear-gradient(180deg, #0D47A1 0%, #512DA8 46%, #7E57C2 82%, #1A0B3B 100%)', title: '🚀 #47: SIÊU SÉT ĐÁNH TAN ĐỘI HỎA TIỄN TRÊN ĐỈNH NÚI!', short: 'Siêu sét đánh tan Đội Hỏa Tiễn', cap1: '⚡ THUNDERBOLT PHÁ TAN ĐÒN TẤN CÔNG!', cap2: '💥 NỔ TUNG RỰC SÁNG BẦU TRỜI! ✨' },
-      { id: 48, dur: 9600, clip: 'c15', fx: 'crowns',     border: '#FFD700', bg: 'radial-gradient(circle at 50% 44%, rgba(255,215,0,0.42), rgba(32,18,60,0.96) 58%, #0A051A)', title: '🏆 #48: CÚP VÀNG QUÁN QUÂN — QUẢ CẦU SÉT MẶT TRỜI!', short: 'Cúp vàng Quán Quân Quả Cầu Sét', cap1: '🏆 MƯA CÚP VÀNG & VƯƠNG MIỆN RƠI XUỐNG!', cap2: '⚡ QUẢ CẦU SÉT MẶT TRỜI NỔ RỰC RỠ! 👑' },
-      { id: 49, dur: 10000,clip: 'c28', fx: 'rainbow',    border: '#FF1744', bg: 'radial-gradient(circle at 50% 42%, rgba(255,23,68,0.42), rgba(24,10,64,0.96) 56%, #050218)', title: '🟣 #49: GIGANTAMAX PIKACHU 100 TRIỆU VOLT RUNG CHUYỂN TRÁI ĐẤT!', short: 'Gigantamax 100 Triệu Volt', cap1: '🟣 PIKACHU KHỔNG LỒ TÍCH 100 TRIỆU VOLT!!', cap2: '🔥 CHỈ CÒN 1 BƯỚC NỮA TỚI ĐẠI HUYỀN THOẠI #50! 👑' },
-      { id: 50, dur: 10000,clip: 'c10', fx: 'crowns',     border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,214,0,0.50), rgba(142,36,170,0.92) 48%, #07041D 100%)', title: '👑🌟 #50 ĐẠI HUYỀN THOẠI: SIÊU CHIÊU 1 TỶ VOLT CHÚC MỪNG CÔNG CHÚA LITA!!', short: 'ĐẠI HUYỀN THOẠI #50 — 1 TỶ VOLT!!', cap1: '👑🌟 ĐẠI LỄ HỘI PHÁ ĐẢO 50/50 CỦA LITA!! 🌟👑', cap2: '🌈 1 TỶ VOLT 7 SẮC + PHÁO HOA + MỞ KHÓA VÔ CỰC ∞!! 👑' }
+      // === CHƯƠNG 5: 10 TRẬN ĐẠI CHIẾN CHUNG KẾT SIÊU CẤP (#41 - #50) & VÔ CỰC (x51 -> ∞) ===
+      { id: 41, dur: 10500, clip: 'c01', enemyId: '6',   enemyName: 'MEGA CHARIZARD', enemyVi: 'Rồng Lửa Tái Đấu',  typeBadge: '🔥 Chung Kết',  enemyMoveEn: 'Blast Burn',   enemyMoveVi: 'Bão Lửa Hủy Diệt',     enemyFx: 'fire_blast',    pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn',  pikaFx: 'ten_million', scene: 'galaxy_arena',    border: '#FF6D00', bg: 'radial-gradient(circle at 50% 42%, rgba(255,109,0,0.44), rgba(24,10,56,0.96) 56%, #070318)', fx: 'fireworks',  title: '⚔️ #41: TÁI ĐẤU RỒNG LỬA CHARIZARD GIỮA NGÂN HÀ SAO BĂNG!', short: 'Tái đấu Charizard Ngân Hà' },
+      { id: 42, dur: 10500, clip: 'c13', enemyId: '26',  enemyName: 'ALOLAN RAICHU',  enemyVi: 'Vua Sấm Sét Tái Đấu',typeBadge: '⚡ Siêu Điện', enemyMoveEn: 'Thunder',      enemyMoveVi: 'Sấm Sét Trời Giáng',   enemyFx: 'enemy_bolt',    pikaMoveEn: 'Volt Tackle',      pikaMoveVi: 'Xung Kích Sấm Sét',       pikaFx: 'volt_tackle', scene: 'aurora_snow',     border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,214,0,0.44), rgba(16,22,64,0.96) 56%, #05071E)', fx: 'aurora',     title: '⚡ #42: SONG ĐẤU SẤM SÉT PIKACHU vs RAICHU BẮC CỰC QUANG!', short: 'Song đấu Sấm Sét Raichu' },
+      { id: 43, dur: 10500, clip: 'c24', enemyId: '94',  enemyName: 'KING GENGAR',    enemyVi: 'Vua Ma Tím',        typeBadge: '👻 Siêu Ma',    enemyMoveEn: 'Shadow Ball',  enemyMoveVi: 'Đại Cầu Bóng Tối',     enemyFx: 'shadow_ball',   pikaMoveEn: 'Electroweb Blast', pikaMoveVi: 'Lưới Điện 100.000V',      pikaFx: 'electroweb',  scene: 'haunted_castle',  border: '#E040FB', bg: 'radial-gradient(circle at 50% 42%, rgba(224,64,251,0.44), rgba(26,8,58,0.96) 56%, #080218)', fx: 'meteors',    title: '👻 #43: ĐẠI CHIẾN VUA MA GENGAR ĐÊM TRĂNG ĐỎ!', short: 'Đại chiến Vua Ma Gengar' },
+      { id: 44, dur: 10500, clip: 'c20', enemyId: '658', enemyName: 'ASH GRENINJA',   enemyVi: 'Siêu Ếch Ninja',    typeBadge: '🌊 Siêu Ninja', enemyMoveEn: 'Water Shuriken',enemyMoveVi: 'Đại Phi Tiêu Nước',   enemyFx: 'water_shuriken',pikaMoveEn: 'Iron Tail Surge',  pikaMoveVi: 'Đuôi Sắt Siêu Sấm',       pikaFx: 'iron_tail',   scene: 'ninja_village',   border: '#00E5FF', bg: 'radial-gradient(circle at 50% 42%, rgba(0,229,255,0.44), rgba(10,20,62,0.96) 56%, #03071A)', fx: 'fireworks',  title: '🌊 #44: SIÊU ĐẤU TỐC ĐỘ PIKACHU vs GRENINJA ĐÊM PHÁO HOA!', short: 'Tốc độ đỉnh cao vs Greninja' },
+      { id: 45, dur: 10500, clip: 'c17', enemyId: '130', enemyName: 'MEGA GYARADOS',  enemyVi: 'Thủy Quái Rồng Biển',typeBadge: '🐉 Siêu Rồng', enemyMoveEn: 'Hyper Beam',   enemyMoveVi: 'Tia Hủy Diệt Đại Dương',enemyFx: 'hyper_beam',   pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 10 Triệu Vôn',  pikaFx: 'ten_million', scene: 'stormy_sea',      border: '#40C4FF', bg: 'radial-gradient(circle at 50% 42%, rgba(64,196,255,0.44), rgba(12,24,66,0.96) 56%, #04081E)', fx: 'rainbow',    title: '🐉 #45: ĐẠI CHIẾN RỒNG BIỂN GYARADOS GIỮA CƠN BÃO TỐ!', short: 'Đại chiến Gyarados Bão Tố' },
+      { id: 46, dur: 10500, clip: 'c09', enemyId: '149', enemyName: 'CHAMPION DRAGONITE', enemyVi: 'Rồng Vàng Quán Quân', typeBadge: '🐉 Quán Quân', enemyMoveEn: 'Draco Meteor', enemyMoveVi: 'Bão Thiên Thạch Rồng', enemyFx: 'draco_meteor', pikaMoveEn: 'Volt Tackle', pikaMoveVi: 'Xung Kích Bay Trời', pikaFx: 'volt_tackle', scene: 'world_stadium', border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,214,0,0.44), rgba(18,22,64,0.96) 56%, #05081E)', fx: 'meteors', title: '☄️ #46: BÁN KẾT THẾ GIỚI: PIKACHU vs RỒNG VÀNG DRAGONITE!', short: 'Bán kết Thế giới vs Dragonite' },
+      { id: 47, dur: 10500, clip: 'c11', enemyId: '145', enemyName: 'THUNDER ZAPDOS', enemyVi: 'Thần Chim Sấm Sét', typeBadge: '⚡ Huyền Thoại', enemyMoveEn: 'Zap Cannon',   enemyMoveVi: 'Siêu Pháo Sấm Sét',    enemyFx: 'enemy_bolt',    pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 50 Triệu Vôn',  pikaFx: 'ten_million', scene: 'thunder_plant',   border: '#FFF176', bg: 'radial-gradient(circle at 50% 42%, rgba(255,241,118,0.44), rgba(16,22,60,0.96) 56%, #04071A)', fx: 'lightning',  title: '⚡ #47: VUA SẤM SÉT: PIKACHU HẠ GỤC THẦN CHIM ZAPDOS!', short: 'Vua Sấm Sét vs Zapdos' },
+      { id: 48, dur: 10500, clip: 'c28', enemyId: '382', enemyName: 'PRIMAL KYOGRE',  enemyVi: 'Thần Đại Dương',    typeBadge: '🌊 Thần Tối Cao',enemyMoveEn: 'Origin Pulse', enemyMoveVi: 'Đại Hồng Thủy Vũ Trụ', enemyFx: 'surf_wave',     pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: 'Siêu Điện 80 Triệu Vôn',  pikaFx: 'ten_million', scene: 'deep_sea_storm',  border: '#00E5FF', bg: 'radial-gradient(circle at 50% 42%, rgba(0,229,255,0.46), rgba(8,22,70,0.96) 56%, #020822)', fx: 'crowns',     title: '🏆 #48: CÚP VÀNG QUÁN QUÂN — PIKACHU ĐẠI THẮNG THẦN BIỂN KYOGRE!', short: 'Cúp Vàng vs Thần Biển Kyogre' },
+      { id: 49, dur: 10500, clip: 'c04', enemyId: '144', enemyName: 'LEGEND ARTICUNO',enemyVi: 'Nữ Hoàng Băng Tuyết',typeBadge: '❄️ Huyền Thoại',enemyMoveEn: 'Sheer Cold',  enemyMoveVi: 'Bão Băng Đóng Băng',   enemyFx: 'blizzard',      pikaMoveEn: '10M-Volt Rainbow', pikaMoveVi: '100 Triệu Vôn Rực Cháy',  pikaFx: 'ten_million', scene: 'crystal_fortress',border: '#80D8FF', bg: 'radial-gradient(circle at 50% 42%, rgba(128,216,255,0.46), rgba(14,26,68,0.96) 56%, #040920)', fx: 'rainbow',    title: '❄️ #49: ĐẠI CHIẾN THẦN BĂNG ARTICUNO — 100 TRIỆU VÔN!', short: '100 Triệu Vôn vs Articuno' },
+      { id: 50, dur: 10500, clip: 'c10', enemyId: '150', enemyName: 'MEGA MEWTWO',    enemyVi: 'Siêu Trùm Vũ Trụ',  typeBadge: '👑 ĐẠI TRÙM #50',enemyMoveEn: 'Psystrike',   enemyMoveVi: 'Siêu Cầu Hủy Diệt',    enemyFx: 'psystrike',     pikaMoveEn: '1-BILLION VOLT!',  pikaMoveVi: 'SIÊU ĐIỆN 1 TỶ VÔN 7 SẮC',pikaFx: 'ten_million', scene: 'galaxy_arena',    border: '#FFD600', bg: 'radial-gradient(circle at 50% 42%, rgba(255,214,0,0.50), rgba(142,36,170,0.92) 48%, #07041D 100%)', fx: 'crowns', title: '👑🌟 #50 ĐẠI HUYỀN THOẠI: PIKACHU 1 TỶ VÔN ĐẠI THẮNG MEWTWO!!', short: 'ĐẠI HUYỀN THOẠI #50 vs MEWTWO!!' }
     ];
 
     function getShowConfig(comboCount) {
@@ -5932,9 +6120,9 @@
         combo: c,
         isInfinity: true,
         fx: (c % 2 === 0) ? 'crowns' : 'rainbow',
-        dur: 10000,
-        title: `♾️💎 VÔ CỰC x${c}: ${base.title.replace(/^[^\s]+\s+(#\d+:?\s*)?/, '')}`,
-        cap2: `♾️👑 BẬC THẦY VÔ CỰC CẤP ${infRank} (CHUỖI x${c})! PIKA PIKA! 👑`
+        dur: 10500,
+        title: `♾️💎 VÔ CỰC x${c}: PIKACHU vs ${base.enemyName} (${base.enemyMoveVi})!`,
+        short: `Vô Cực x${c}: vs ${base.enemyName}`
       };
     }
 
@@ -5985,7 +6173,7 @@
       const cur = Number(state.comboStreak) || 0;
       const best = Math.max(cur, Number(state.bestCombo) || 0);
       if (statsEl) {
-        statsEl.textContent = `🎬 30 cảnh phim hoạt hình Pikachu thật phủ 50+ cấp độ • Đã mở: ${unlocked.size}/50 • Kỷ lục: x${best} (Không giới hạn ∞ — chạm ô bất kỳ để xem!)`;
+        statsEl.textContent = `⚔️ Đủ 41 Pokémon • 40+ Bối cảnh & Đòn riêng chuẩn phim • Tròn 10.5s • Đã mở: ${unlocked.size}/50 • Kỷ lục: x${best} (Chạm ô bất kỳ để xem!)`;
       }
       grid.innerHTML = PIKA_50_SHOWS.map(sh => {
         const isOpen = unlocked.has(sh.id);
@@ -5993,8 +6181,8 @@
         return `
           <button class="pika-gal-card ${isOpen ? 'unlocked' : ''} ${isMilestone ? 'milestone' : ''}" data-show-id="${sh.id}" type="button">
             <div class="pika-gal-head">
-              <span>${isMilestone ? '👑' : '🎬'} Màn #${sh.id}</span>
-              <span>${isOpen ? '✅ Đã mở' : '▶️ Xem phim'}</span>
+              <span>${isMilestone ? '👑' : '⚔️'} #${sh.id} • 10.5s</span>
+              <span>${isOpen ? '✅ Đã mở' : '▶️ Xem đấu'}</span>
             </div>
             <div class="pika-gal-name">${escapeHtml(sh.short)}</div>
           </button>
@@ -6004,7 +6192,7 @@
         btn.onclick = () => {
           const sid = Number(btn.dataset.showId) || 1;
           $('pikaGalleryModal').classList.remove('open');
-          triggerPikaCelebrate(100, `🎬 Xem thử phim Pikachu màn #${sid}/50! Đọc đúng liên tiếp để tự mở khóa nhé!`, { demoTier: sid, force: true });
+          triggerPikaCelebrate(100, `⚔️ Xem trận đấu Pikachu màn #${sid}/50 (10.5s)!`, { demoTier: sid, force: true });
         };
       });
     }
@@ -6023,15 +6211,63 @@
       renderComboMissionBar();
     }
 
+    // 40+ Distinct Scenic Palettes & Animated World Elements
+    const ARENA_SCENES = {
+      meadow_sun:      { sky: ['#29B6F6', '#81D4FA', '#FFF59D'], ground: ['#2E7D32', '#66BB6A'], accent: '#FFD600', prop: 'sun_hills' },
+      sunny_beach:     { sky: ['#0288D1', '#4FC3F7', '#B3E5FC'], ground: ['#FFE082', '#FFB74D'], accent: '#00E5FF', prop: 'ocean_waves' },
+      sakura_forest:   { sky: ['#F06292', '#F8BBD0', '#FFF3E0'], ground: ['#43A047', '#81C784'], accent: '#FF80AB', prop: 'sakura' },
+      windy_hill:      { sky: ['#1E88E5', '#64B5F6', '#E1F5FE'], ground: ['#388E3C', '#8BC34A'], accent: '#FFF176', prop: 'clouds' },
+      morning_garden:  { sky: ['#FF8A65', '#FFCC80', '#FFF9C4'], ground: ['#2E7D32', '#7CB342'], accent: '#69F0AE', prop: 'flowers' },
+      red_canyon:      { sky: ['#BF360C', '#FF7043', '#FFD54F'], ground: ['#8D3E20', '#D84315'], accent: '#FFAB40', prop: 'canyon' },
+      moon_peak:       { sky: ['#0D1033', '#1A237E', '#3949AB'], ground: ['#263238', '#455A64'], accent: '#FFF59D', prop: 'moon_stars' },
+      jade_lake:       { sky: ['#00695C', '#26A69A', '#B2DFDB'], ground: ['#004D40', '#00897B'], accent: '#80CBC4', prop: 'water_mist' },
+      sky_clouds:      { sky: ['#0D47A1', '#42A5F5', '#E3F2FD'], ground: ['#B3E5FC', '#FFFFFF'], accent: '#FFD54F', prop: 'sky_high' },
+      world_stadium:   { sky: ['#0A0E2A', '#1A237E', '#311B92'], ground: ['#D84315', '#FF7043'], accent: '#FFD600', prop: 'stadium' },
+      blue_waterfall:  { sky: ['#0277BD', '#29B6F6', '#B3E5FC'], ground: ['#1B5E20', '#0288D1'], accent: '#80D8FF', prop: 'waterfall' },
+      volcano_lava:    { sky: ['#21070A', '#8E1616', '#FF5722'], ground: ['#3E2723', '#BF360C'], accent: '#FF6D00', prop: 'volcano' },
+      open_ocean:      { sky: ['#01579B', '#0288D1', '#4FC3F7'], ground: ['#006064', '#0097A7'], accent: '#00E5FF', prop: 'ocean_waves' },
+      purple_swamp:    { sky: ['#1A092B', '#4A148C', '#7B1FA2'], ground: ['#1B2E24', '#33691E'], accent: '#CE93D8', prop: 'fog_bubbles' },
+      haunted_castle:  { sky: ['#0B0418', '#2A0E4D', '#4A148C'], ground: ['#1C1628', '#311B92'], accent: '#E040FB', prop: 'moon_castle' },
+      concert_stage:   { sky: ['#1A062E', '#880E4F', '#AD1457'], ground: ['#26123E', '#4A148C'], accent: '#FF4081', prop: 'spotlights' },
+      neon_city:       { sky: ['#06091F', '#141B4D', '#283593'], ground: ['#12182B', '#263238'], accent: '#00E5FF', prop: 'city_neon' },
+      aurora_snow:     { sky: ['#041326', '#0D3B66', '#1565C0'], ground: ['#B3E5FC', '#E1F5FE'], accent: '#69F0AE', prop: 'aurora_snow' },
+      cloud_dojo:      { sky: ['#E65100', '#FFA726', '#FFF3E0'], ground: ['#5D4037', '#8D6E63'], accent: '#FFD54F', prop: 'dojo_clouds' },
+      cosmic_lab:      { sky: ['#050218', '#240B5C', '#512DA8'], ground: ['#1A133B', '#311B92'], accent: '#E040FB', prop: 'galaxy' },
+      ghost_tower:     { sky: ['#080618', '#1F1B4D', '#37474F'], ground: ['#212121', '#37474F'], accent: '#B388FF', prop: 'moon_stars' },
+      storm_woods:     { sky: ['#090D24', '#1E2448', '#4A148C'], ground: ['#1B2D20', '#2E4735'], accent: '#AA00FF', prop: 'storm_trees' },
+      thunder_plant:   { sky: ['#05081A', '#1A237E', '#3949AB'], ground: ['#263238', '#455A64'], accent: '#FFD600', prop: 'storm_bolts' },
+      sun_temple:      { sky: ['#E65100', '#FFB300', '#FFF9C4'], ground: ['#8D6E63', '#D7CCC8'], accent: '#FFD600', prop: 'sun_rays' },
+      sunset_prairie:  { sky: ['#BF360C', '#FF5722', '#FFCA28'], ground: ['#4E342E', '#689F38'], accent: '#FF9100', prop: 'sun_hills' },
+      lantern_town:    { sky: ['#26080E', '#7B1F2E', '#D84315'], ground: ['#3E2723', '#5D4037'], accent: '#FFAB40', prop: 'lanterns' },
+      ancient_woods:   { sky: ['#1B5E20', '#43A047', '#C8E6C9'], ground: ['#1B4320', '#388E3C'], accent: '#AEEA00', prop: 'sun_rays' },
+      electric_gym:    { sky: ['#101830', '#1E3A5F', '#2E5B88'], ground: ['#37474F', '#607D8B'], accent: '#FFD600', prop: 'stadium' },
+      crescent_hill:   { sky: ['#06091F', '#141D48', '#283593'], ground: ['#1B2838', '#2E4057'], accent: '#FFD600', prop: 'moon_stars' },
+      deep_sea_storm:  { sky: ['#020B24', '#062656', '#01579B'], ground: ['#003652', '#006064'], accent: '#00E5FF', prop: 'ocean_waves' },
+      desert_oasis:    { sky: ['#F57C00', '#FFB74D', '#FFF8E1'], ground: ['#E6B15C', '#D4943A'], accent: '#FFCA28', prop: 'canyon' },
+      glacier_bay:     { sky: ['#0D47A1', '#4FC3F7', '#E1F5FE'], ground: ['#0277BD', '#B3E5FC'], accent: '#80D8FF', prop: 'icebergs' },
+      ninja_village:   { sky: ['#0A102E', '#1C2858', '#3949AB'], ground: ['#263238', '#455A64'], accent: '#40C4FF', prop: 'sakura' },
+      stormy_sea:      { sky: ['#061028', '#152C52', '#284B78'], ground: ['#013A63', '#014F86'], accent: '#00E5FF', prop: 'storm_bolts' },
+      sunflower_field: { sky: ['#039BE5', '#4FC3F7', '#FFF9C4'], ground: ['#33691E', '#7CB342'], accent: '#FFD600', prop: 'flowers' },
+      ice_summit:      { sky: ['#0A254E', '#1E88E5', '#B3E5FC'], ground: ['#90CAF9', '#E3F2FD'], accent: '#80D8FF', prop: 'aurora_snow' },
+      phoenix_crater:  { sky: ['#310505', '#B71C1C', '#FF6D00'], ground: ['#4E1A0E', '#BF360C'], accent: '#FFAB00', prop: 'volcano' },
+      candy_rainbow:   { sky: ['#7B1FA2', '#EC407A', '#FFD54F'], ground: ['#F48FB1', '#CE93D8'], accent: '#EA80FC', prop: 'rainbow_sky' },
+      crystal_fortress:{ sky: ['#07193C', '#0277BD', '#4DD0E1'], ground: ['#006064', '#80DEEA'], accent: '#00E5FF', prop: 'icebergs' },
+      crimson_gate:    { sky: ['#2B040E', '#880E4F', '#FF5252'], ground: ['#3E1520', '#7B1F2E'], accent: '#FFD600', prop: 'lanterns' },
+      galaxy_arena:    { sky: ['#040214', '#1A0B4B', '#4A148C'], ground: ['#120A38', '#311B92'], accent: '#FFD600', prop: 'galaxy' }
+    };
+
     const PikaShowEngine = {
       rafId: 0,
       endTs: 0,
       timers: [],
-      sparks: [],
       fireworks: [],
       stars: [],
       particles: [],
       running: false,
+      mode: 'battle', // 'battle' (10.5s 41-Pokémon Arena) | 'video' (10.6s raw anime clip)
+      currentCfg: null,
+      currentOnComplete: null,
+
       stop() {
         this.running = false;
         if (this.rafId) cancelAnimationFrame(this.rafId);
@@ -6040,33 +6276,36 @@
         this.timers = [];
         const vid = $('pikaAnimeVideo');
         if (vid) {
-          try {
-            vid.onended = null;
-            vid.onerror = null;
-            vid.pause();
-            vid.currentTime = 0;
-          } catch (_) {}
+          try { vid.onended = null; vid.onerror = null; vid.pause(); vid.currentTime = 0; } catch (_) {}
         }
         const frameEl = $('pikaCinemaFrame');
         if (frameEl) frameEl.classList.remove('shake');
         const unmuteBtn = $('btnVideoUnmute');
         if (unmuteBtn) unmuteBtn.classList.remove('show');
+        const koEl = $('arenaKoStamp');
+        if (koEl) koEl.classList.remove('show');
+        const banEl = $('arenaMoveBanner');
+        if (banEl) banEl.className = 'arena-move-banner';
         ['pikaShoutAudio', 'pikaSfxAudio'].forEach(id => {
           const a = $(id);
           if (a) { try { a.pause(); a.currentTime = 0; } catch (_) {} }
         });
-        const c = $('pikaBoltCanvas');
-        if (c) {
-          const ctx = c.getContext('2d');
-          if (ctx) ctx.clearRect(0, 0, c.width, c.height);
-        }
+        ['pikaBoltCanvas', 'pikaArenaBg', 'pikaArenaFx'].forEach(id => {
+          const c = $(id);
+          if (c) {
+            const ctx = c.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+          }
+        });
         const cap = $('pikaActionCaption');
         if (cap) cap.classList.remove('visible');
       },
+
       _after(ms, fn) {
         const id = setTimeout(() => { if (this.running) fn(); }, ms);
         this.timers.push(id);
       },
+
       _setCaption(text) {
         const cap = $('pikaActionCaption');
         if (!cap) return;
@@ -6074,6 +6313,27 @@
         cap.textContent = text;
         cap.classList.add('visible');
       },
+
+      _setBanner(text, cls = '') {
+        const el = $('arenaMoveBanner');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'arena-move-banner show ' + cls;
+      },
+
+      _playVoiceClip(url, vol = 1.0) {
+        if (!state.sfxEnabled) return;
+        const a = $('pikaShoutAudio');
+        if (!a) return;
+        try {
+          a.pause();
+          a.src = url;
+          a.volume = Math.min(1, vol);
+          a.currentTime = 0;
+          a.play().catch(() => {});
+        } catch (_) {}
+      },
+
       _drawBolt(ctx, x1, y1, x2, y2, displace, depth, colorOuter, width) {
         if (depth <= 0) {
           ctx.beginPath();
@@ -6082,11 +6342,11 @@
           ctx.strokeStyle = colorOuter;
           ctx.lineWidth = width * 2.4;
           ctx.shadowColor = colorOuter;
-          ctx.shadowBlur = 16;
+          ctx.shadowBlur = 14;
           ctx.stroke();
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = Math.max(1.1, width * 0.9);
-          ctx.shadowBlur = 7;
+          ctx.shadowBlur = 6;
           ctx.stroke();
           return;
         }
@@ -6095,6 +6355,7 @@
         this._drawBolt(ctx, x1, y1, mx, my, displace * 0.55, depth - 1, colorOuter, width);
         this._drawBolt(ctx, mx, my, x2, y2, displace * 0.55, depth - 1, colorOuter, width);
       },
+
       _spawnFirework(x, y, colors) {
         const cols = colors || ['#FFD600', '#FF5252', '#40C4FF', '#69F0AE', '#FF4081', '#FFF59D'];
         const col = cols[Math.floor(Math.random() * cols.length)];
@@ -6107,9 +6368,392 @@
           });
         }
       },
-      start(cfg, onComplete) {
+
+      _drawBackdrop(ctx, bw, bh, sceneKey, tSec) {
+        const sc = ARENA_SCENES[sceneKey] || ARENA_SCENES.meadow_sun;
+        // 1. Sky gradient
+        const gSky = ctx.createLinearGradient(0, 0, 0, bh * 0.72);
+        gSky.addColorStop(0, sc.sky[0]);
+        gSky.addColorStop(0.55, sc.sky[1]);
+        gSky.addColorStop(1, sc.sky[2]);
+        ctx.fillStyle = gSky;
+        ctx.fillRect(0, 0, bw, bh);
+
+        // 2. Scenic animated layer by prop type
+        ctx.save();
+        const prop = sc.prop;
+        if (prop === 'sun_hills' || prop === 'flowers' || prop === 'sun_rays') {
+          // Glowing sun
+          const sx = bw * 0.5, sy = bh * 0.22;
+          const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 86);
+          sg.addColorStop(0, 'rgba(255,253,231,0.95)');
+          sg.addColorStop(0.45, 'rgba(255,214,0,0.45)');
+          sg.addColorStop(1, 'transparent');
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 86, 0, Math.PI * 2); ctx.fill();
+          // Rolling hills
+          ctx.fillStyle = 'rgba(27,94,32,0.42)';
+          ctx.beginPath(); ctx.moveTo(0, bh * 0.68);
+          ctx.quadraticCurveTo(bw * 0.25, bh * 0.44, bw * 0.55, bh * 0.66);
+          ctx.quadraticCurveTo(bw * 0.80, bh * 0.48, bw, bh * 0.65);
+          ctx.lineTo(bw, bh); ctx.lineTo(0, bh); ctx.fill();
+        } else if (prop === 'volcano') {
+          // Smoking volcano cone + glowing magma cracks
+          ctx.fillStyle = '#2B0D0E';
+          ctx.beginPath(); ctx.moveTo(bw * 0.16, bh * 0.7); ctx.lineTo(bw * 0.44, bh * 0.24); ctx.lineTo(bw * 0.56, bh * 0.24); ctx.lineTo(bw * 0.84, bh * 0.7); ctx.closePath(); ctx.fill();
+          const lv = ctx.createRadialGradient(bw * 0.5, bh * 0.24, 6, bw * 0.5, bh * 0.24, 90);
+          lv.addColorStop(0, '#FFF176'); lv.addColorStop(0.4, 'rgba(255,87,34,0.85)'); lv.addColorStop(1, 'transparent');
+          ctx.fillStyle = lv; ctx.beginPath(); ctx.arc(bw * 0.5, bh * 0.24, 70 + Math.sin(tSec * 6) * 10, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 18; i++) {
+            const ex = (bw * 0.1 + ((i * 71 + tSec * 30) % (bw * 0.8)));
+            const ey = bh - ((i * 43 + tSec * 75) % bh);
+            ctx.fillStyle = i % 2 === 0 ? '#FFD54F' : '#FF5722';
+            ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (prop === 'ocean_waves' || prop === 'waterfall') {
+          for (let wv = 0; wv < 4; wv++) {
+            ctx.beginPath();
+            const baseY = bh * (0.48 + wv * 0.06);
+            for (let x = 0; x <= bw; x += 24) {
+              const y = baseY + Math.sin(x * 0.025 + tSec * (2.6 + wv * 0.6)) * 7;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = `rgba(255,255,255,${0.25 + wv * 0.12})`; ctx.lineWidth = 3; ctx.stroke();
+          }
+        } else if (prop === 'moon_stars' || prop === 'moon_castle' || prop === 'galaxy') {
+          // Giant glowing moon or nebula
+          const mx = bw * 0.5, my = bh * 0.24;
+          const mg = ctx.createRadialGradient(mx, my, 12, mx, my, 76);
+          mg.addColorStop(0, prop === 'galaxy' ? '#E040FB' : '#FFFDE7');
+          mg.addColorStop(0.45, prop === 'galaxy' ? 'rgba(64,196,255,0.45)' : 'rgba(255,245,157,0.35)');
+          mg.addColorStop(1, 'transparent');
+          ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 76, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 28; i++) {
+            const sx = (i * 97) % bw, sy = (i * 53) % (bh * 0.62);
+            const tw = 0.35 + 0.65 * Math.abs(Math.sin(tSec * 2.5 + i));
+            ctx.fillStyle = `rgba(255,255,230,${tw})`;
+            ctx.beginPath(); ctx.arc(sx, sy, (i % 3 === 0) ? 2.4 : 1.3, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (prop === 'aurora_snow' || prop === 'icebergs') {
+          const cols = ['rgba(0,230,118,0.30)', 'rgba(0,229,255,0.28)', 'rgba(224,64,251,0.24)'];
+          for (let b = 0; b < 3; b++) {
+            ctx.beginPath();
+            for (let x = 0; x <= bw; x += 24) {
+              const y = bh * (0.16 + b * 0.07) + Math.sin(x * 0.018 + tSec * (2 + b * 0.5)) * 16;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = cols[b]; ctx.lineWidth = 18; ctx.stroke();
+          }
+          for (let i = 0; i < 22; i++) {
+            const fx = (i * 73 + Math.sin(tSec + i) * 18) % bw;
+            const fy = (i * 41 + tSec * 45) % bh;
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.beginPath(); ctx.arc((fx + bw) % bw, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (prop === 'stadium' || prop === 'spotlights') {
+          // Dramatic crisscrossing stadium floodlights!
+          for (let b = 0; b < 4; b++) {
+            const lx = bw * (0.14 + b * 0.24);
+            const ang = Math.sin(tSec * 2.2 + b * 1.4) * 0.38;
+            ctx.save();
+            ctx.translate(lx, 0);
+            ctx.rotate(ang);
+            const lg = ctx.createLinearGradient(0, 0, 0, bh * 0.85);
+            lg.addColorStop(0, 'rgba(255,245,157,0.42)');
+            lg.addColorStop(1, 'transparent');
+            ctx.fillStyle = lg;
+            ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.lineTo(68, bh * 0.85); ctx.lineTo(-68, bh * 0.85); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+        } else if (prop === 'city_neon') {
+          // Neon skyline silhouettes
+          ctx.fillStyle = '#0D1333';
+          const bld = [45, 72, 54, 96, 62, 110, 58, 84, 68, 92, 50, 74];
+          bld.forEach((h0, idx) => {
+            const bx = idx * (bw / bld.length);
+            ctx.fillRect(bx, bh * 0.68 - h0, (bw / bld.length) - 4, h0 + 20);
+            ctx.fillStyle = idx % 2 === 0 ? 'rgba(0,229,255,0.55)' : 'rgba(255,64,129,0.55)';
+            ctx.fillRect(bx + 6, bh * 0.68 - h0 + 10, 8, 8);
+            ctx.fillRect(bx + 20, bh * 0.68 - h0 + 24, 8, 8);
+            ctx.fillStyle = '#0D1333';
+          });
+        } else if (prop === 'sakura') {
+          for (let i = 0; i < 20; i++) {
+            const px = (bw - ((i * 67 + tSec * 55) % (bw + 40)));
+            const py = ((i * 39 + tSec * 36) % bh);
+            ctx.fillStyle = 'rgba(255,182,193,0.88)';
+            ctx.beginPath(); ctx.ellipse(px, py, 5, 3, tSec * 2 + i, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (prop === 'rainbow_sky') {
+          const rCols = ['#FF1744', '#FF9100', '#FFD600', '#00E676', '#00B0FF', '#D500F9'];
+          rCols.forEach((col, ri) => {
+            ctx.beginPath();
+            ctx.arc(bw * 0.5, bh * 0.72, 190 - ri * 12, Math.PI, Math.PI * 2);
+            ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.lineWidth = 10; ctx.stroke();
+          });
+          ctx.globalAlpha = 1;
+        } else {
+          // Clouds / Canyon peaks / Lanterns
+          for (let i = 0; i < 6; i++) {
+            const cx = ((i * 130 + tSec * 22) % (bw + 120)) - 60;
+            const cy = bh * (0.14 + (i % 3) * 0.11);
+            ctx.fillStyle = prop === 'lanterns' ? 'rgba(255,171,64,0.65)' : 'rgba(255,255,255,0.28)';
+            ctx.beginPath(); ctx.arc(cx, cy, prop === 'lanterns' ? 9 : 26, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // 3. Perspective Battle Floor + glowing center arena ring
+        const gFloor = ctx.createLinearGradient(0, bh * 0.65, 0, bh);
+        gFloor.addColorStop(0, sc.ground[0]);
+        gFloor.addColorStop(1, sc.ground[1]);
+        ctx.fillStyle = gFloor;
+        ctx.fillRect(0, bh * 0.65, bw, bh * 0.35);
+
+        // Glowing battle pads under Pikachu (left) and Opponent (right)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(bw * 0.22, bh * 0.83, 74, 20, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(bw * 0.78, bh * 0.83, 84, 22, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = sc.accent || '#FFD600';
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath(); ctx.moveTo(0, bh * 0.65); ctx.lineTo(bw, bh * 0.65); ctx.stroke();
+        ctx.restore();
+      },
+
+      // Canon Pokémon Signature Move VFX (Enemy attacks Right -> Left during t=2.0..4.8s)
+      _drawEnemyMoveFx(ctx, bw, bh, moveType, prog, tSec) {
+        const sx = bw * 0.72, sy = bh * 0.56;
+        const tx = bw * 0.22, ty = bh * 0.58;
+        const cx = sx + (tx - sx) * prog;
+        const cy = sy + (ty - sy) * prog;
+        ctx.save();
+
+        if (moveType === 'flamethrower' || moveType === 'fire_wheel') {
+          // Continuous fire stream or spinning flame wheel
+          for (let i = 0; i < 18; i++) {
+            const p = Math.max(0, prog - i * 0.032);
+            const fx = sx + (tx - sx) * p;
+            const fy = sy + Math.sin(tSec * 18 + i) * 14;
+            const r = (moveType === 'fire_wheel' ? 32 : 16) + i * 1.4;
+            const grd = ctx.createRadialGradient(fx, fy, 2, fx, fy, r);
+            grd.addColorStop(0, '#FFFDE7');
+            grd.addColorStop(0.45, '#FF9100');
+            grd.addColorStop(0.85, 'rgba(255,23,68,0.75)');
+            grd.addColorStop(1, 'transparent');
+            ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(fx, fy, r, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (moveType === 'fire_blast') {
+          // Iconic 5-pointed kanji Fire Blast star (Đại Bão Lửa)!
+          ctx.translate(cx, cy);
+          ctx.rotate(tSec * 5);
+          for (let arm = 0; arm < 5; arm++) {
+            const ang = (Math.PI * 2 * arm) / 5 - Math.PI / 2;
+            const ax = Math.cos(ang) * 58, ay = Math.sin(ang) * 58;
+            ctx.strokeStyle = '#FF3D00'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+            ctx.shadowColor = '#FF6D00'; ctx.shadowBlur = 22;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ax, ay); ctx.stroke();
+            ctx.strokeStyle = '#FFF59D'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ax * 0.85, ay * 0.85); ctx.stroke();
+          }
+        } else if (moveType === 'hydro_pump' || moveType === 'surf_wave') {
+          // High-pressure swirling water cannon / massive tidal wave
+          const g = ctx.createLinearGradient(sx, sy, cx, cy);
+          g.addColorStop(0, '#E1F5FE'); g.addColorStop(0.5, '#00B0FF'); g.addColorStop(1, '#01579B');
+          ctx.strokeStyle = g; ctx.lineWidth = moveType === 'surf_wave' ? 56 : 34; ctx.lineCap = 'round';
+          ctx.shadowColor = '#00E5FF'; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          for (let i = 0; i < 16; i++) {
+            const p = Math.random() * prog;
+            const bx = sx + (tx - sx) * p;
+            const by = sy + (Math.random() - 0.5) * 48;
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.beginPath(); ctx.arc(bx, by, 3 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (moveType === 'water_shuriken') {
+          // Greninja's 3 spinning 4-blade glowing Water Shurikens!
+          for (let k = 0; k < 3; k++) {
+            const p = Math.max(0, Math.min(1, prog * 1.35 - k * 0.22));
+            if (p <= 0) continue;
+            const wx = sx + (tx - sx) * p;
+            const wy = sy + (k - 1) * 26;
+            ctx.save();
+            ctx.translate(wx, wy);
+            ctx.rotate(-tSec * 22 + k);
+            ctx.fillStyle = '#00E5FF'; ctx.shadowColor = '#40C4FF'; ctx.shadowBlur = 16;
+            for (let b = 0; b < 4; b++) {
+              ctx.rotate(Math.PI / 2);
+              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -8); ctx.lineTo(30, 0); ctx.lineTo(10, 8); ctx.closePath(); ctx.fill();
+            }
+            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        } else if (moveType === 'razor_leaf') {
+          // Swirling storm of sharp green leaves
+          for (let i = 0; i < 18; i++) {
+            const p = Math.max(0, Math.min(1, prog * 1.3 - (i % 6) * 0.08));
+            const lx = sx + (tx - sx) * p + Math.sin(i * 2) * 22;
+            const ly = sy + Math.sin(tSec * 10 + i) * 44;
+            ctx.save(); ctx.translate(lx, ly); ctx.rotate(tSec * 16 + i);
+            ctx.fillStyle = i % 2 === 0 ? '#00E676' : '#76FF03';
+            ctx.shadowColor = '#00E676'; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.ellipse(0, 0, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        } else if (moveType === 'solar_beam' || moveType === 'hyper_beam') {
+          // Massive focused energy beam with shockwave rings
+          const mainCol = moveType === 'solar_beam' ? '#76FF03' : '#FF9100';
+          ctx.strokeStyle = mainCol; ctx.lineWidth = 38; ctx.lineCap = 'round';
+          ctx.shadowColor = mainCol; ctx.shadowBlur = 24;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 14;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          for (let r = 0; r < 4; r++) {
+            const rx = sx + (cx - sx) * (r / 4);
+            ctx.strokeStyle = '#FFF59D'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(rx, sy, 10, 32, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+        } else if (moveType === 'ice_beam' || moveType === 'blizzard') {
+          // Jagged blue ice beam & crystalline snowflakes
+          this._drawBolt(ctx, sx, sy, cx, cy, 26, 3, '#00E5FF', 4.5);
+          for (let i = 0; i < 16; i++) {
+            const ix = sx + (cx - sx) * Math.random();
+            const iy = sy + (Math.random() - 0.5) * 90;
+            ctx.font = '20px sans-serif';
+            ctx.fillText('❄️', ix, iy);
+          }
+        } else if (moveType === 'shadow_ball' || moveType === 'psystrike') {
+          // Pulsating dark-purple Ghost Shadow Ball or Mewtwo Psystrike
+          const rad = 32 + Math.sin(tSec * 24) * 6;
+          const grd = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad * 1.4);
+          grd.addColorStop(0, moveType === 'psystrike' ? '#FFFFFF' : '#120024');
+          grd.addColorStop(0.5, moveType === 'psystrike' ? '#E040FB' : '#7B1FA2');
+          grd.addColorStop(1, 'transparent');
+          ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, cy, rad * 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#EA80FC'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, cy, rad + 10, 0, Math.PI * 2); ctx.stroke();
+        } else if (moveType === 'shadow_claw') {
+          // Triple diagonal neon-purple claw slashes
+          for (let s = -1; s <= 1; s++) {
+            ctx.strokeStyle = '#AA00FF'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+            ctx.shadowColor = '#E040FB'; ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.moveTo(cx + 35 + s * 16, cy - 42);
+            ctx.lineTo(cx - 35 + s * 16, cy + 42);
+            ctx.stroke();
+          }
+        } else if (moveType === 'draco_meteor') {
+          // Fiery Dragon Meteors falling diagonally from the sky!
+          for (let m = 0; m < 6; m++) {
+            const p = (prog * 1.4 - m * 0.14);
+            if (p < 0 || p > 1.1) continue;
+            const mx = bw * (0.85 - m * 0.10) - p * 220;
+            const my = -20 + p * (bh * 0.85);
+            ctx.strokeStyle = '#FF6D00'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(mx + 42, my - 34); ctx.lineTo(mx, my); ctx.stroke();
+            ctx.fillStyle = '#FFF59D'; ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (moveType === 'enemy_bolt') {
+          this._drawBolt(ctx, sx, sy, cx, cy, 34, 4, '#FF9100', 3.6);
+          this._drawBolt(ctx, sx, sy - 14, cx, cy + 12, 30, 3, '#FFD600', 2.4);
+        } else if (moveType === 'moon_music') {
+          // Musical notes / fairy stars / rainbow waves
+          const syms = ['🎵', '✨', '🌙', '💖', '🎶'];
+          for (let i = 0; i < 10; i++) {
+            const p = Math.max(0, Math.min(1, prog * 1.3 - i * 0.07));
+            const mx = sx + (tx - sx) * p;
+            const my = sy + Math.sin(tSec * 9 + i) * 34;
+            ctx.font = '24px sans-serif';
+            ctx.fillText(syms[i % syms.length], mx, my);
+          }
+          ctx.strokeStyle = 'rgba(255,128,171,0.75)'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cx, cy, 22 + (prog * 30), 0, Math.PI * 2); ctx.stroke();
+        } else {
+          // Bonemerang / Close Combat / Mega Punch / Sludge Bomb
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(tSec * 20);
+          ctx.fillStyle = '#FFAB40'; ctx.shadowColor = '#FF6D00'; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('💥', 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      },
+
+      // Pikachu's Decisive Winning Finisher (Sky -> Direct Hit on Opponent during t=5.0..8.2s)
+      _drawPikaWinFinisher(ctx, bw, bh, pikaFx, prog, tSec) {
+        const px = bw * 0.28, py = bh * 0.24; // Pikachu airborne high in sky!
+        const ex = bw * 0.77, ey = bh * 0.62; // Opponent position
+        const hitX = px + (ex - px) * Math.min(1, prog * 1.45);
+        const hitY = py + (ey - py) * Math.min(1, prog * 1.45);
+        ctx.save();
+
+        // Golden aura around airborne Pikachu
+        const aura = ctx.createRadialGradient(px, py, 8, px, py, 78);
+        aura.addColorStop(0, 'rgba(255,255,255,0.95)');
+        aura.addColorStop(0.4, 'rgba(255,214,0,0.75)');
+        aura.addColorStop(1, 'transparent');
+        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(px, py, 78, 0, Math.PI * 2); ctx.fill();
+
+        if (pikaFx === 'ten_million') {
+          // Iconic 7-Color 10-Million-Volt Rainbow Thunderbolt!
+          const rCols = ['#FF1744', '#FF9100', '#FFD600', '#00E676', '#00E5FF', '#2979FF', '#E040FB'];
+          rCols.forEach((col, i) => {
+            const off = (i - 3) * 14;
+            this._drawBolt(ctx, px, py + off * 0.3, hitX, hitY + off, 36, 4, col, 3.0);
+          });
+        } else if (pikaFx === 'electroweb') {
+          // Giant glowing golden electric web trapping opponent + thunderbolt strike!
+          this._drawBolt(ctx, px, py, hitX, hitY, 34, 4, '#FFD600', 4.0);
+          if (prog > 0.35) {
+            ctx.strokeStyle = '#FFD600'; ctx.lineWidth = 3; ctx.shadowColor = '#FFD600'; ctx.shadowBlur = 14;
+            for (let r = 18; r <= 68; r += 16) {
+              ctx.beginPath(); ctx.arc(ex, ey, r, 0, Math.PI * 2); ctx.stroke();
+            }
+            for (let a = 0; a < 8; a++) {
+              const ang = (Math.PI * 2 * a) / 8 + tSec * 1.2;
+              ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(ang) * 72, ey + Math.sin(ang) * 72); ctx.stroke();
+            }
+          }
+        } else if (pikaFx === 'iron_tail') {
+          // Metallic silver slash waves + electric explosion
+          this._drawBolt(ctx, px, py, hitX, hitY, 28, 4, '#80D8FF', 4.2);
+          this._drawBolt(ctx, px, py - 10, hitX, hitY + 10, 24, 3, '#FFD600', 3.0);
+        } else {
+          // Classic Massive 100,000V Thunderbolt / Volt Tackle beam!
+          this._drawBolt(ctx, px, py, hitX, hitY, 40, 4, '#FFD600', 5.2);
+          this._drawBolt(ctx, px, py - 14, hitX, hitY + 14, 32, 3, '#40C4FF', 3.2);
+          this._drawBolt(ctx, px, py + 14, hitX, hitY - 14, 32, 3, '#FFF59D', 2.8);
+        }
+
+        // Massive impact shock explosion on opponent once bolt lands!
+        if (prog > 0.38) {
+          const blastR = 38 + Math.sin(tSec * 28) * 18 + prog * 48;
+          const bg = ctx.createRadialGradient(ex, ey, 6, ex, ey, blastR);
+          bg.addColorStop(0, '#FFFFFF');
+          bg.addColorStop(0.35, '#FFD600');
+          bg.addColorStop(0.7, 'rgba(255,109,0,0.75)');
+          bg.addColorStop(1, 'transparent');
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(ex, ey, blastR, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      },
+
+      switchMode(newMode) {
+        if (!this.currentCfg || !this.running) return;
+        this.mode = newMode;
+        const cfg = this.currentCfg;
+        const cb = this.currentOnComplete;
+        this.start(cfg, cb, newMode);
+      },
+
+      start(cfg, onComplete, forceMode = 'battle') {
         this.stop();
         this.running = true;
+        this.currentCfg = cfg;
+        this.currentOnComplete = onComplete;
+        this.mode = forceMode || 'battle';
+
         const c = $('pikaBoltCanvas');
         if (!c) return;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -6120,66 +6764,129 @@
         const ctx = c.getContext('2d');
         ctx.scale(dpr, dpr);
 
-        const durationMs = cfg.dur || 9600;
+        const durationMs = Math.max(10500, cfg.dur || 10500);
         const fx = cfg.fx || 'lightning';
         const frameEl = $('pikaCinemaFrame');
         const tagEl = $('pikaCinemaTag');
+        const arenaEl = $('pikaBattleArena');
         const vid = $('pikaAnimeVideo');
         const unmuteBtn = $('btnVideoUnmute');
         const fillEl = $('pikaProgressFill');
+        const toggleBtn = $('btnToggleAnimeClip');
+
+        const bgCanvas = $('pikaArenaBg');
+        const fxCanvas = $('pikaArenaFx');
+        const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+        const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+        const pikaImg = $('arenaPikaImg');
+        const enemyImg = $('arenaEnemyImg');
+        const pikaHpFill = $('arenaPikaHpFill');
+        const pikaHpTxt = $('arenaPikaHpTxt');
+        const enemyHpFill = $('arenaEnemyHpFill');
+        const enemyHpTxt = $('arenaEnemyHpTxt');
+        const koStamp = $('arenaKoStamp');
 
         if (frameEl) {
           frameEl.style.borderColor = cfg.border || '#FFD600';
           frameEl.style.boxShadow = `0 0 28px ${cfg.border || '#FFD600'}, 0 0 54px rgba(41,182,246,0.5), 0 18px 34px rgba(0,0,0,0.58)`;
         }
-        if (tagEl) tagEl.textContent = `🎬 PHIM HOẠT HÌNH THẬT • ${(durationMs / 1000).toFixed(1)}s`;
 
-        // Play the authentic 9-10s Pokémon anime clip with full original voice + battle SFX!
-        const clipUrl = PIKA_CLIPS[cfg.clip] || PIKA_CLIPS.c01;
-        if (vid) {
-          vid.poster = (cfg.id % 2 === 0) ? './assets/pikachu_fly_3d.png' : './assets/pikachu_attack_3d.png';
-          vid.pause();
-          vid.src = clipUrl;
-          vid.muted = !state.sfxEnabled;
-          vid.volume = 1.0;
-          vid.load();
-          vid.onended = () => {
-            if (this.running && onComplete) onComplete();
-          };
-          const playProm = vid.play();
-          if (playProm && playProm.catch) {
-            playProm.catch(() => {
-              // Autoplay with sound blocked -> play smoothly muted & show bright 1-tap Unmute button!
-              vid.muted = true;
-              if (unmuteBtn) unmuteBtn.classList.add('show');
-              vid.play().catch(() => {});
-            });
+        if (this.mode === 'video') {
+          // Optional 10.6s authentic Pokémon anime battle-win video clip
+          if (arenaEl) arenaEl.classList.add('anime-video-mode');
+          if (vid) {
+            vid.style.display = 'block';
+            vid.pause();
+            vid.src = PIKA_CLIPS[cfg.clip] || PIKA_CLIPS.c01;
+            vid.muted = !state.sfxEnabled;
+            vid.volume = 1.0;
+            vid.load();
+            const pp = vid.play();
+            if (pp && pp.catch) {
+              pp.catch(() => {
+                vid.muted = true;
+                if (unmuteBtn) unmuteBtn.classList.add('show');
+                vid.play().catch(() => {});
+              });
+            }
           }
+          if (tagEl) tagEl.textContent = `🎬 PHIM ANIME GỐC • 10.6s`;
+          if (toggleBtn) toggleBtn.textContent = '⚔️ Đấu 41 Con';
+        } else {
+          // DEFAULT: FULL 10.5s 41-POKÉMON ANIME BATTLE ARENA!
+          if (arenaEl) arenaEl.classList.remove('anime-video-mode');
+          if (vid) { vid.pause(); vid.style.display = 'none'; }
+          if (tagEl) tagEl.textContent = `⚔️ #${cfg.id <= 40 ? cfg.id : cfg.combo} • ${cfg.typeBadge || '⚡ POKÉMON'} • 10.5s`;
+          if (toggleBtn) toggleBtn.textContent = '🎬 Clip Anime';
+          if (pikaImg) pikaImg.src = './assets/pokemon/25.gif';
+          if (enemyImg) enemyImg.src = `./assets/pokemon/${cfg.enemyId || '6'}.gif`;
+          if ($('arenaPikaName')) $('arenaPikaName').textContent = `⚡ PIKACHU (${childGreetingName().toUpperCase()})`;
+          if ($('arenaEnemyName')) $('arenaEnemyName').textContent = `${cfg.enemyName || 'CHARIZARD'}`;
+          if (pikaHpFill) { pikaHpFill.style.width = '100%'; pikaHpFill.className = 'arena-hp-fill'; }
+          if (pikaHpTxt) pikaHpTxt.textContent = 'HP 100%';
+          if (enemyHpFill) { enemyHpFill.style.width = '100%'; enemyHpFill.className = 'arena-hp-fill'; }
+          if (enemyHpTxt) enemyHpTxt.textContent = `HP 100% • ${cfg.enemyVi || ''}`;
+          if (koStamp) koStamp.classList.remove('show');
         }
 
-        // Subtle synchronized electric crackle + camera shock shake + victory fireworks around the anime video!
-        this._setCaption(cfg.cap1);
-        this._after(2200, () => {
-          if (frameEl) frameEl.classList.add('shake');
-          SFX.playElectricZap(1.7, 0.72);
-          SFX.playThunderBoom(0.75);
+        // === 4-ACT 10.5-SECOND SOUND & CAPTION CHOREOGRAPHY ===
+        // ACT 1 (0.0s - 2.0s): Pokéball summon + Pikachu battle cry!
+        this._setCaption(`⚔️ PIKACHU đối đầu ${cfg.enemyName} (${cfg.enemyVi})!`);
+        this._setBanner(`⚪ Triệu hồi PIKACHU vs ${cfg.enemyName}!`, '');
+        this._playVoiceClip('./assets/pika_voice_happy.mp3', 0.95);
+        SFX.playPokeballShake();
+
+        // ACT 2 (2.0s - 4.9s): Opponent unleashes its CANON Signature Move!
+        this._after(2000, () => {
+          this._setCaption(`${cfg.typeBadge}: ${cfg.enemyName} ra đòn ${cfg.enemyMoveEn.toUpperCase()} (${cfg.enemyMoveVi})!`);
+          this._setBanner(`💥 ${cfg.enemyName}: ${cfg.enemyMoveEn} (${cfg.enemyMoveVi})!`, 'enemy-turn');
+          if (['flamethrower', 'fire_blast', 'fire_wheel', 'draco_meteor'].includes(cfg.enemyFx)) {
+            SFX.playFireRoar();
+          } else if (cfg.enemyFx === 'enemy_bolt') {
+            SFX.playElectricZap(1.1, 0.55);
+          } else {
+            SFX.playThunderBoom(0.55);
+          }
         });
-        this._after(3950, () => {
-          if (frameEl) frameEl.classList.remove('shake');
-          this._setCaption(cfg.cap2);
-        });
-        this._after(5400, () => {
-          if (frameEl) frameEl.classList.add('shake');
-          SFX.playElectricZap(1.5, 0.68);
-        });
-        this._after(6900, () => {
-          if (frameEl) frameEl.classList.remove('shake');
+        this._after(3700, () => {
+          if (pikaHpFill) pikaHpFill.style.width = '84%';
+          if (pikaHpTxt) pikaHpTxt.textContent = 'HP 84% • Né cực ngầu!';
         });
 
-        const fwCount = (fx === 'fireworks' || fx === 'crowns' || cfg.isInfinity) ? 9 : 5;
+        // ACT 3 (5.0s - 8.1s): PIKACHU FLIES INTO THE SKY & UNLEASHES WINNING K.O. FINISHER!
+        this._after(5000, () => {
+          this._setCaption(`⚡ PIKACHU BAY LÊN TRỜI: ${cfg.pikaMoveEn.toUpperCase()} (${cfg.pikaMoveVi})!!`);
+          this._setBanner(`⚡ PIKACHU tung đòn quyết định: ${cfg.pikaMoveVi.toUpperCase()}!!`, 'pika-turn');
+          this._playVoiceClip(cfg.pikaFx === 'ten_million' ? './assets/pika_voice_thunder.mp3' : './assets/pika_voice_spark.mp3', 1.0);
+          SFX.playElectricZap(2.3, 0.88);
+          SFX.playThunderBoom(0.92);
+          if (frameEl) frameEl.classList.add('shake');
+        });
+        this._after(6200, () => {
+          SFX.playElectricZap(1.6, 0.78);
+        });
+        this._after(7400, () => {
+          if (frameEl) frameEl.classList.remove('shake');
+          if (enemyHpFill) { enemyHpFill.style.width = '0%'; enemyHpFill.className = 'arena-hp-fill low'; }
+          if (enemyHpTxt) enemyHpTxt.textContent = 'HP 0% • K.O!';
+          this._playVoiceClip('./assets/pika_voice_blastoff.mp3', 0.95);
+          SFX.playStarTing();
+        });
+
+        // ACT 4 (8.1s - 10.5s): VICTORY STAMP + PIKACHU CELEBRATION + FIREWORKS!
+        this._after(8100, () => {
+          if (koStamp && this.mode !== 'video') koStamp.classList.add('show');
+          this._setCaption(`🏆 K.O! PIKACHU CHIẾN THẮNG ${cfg.enemyName}! CHÚC MỪNG ${childGreetingName().toUpperCase()}! ⭐`);
+          this._setBanner(`🏆 PIKACHU TOÀN THẮNG! PIKA! PIKA! ⭐`, 'pika-turn');
+          this._playVoiceClip('./assets/pika_voice_happy.mp3', 1.0);
+          SFX.play('fanfare');
+        });
+
+        // Fireworks around outer frame during Acts 3 & 4 (5.5s -> 10.2s)
+        const fwCount = (fx === 'fireworks' || fx === 'crowns' || cfg.isInfinity) ? 10 : 7;
         for (let fi = 0; fi < fwCount; fi++) {
-          const fwAt = 2600 + fi * Math.floor((durationMs - 3200) / Math.max(1, fwCount));
-          this._after(Math.min(durationMs - 450, fwAt), () => {
+          const fwAt = 5400 + fi * Math.floor((durationMs - 5800) / Math.max(1, fwCount));
+          this._after(Math.min(durationMs - 300, fwAt), () => {
             const topBand = fi % 2 === 0;
             this._spawnFirework(w * (0.14 + ((fi * 23) % 72) / 100), topBand ? (h * (0.10 + (fi % 3) * 0.04)) : (h * 0.80));
             SFX.playFireworkPop();
@@ -6204,33 +6911,142 @@
         const tick = (now) => {
           if (!this.running) return;
           const elapsed = now - startTs;
-          const vidDur = (vid && isFinite(vid.duration) && vid.duration > 2) ? vid.duration * 1000 : durationMs;
-          const curMs = (vid && !vid.paused && vid.currentTime > 0.05) ? vid.currentTime * 1000 : elapsed;
-          if (elapsed >= Math.max(durationMs, vidDur) + 900) {
+          if (elapsed >= durationMs) {
             this.stop();
             if (onComplete) onComplete();
             return;
           }
           frame++;
           const tSec = elapsed / 1000;
-          if (fillEl) fillEl.style.width = `${Math.min(100, Math.round((curMs / vidDur) * 100))}%`;
+          if (fillEl) fillEl.style.width = `${Math.min(100, Math.round((elapsed / durationMs) * 100))}%`;
 
+          // === RENDER 41-POKÉMON ARENA STAGE (640x360) ===
+          if (this.mode !== 'video' && bgCtx && fxCtx) {
+            const bw = 640, bh = 360;
+            this._drawBackdrop(bgCtx, bw, bh, cfg.scene, tSec);
+            fxCtx.clearRect(0, 0, bw, bh);
+
+            // Animate Pikachu & Opponent Sprite Transforms + Filters across the 4 Acts!
+            if (pikaImg && enemyImg) {
+              let pTx = 0, pTy = 0, pScale = 1, pRot = 0, pOp = 1, pFilter = 'drop-shadow(0 0 12px rgba(255,214,0,0.85))';
+              let eTx = 0, eTy = 0, eScale = 1, eRot = 0, eOp = 1, eFilter = `drop-shadow(0 0 12px ${cfg.border || '#FF7043'})`;
+
+              if (tSec < 2.0) {
+                // ACT 1: Dramatic Pokéball pop-in bounce!
+                const p = Math.min(1, tSec / 0.85);
+                pScale = 0.25 + p * 0.75;
+                eScale = 0.25 + p * 0.75;
+                pTy = -Math.abs(Math.sin(tSec * 7)) * 12;
+                eTy = -Math.abs(Math.sin(tSec * 5.5 + 1)) * 10;
+              } else if (tSec < 5.0) {
+                // ACT 2: Opponent attacks with signature move! Pikachu leaps agilely into the air!
+                const p2 = (tSec - 2.0) / 3.0;
+                eTx = -Math.sin(Math.min(1, p2 * 2) * Math.PI) * 26;
+                eTy = -Math.sin(p2 * Math.PI) * 14;
+                eScale = 1.0 + Math.sin(p2 * Math.PI) * 0.14;
+                eFilter = `brightness(1.25) drop-shadow(0 0 22px ${cfg.border || '#FF5252'})`;
+
+                if (tSec > 2.3 && tSec < 4.7) {
+                  const moveProg = Math.min(1, (tSec - 2.3) / 2.0);
+                  this._drawEnemyMoveFx(fxCtx, bw, bh, cfg.enemyFx, moveProg, tSec);
+                }
+                if (tSec > 3.1) {
+                  // Pikachu jumps high dodging the blast!
+                  const jp = Math.min(1, (tSec - 3.1) / 1.4);
+                  pTy = -Math.sin(jp * Math.PI) * 72;
+                  pTx = -Math.sin(jp * Math.PI) * 12;
+                  pRot = -Math.sin(jp * Math.PI) * 14;
+                }
+              } else if (tSec < 8.1) {
+                // ACT 3: Pikachu flies high into the sky & fires DECISIVE K.O. FINISHER!
+                const p3 = (tSec - 5.0) / 3.1;
+                pTy = -78 - Math.sin(tSec * 14) * 8;
+                pTx = 26 + Math.sin(p3 * Math.PI) * 20;
+                pScale = 1.15;
+                pFilter = 'brightness(1.3) drop-shadow(0 0 26px #FFD600) drop-shadow(0 0 42px #40C4FF)';
+
+                this._drawPikaWinFinisher(fxCtx, bw, bh, cfg.pikaFx, p3, tSec);
+
+                // Smoothly drain Enemy HP from 100% -> 0% during impact!
+                if (tSec > 5.4 && tSec < 7.5 && enemyHpFill) {
+                  const hpPct = Math.max(0, Math.round((1 - (tSec - 5.4) / 2.0) * 100));
+                  enemyHpFill.style.width = `${hpPct}%`;
+                  enemyHpFill.className = 'arena-hp-fill ' + (hpPct <= 25 ? 'low' : (hpPct <= 55 ? 'mid' : ''));
+                  if (enemyHpTxt) enemyHpTxt.textContent = hpPct > 0 ? `HP ${hpPct}%` : 'HP 0% • K.O!';
+                }
+
+                if (tSec < 7.1) {
+                  // Opponent electrocuted flashing skeleton shock!
+                  const zapFlash = (frame % 4 < 2);
+                  eTx = (Math.random() - 0.5) * 16;
+                  eTy = (Math.random() - 0.5) * 10;
+                  eFilter = zapFlash
+                    ? 'brightness(4.2) contrast(2) invert(0.85) drop-shadow(0 0 24px #FFD600)'
+                    : 'brightness(1.8) sepia(1) hue-rotate(15deg) drop-shadow(0 0 22px #40C4FF)';
+                } else {
+                  // Opponent blasts off spinning into the sky & twinkles as a star!
+                  const bp = Math.min(1, (tSec - 7.1) / 0.95);
+                  eTx = bp * 95;
+                  eTy = -bp * 165;
+                  eScale = Math.max(0.05, 1 - bp * 0.92);
+                  eRot = bp * 900;
+                  eOp = Math.max(0, 1 - bp * 1.05);
+                  if (bp > 0.72) {
+                    // Twinkle star in upper-right sky!
+                    const sx = bw * 0.88, sy = bh * 0.14;
+                    const sr = Math.sin((bp - 0.72) / 0.28 * Math.PI) * 28;
+                    fxCtx.save();
+                    fxCtx.strokeStyle = '#FFFFFF'; fxCtx.lineWidth = 3;
+                    fxCtx.shadowColor = '#FFD600'; fxCtx.shadowBlur = 18;
+                    fxCtx.beginPath();
+                    fxCtx.moveTo(sx - sr, sy); fxCtx.lineTo(sx + sr, sy);
+                    fxCtx.moveTo(sx, sy - sr); fxCtx.lineTo(sx, sy + sr);
+                    fxCtx.stroke();
+                    fxCtx.restore();
+                  }
+                }
+              } else {
+                // ACT 4 (8.1s - 10.5s): PIKACHU VICTORY CELEBRATION!
+                const p4 = (tSec - 8.1) / 2.4;
+                pTx = 95; // Center stage hero!
+                pTy = -Math.abs(Math.sin(tSec * 9.5)) * 28;
+                pScale = 1.24;
+                pFilter = 'brightness(1.15) drop-shadow(0 0 24px #FFD600) drop-shadow(0 0 40px #FF9100)';
+                eOp = 0;
+
+                // Golden victory light rays behind Pikachu
+                fxCtx.save();
+                fxCtx.translate(bw * 0.5, bh * 0.62);
+                fxCtx.rotate(tSec * 1.4);
+                for (let r = 0; r < 10; r++) {
+                  fxCtx.rotate((Math.PI * 2) / 10);
+                  fxCtx.fillStyle = 'rgba(255,235,59,0.16)';
+                  fxCtx.beginPath(); fxCtx.moveTo(0, 0); fxCtx.lineTo(-14, -220); fxCtx.lineTo(14, -220); fxCtx.closePath(); fxCtx.fill();
+                }
+                fxCtx.restore();
+              }
+
+              // Pikachu faces RIGHT (scaleX(-1)) directly facing Opponent on right!
+              pikaImg.style.transform = `translate3d(${pTx.toFixed(1)}px, ${pTy.toFixed(1)}px, 0) scaleX(-1) scale(${pScale.toFixed(2)}) rotate(${pRot.toFixed(1)}deg)`;
+              pikaImg.style.opacity = String(pOp);
+              pikaImg.style.filter = pFilter;
+
+              enemyImg.style.transform = `translate3d(${eTx.toFixed(1)}px, ${eTy.toFixed(1)}px, 0) scale(${eScale.toFixed(2)}) rotate(${eRot.toFixed(1)}deg)`;
+              enemyImg.style.opacity = String(eOp);
+              enemyImg.style.filter = eFilter;
+            }
+          }
+
+          // === OUTER FULLSCREEN 60FPS LIGHTNING, AURORA & FIREWORKS ===
           ctx.clearRect(0, 0, w, h);
           ctx.save();
-
-          // 1. Twinkling sky stars
           for (const st of this.stars) {
             const tw = 0.4 + 0.6 * Math.sin(elapsed * 0.005 + st.ph);
             ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(255,248,185,${tw * 0.72})`; ctx.fill();
           }
 
-          // 2. Get live cinema frame bounding box so outer 60FPS lightning radiates directly OFF the frame edges!
           const fr = frameEl ? frameEl.getBoundingClientRect() : { left: w * 0.1, right: w * 0.9, top: h * 0.34, bottom: h * 0.62 };
-          const midX = (fr.left + fr.right) / 2;
-          const midY = (fr.top + fr.bottom) / 2;
-
-          // Aurora ribbons in sky band
           if (fx === 'aurora' || fx === 'rainbow' || cfg.isInfinity) {
             const aCols = ['rgba(0,230,118,0.24)', 'rgba(0,229,255,0.22)', 'rgba(224,64,251,0.24)'];
             for (let b = 0; b < 3; b++) {
@@ -6243,33 +7059,22 @@
             }
           }
 
-          // Outer 60FPS Fractal Lightning Bolts shooting OUTWARD from the perimeter of the real anime cinema frame!
           if (frame % 2 === 0) {
-            const boltCols = fx === 'rainbow' || cfg.isInfinity
+            const boltCols = (tSec > 5.0 || fx === 'rainbow' || cfg.isInfinity)
               ? ['#FFD600', '#00E5FF', '#FF4081', '#76FF03', '#E040FB', '#FF6D00']
-              : (fx === 'fire_bolts' ? ['#FF6D00', '#FFD600', '#FF3D00'] : (fx === 'shadow' ? ['#E040FB', '#FFD600', '#7C4DFF'] : ['#FFD600', '#40C4FF', '#FFF59D']));
-            const cnt = (tSec > 2.0 && tSec < 7.2) ? 8 : 4;
+              : [cfg.border || '#FFD600', '#40C4FF', '#FFF59D'];
+            const cnt = (tSec > 5.0 && tSec < 8.2) ? 9 : 4;
             for (let i = 0; i < cnt; i++) {
               const side = i % 4;
               let sx, sy, tx, ty;
-              if (side === 0) { // top edge -> sky
-                sx = fr.left + Math.random() * (fr.right - fr.left); sy = fr.top;
-                tx = sx + (Math.random() - 0.5) * 140; ty = Math.max(0, fr.top - (80 + Math.random() * 140));
-              } else if (side === 1) { // bottom edge -> down
-                sx = fr.left + Math.random() * (fr.right - fr.left); sy = fr.bottom;
-                tx = sx + (Math.random() - 0.5) * 140; ty = Math.min(h, fr.bottom + (70 + Math.random() * 120));
-              } else if (side === 2) { // left edge -> outward left
-                sx = fr.left; sy = fr.top + Math.random() * (fr.bottom - fr.top);
-                tx = 0; ty = sy + (Math.random() - 0.5) * 120;
-              } else { // right edge -> outward right
-                sx = fr.right; sy = fr.top + Math.random() * (fr.bottom - fr.top);
-                tx = w; ty = sy + (Math.random() - 0.5) * 120;
-              }
+              if (side === 0) { sx = fr.left + Math.random() * (fr.right - fr.left); sy = fr.top; tx = sx + (Math.random() - 0.5) * 140; ty = Math.max(0, fr.top - (80 + Math.random() * 140)); }
+              else if (side === 1) { sx = fr.left + Math.random() * (fr.right - fr.left); sy = fr.bottom; tx = sx + (Math.random() - 0.5) * 140; ty = Math.min(h, fr.bottom + (70 + Math.random() * 120)); }
+              else if (side === 2) { sx = fr.left; sy = fr.top + Math.random() * (fr.bottom - fr.top); tx = 0; ty = sy + (Math.random() - 0.5) * 120; }
+              else { sx = fr.right; sy = fr.top + Math.random() * (fr.bottom - fr.top); tx = w; ty = sy + (Math.random() - 0.5) * 120; }
               this._drawBolt(ctx, sx, sy, tx, ty, 38, 3, boltCols[i % boltCols.length], 2.2);
             }
           }
 
-          // Themed outer particles (meteors, snow, petals, crowns/trophies)
           for (let i = 0; i < this.particles.length; i++) {
             const pt = this.particles[i];
             if (fx === 'meteors') {
@@ -6277,17 +7082,16 @@
               if (pt.x < -30 || pt.y > h + 30) { pt.x = Math.random() * w * 1.4; pt.y = -20; }
               ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x + 32, pt.y - 20);
               ctx.strokeStyle = pt.col; ctx.lineWidth = 3; ctx.shadowColor = pt.col; ctx.shadowBlur = 10; ctx.stroke();
-            } else if (fx === 'snow' || fx === 'petals' || fx === 'crowns') {
+            } else if (fx === 'snow' || fx === 'petals' || fx === 'crowns' || tSec > 8.1) {
               pt.y += pt.vy * 0.68; pt.x += Math.sin(tSec * 2.5 + pt.ang) * 1.4;
               if (pt.y > h + 25) { pt.y = -20; pt.x = Math.random() * w; }
-              // Keep particles cleanly outside the center video rectangle so they frame it without obstructing the anime!
               if (pt.x > fr.left + 8 && pt.x < fr.right - 8 && pt.y > fr.top + 8 && pt.y < fr.bottom - 8) continue;
               ctx.font = `${Math.round(pt.r + 12)}px sans-serif`;
-              ctx.fillText(fx === 'snow' ? '❄️' : (fx === 'petals' ? '🌸' : (i % 2 === 0 ? '👑' : '🏆')), pt.x, pt.y);
+              const sym = tSec > 8.1 ? (i % 2 === 0 ? '🏆' : '⭐') : (fx === 'snow' ? '❄️' : (fx === 'petals' ? '🌸' : (i % 2 === 0 ? '👑' : '🏆')));
+              ctx.fillText(sym, pt.x, pt.y);
             }
           }
 
-          // 3D Sky Fireworks
           for (let i = this.fireworks.length - 1; i >= 0; i--) {
             const fw = this.fireworks[i];
             fw.x += fw.vx; fw.y += fw.vy; fw.vx *= 0.96; fw.vy = fw.vy * 0.96 + 0.09; fw.life -= 0.018;
@@ -6384,7 +7188,7 @@
         overlay.classList.add('show');
         PikaShowEngine.start(cfg, () => finishPikaShowNow());
         clearTimeout(pikaCelebrateTimer);
-        pikaCelebrateTimer = setTimeout(() => finishPikaShowNow(), cfg.dur + 1200);
+        pikaCelebrateTimer = setTimeout(() => finishPikaShowNow(), Math.max(10500, cfg.dur || 10500) + 1800);
       }
       launchConfetti();
     }
@@ -6404,6 +7208,12 @@
         const vid = $('pikaAnimeVideo');
         if (vid) { vid.muted = false; vid.volume = 1.0; vid.play().catch(() => {}); }
         $('btnVideoUnmute').classList.remove('show');
+      };
+    }
+    if ($('btnToggleAnimeClip')) {
+      $('btnToggleAnimeClip').onclick = (e) => {
+        e.stopPropagation();
+        PikaShowEngine.switchMode(PikaShowEngine.mode === 'video' ? 'battle' : 'video');
       };
     }
     if ($('btnPikaSkip')) {
