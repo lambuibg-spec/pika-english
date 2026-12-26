@@ -3468,6 +3468,10 @@
         </div>
         <span style="font-size:13px;font-weight:800;color:#8D4E00;" id="liveTimerLabel">Chờ 4.0s</span>
       </div>
+      <div id="liveSttLangSwitch" style="display:none;gap:6px;flex-wrap:wrap;margin:2px 0 6px;">
+        <button class="pill-btn btn-sm" id="btnLiveSttEn" type="button">🇬🇧 Nghe Tiếng Anh</button>
+        <button class="pill-btn btn-sm" id="btnLiveSttVi" type="button">🇻🇳 Nghe Tiếng Việt</button>
+      </div>
       <div class="live-diag-msg" id="liveDiagMsg"></div>
       <div class="mic-meter-wrap" id="liveMeterWrap"><div class="mic-meter-bar" id="liveMeterBar"></div></div>
       <div class="live-transcript" id="liveTranscript">
@@ -9339,6 +9343,46 @@
       return { text: '', lang: '' };
     }
 
+    async function probeGeminiKeyHealth() {
+      const k = String(state.apiKey || '').trim();
+      if (!k) {
+        VoiceEngine._sessionGeminiKeyBroken = false;
+        return false;
+      }
+      try {
+        const m = getGeminiModelChain(state.aiModel, k)[0] || 'gemini-flash-lite-latest';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`;
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: '1' }] }],
+            generationConfig: { maxOutputTokens: 1 }
+          })
+        }, 5000);
+        if (res.ok) {
+          VoiceEngine._sessionGeminiKeyBroken = false;
+          GeminiModelDiscovery.noteSuccess(k, m);
+          return true;
+        }
+        const errTxt = await res.text().catch(() => '');
+        const p = parseGeminiHttpError(res.status, errTxt, m);
+        if (p.isKeyError || p.isDepleted || p.isQuota) {
+          VoiceEngine._sessionGeminiKeyBroken = true;
+          // Auto-release any forced 'gemini-audio' lock saved by old QR links so mic IMMEDIATELY uses Free Direct Mic (0 VND) with ZERO API error!
+          if (state.voiceEnginePref === 'gemini-audio') {
+            state.voiceEnginePref = 'auto';
+            try { localStorage.setItem('pika_voice_engine', 'auto'); } catch (_) {}
+          }
+          if (typeof renderHeaderControls === 'function') renderHeaderControls();
+          return false;
+        }
+        return true;
+      } catch (_) {
+        return true;
+      }
+    }
+
     const VoiceEngine = {
       active: false,
       finishing: false,
@@ -9425,6 +9469,8 @@
             ? 'Gõ câu Tiếng Việt (vd: Con thích con mèo)...'
             : 'Gõ tạm tiếng Anh nếu micro lỗi...');
         $('liveMeterWrap').classList.remove('show');
+        const sw = $('liveSttLangSwitch');
+        if (sw) sw.style.display = 'none';
       },
 
       start(onComplete, opts = {}) {
@@ -9497,6 +9543,15 @@
         if (pref === 'stt') {
           if (this.isSupported() && !Platform.isInApp) {
             this.mode = 'stt';
+            if (isAuto || isVi || state.activeTab === 'chat') {
+              const sw = $('liveSttLangSwitch');
+              if (sw) {
+                sw.style.display = 'flex';
+                const activeLang = (this.langMode === 'vi') ? 'vi' : 'en';
+                if ($('btnLiveSttEn')) $('btnLiveSttEn').classList.toggle('active', activeLang === 'en');
+                if ($('btnLiveSttVi')) $('btnLiveSttVi').classList.toggle('active', activeLang === 'vi');
+              }
+            }
             this._spawnRecognition();
             clearTimeout(this.startWatchdog);
             this.startWatchdog = setTimeout(() => {
@@ -9519,7 +9574,7 @@
         }
 
         // Special routing for Bilingual Auto (EN+VI) and Vietnamese speech modes:
-        // Always prefer Gemini AI Audio when API Key is set (listens to BOTH English & Vietnamese in 1 tap!)
+        // Prefer Gemini AI Audio ONLY when API Key is healthy; otherwise seamlessly run Free Direct Browser Mic (stt) with 1-tap EN/VI switcher!
         if (isAuto || isVi) {
           const preferGeminiBilingual = state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken && (isAuto || pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
           if (preferGeminiBilingual) {
@@ -9528,25 +9583,31 @@
           }
           if (this.isSupported() && !Platform.isInApp) {
             this.mode = 'stt';
+            // Show 1-tap EN / VI switcher inside live panel whenever using free browser mic in chat!
+            const sw = $('liveSttLangSwitch');
+            if (sw) {
+              sw.style.display = 'flex';
+              const activeLang = (this.langMode === 'vi') ? 'vi' : 'en';
+              if ($('btnLiveSttEn')) $('btnLiveSttEn').classList.toggle('active', activeLang === 'en');
+              if ($('btnLiveSttVi')) $('btnLiveSttVi').classList.toggle('active', activeLang === 'vi');
+            }
             this._spawnRecognition();
             clearTimeout(this.startWatchdog);
             this.startWatchdog = setTimeout(() => {
               if (this.active && !this.startedOk && this.mode === 'stt') {
                 if (state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken) {
                   this._switchToPcmMode('gemini-audio');
+                } else if (this.langMode !== 'vi' && this.canRecordAudio()) {
+                  this._switchToPcmMode('whisper');
                 } else {
                   $('liveStatusText').textContent = '⚠️ Micro trình duyệt chưa khởi động được';
-                  this._showDiag(
-                    Platform.isIOS
-                      ? '📱 Trên <strong>iPhone Safari</strong> để tự nhận diện cả Tiếng Anh & Tiếng Việt: bấm <strong>⚙️ Cài đặt</strong> gắn <strong>Gemini API Key</strong> (hoặc gõ Anh / Việt ngay ô bên dưới nhé!).'
-                      : '⚠️ Trình duyệt chưa khởi động được Micro! Bố mẹ mở bằng <strong>Google Chrome</strong>, hoặc gắn <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong>, hoặc gõ ngay bên dưới nhé!'
-                  );
+                  this._showDiag('⚠️ Micro trình duyệt chưa khởi động được! Bố mẹ kiểm tra quyền Micro cho Safari/Chrome hoặc gõ ngay ở ô bên dưới nhé!');
                 }
               }
             }, 2500);
             if (state.micMode === 'auto4s') {
               $('countdownWrap').style.display = 'block';
-              this._resetTimer(8000, isAuto ? 'Chờ bé nói Anh / Việt' : 'Chờ bé nói tiếng Việt');
+              this._resetTimer(8000, this.langMode === 'vi' ? 'Chờ bé nói Tiếng Việt' : 'Chờ bé nói Tiếng Anh');
             } else {
               $('countdownWrap').style.display = 'none';
               $('liveTimerLabel').textContent = '✋ Tự bấm dừng khi nói xong';
@@ -9557,7 +9618,11 @@
             this._startPcmMode('gemini-audio');
             return;
           }
-          this._showDiag('🌐 Để Pika tự nghe song ngữ Tiếng Anh + Tiếng Việt, bố mẹ dán <strong>Gemini API Key</strong> trong <strong>⚙️ Cài đặt</strong> (hoặc gõ Anh / Việt ngay ô bên dưới) nhé!');
+          if (this.canRecordAudio() && !isVi) {
+            this._startPcmMode('whisper');
+            return;
+          }
+          this._showDiag('🎙️ Trình duyệt hiện tại chưa hỗ trợ Micro trực tiếp — bố mẹ mở bằng <strong>Safari / Google Chrome</strong> (hoặc gõ ngay ô bên dưới) nhé!');
           return;
         }
 
@@ -9954,7 +10019,8 @@
       _spawnRecognition() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         const rec = new SR();
-        rec.lang = this.langMode === 'vi' ? 'vi-VN' : (state.accent || 'en-GB');
+        // On iOS Safari, en-US recognition is significantly more responsive for young Vietnamese learners while still recognizing British words!
+        rec.lang = this.langMode === 'vi' ? 'vi-VN' : (Platform.isIOS ? 'en-US' : (state.accent || 'en-GB'));
         rec.continuous = !Platform.isMobile;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
@@ -10348,13 +10414,19 @@
         } catch (err) {
           console.warn('AI transcribe error:', err);
           if (unsub) unsub();
-          if (err && (err.isKeyError || err.isDepleted)) this._sessionGeminiKeyBroken = true;
+          if (err && (err.isKeyError || err.isDepleted)) {
+            this._sessionGeminiKeyBroken = true;
+            if (state.voiceEnginePref === 'gemini-audio') {
+              state.voiceEnginePref = 'auto';
+              try { localStorage.setItem('pika_voice_engine', 'auto'); } catch (_) {}
+            }
+          }
 
           // Zero-loss auto-rescue for English speech: if Gemini API is depleted/error (402/401/403/429), immediately transcribe the ALREADY-RECORDED audio offline with Free Whisper AI!
           if (currentMode === 'gemini-audio' && !isVi && !isAuto && samples16k.length >= 3200 && (err && (err.isDepleted || err.isKeyError || err.isQuota))) {
             try {
-              $('liveStatusText').textContent = '🧠 Gemini hết tín dụng — Tự chuyển sang AI Miễn Phí 0đ...';
-              $('liveTranscript').innerHTML = `<span class="interim">⚡ Không cần nạp tiền! Pika đang chấm luôn đoạn ${durSec}s bé vừa nói bằng AI Miễn Phí trên máy...</span>`;
+              $('liveStatusText').textContent = '🧠 Đang chấm giọng bé bằng AI Miễn Phí (0đ)...';
+              $('liveTranscript').innerHTML = `<span class="interim">⚡ Pika đang nghe &amp; chấm luôn đoạn ${durSec}s bé vừa nói (chế độ Miễn Phí 0đ)...</span>`;
               unsub = WhisperLocal.onProgress((pct, label) => {
                 $('liveStatusText').textContent = `🧠 ${label}`;
               });
@@ -10370,6 +10442,25 @@
             } catch (wErr) {
               if (unsub) { unsub(); unsub = null; }
               console.warn('Whisper auto-rescue fallback failed:', wErr);
+            }
+          }
+
+          // Instant silent handoff to Free Direct Browser Mic when Gemini is depleted/broken — NEVER leave child stuck on a red API key error!
+          if (currentMode === 'gemini-audio' && (err && (err.isDepleted || err.isKeyError || err.isQuota)) && this.isSupported() && !Platform.isInApp) {
+            this.finishing = false;
+            this.lastCallback = cb || this.lastCallback;
+            const nextLang = isVi ? 'vi' : 'en';
+            const nextOpts = Object.assign({}, this.lastOpts || {}, { forceEngine: 'stt', langMode: nextLang });
+            if (this.lastCallback) {
+              this.start(this.lastCallback, nextOpts);
+              const sw = $('liveSttLangSwitch');
+              if (sw && (isAuto || isVi)) {
+                sw.style.display = 'flex';
+                if ($('btnLiveSttEn')) $('btnLiveSttEn').classList.toggle('active', nextLang === 'en');
+                if ($('btnLiveSttVi')) $('btnLiveSttVi').classList.toggle('active', nextLang === 'vi');
+              }
+              $('liveTranscript').innerHTML = `<span class="interim">🎙️ Đã tự chuyển sang <strong>Micro Miễn Phí (0đ)</strong> — bé nói lại 1 lần là Pika nghe ngay nhé!</span>`;
+              return;
             }
           }
 
@@ -10558,6 +10649,8 @@
 
     $('btnVoiceDone').onclick = () => VoiceEngine.finish();
     $('btnVoiceCancel').onclick = () => VoiceEngine.cancel();
+    if ($('btnLiveSttEn')) $('btnLiveSttEn').onclick = () => VoiceEngine.switchToFreeDirectMic('en');
+    if ($('btnLiveSttVi')) $('btnLiveSttVi').onclick = () => VoiceEngine.switchToFreeDirectMic('vi');
     $('btnVoiceRetry').onclick = () => {
       const cb = VoiceEngine.lastCallback;
       const opts = VoiceEngine.lastOpts || {};
@@ -16497,6 +16590,11 @@ Return ONLY valid JSON:
 
       // Warm up real native dictionary MP3 cache for core starter words
       NativeAudioEngine.prefetchWords(['ball', 'bear', 'bee', 'apple', 'ant', 'cat', 'dog', 'thirteen', 'thirty', 'sixteen', 'eight', 'three', 'hello', 'water']);
+
+      // Silently verify saved Gemini API Key in background; if depleted (402) or invalid, immediately switch mic to Free Direct Mic (0 VND) so user NEVER sees an API Key error!
+      if (state.apiKey) {
+        probeGeminiKeyHealth().catch(() => {});
+      }
 
       if (activatedByHash) {
         setPikaState('celebrating', '⚡ Pika & Lita AI đã bật!', `Đã tự động cài Gemini AI cho Tuệ Nhi (${childGreetingName()}) thành công! Bấm Micro học ngay với bạn Pika nhé 🎤`);
