@@ -348,6 +348,48 @@
       color: #B26A00;
     }
 
+    .combo-mission-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 4px 9px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #FFF8E1, #FFE0B2);
+      border: 1.5px solid #FFB300;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #8D4E00;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .combo-mission-bar:active { transform: scale(0.98); }
+    .combo-mission-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: linear-gradient(135deg, #FF5722, #FF9800);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(255, 87, 34, 0.35);
+    }
+    .combo-mission-bar.tier-hot .combo-mission-pill {
+      background: linear-gradient(135deg, #D500F9, #FF3D00, #FFD600);
+      animation: pikaHaloPulse 0.7s ease-in-out infinite alternate;
+    }
+    .combo-mission-text {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .rank-tag {
       display: inline-flex;
       align-items: center;
@@ -1175,98 +1217,271 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
 
-    /* PIKACHU CELEBRATION POPUP ("PIKA! PIKA!") */
+    /* PIKACHU MULTI-TIER 3D ANIME COMBO SHOW OVERLAY (5.5s - 8.0s CINEMATIC STAGE) */
     .pika-win-overlay {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 300;
-      background: rgba(45, 30, 26, 0.42);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      background: radial-gradient(circle at 50% 45%, rgba(255, 214, 0, 0.30) 0%, rgba(18, 22, 52, 0.90) 64%, rgba(6, 8, 22, 0.96) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      cursor: pointer;
+      padding: 12px;
+      perspective: 1100px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pika-win-overlay.tier-2 {
+      background: radial-gradient(circle at 50% 44%, rgba(255, 82, 82, 0.32) 0%, rgba(20, 24, 62, 0.92) 58%, rgba(6, 10, 28, 0.97) 100%);
+    }
+    .pika-win-overlay.tier-3 {
+      background: radial-gradient(circle at 50% 46%, rgba(255, 111, 0, 0.34) 0%, rgba(36, 14, 34, 0.92) 58%, rgba(10, 6, 22, 0.97) 100%);
+    }
+    .pika-win-overlay.tier-4 {
+      background: linear-gradient(180deg, #0D47A1 0%, #1976D2 38%, #42A5F5 74%, #1A237E 100%);
+    }
+    .pika-win-overlay.tier-5 {
+      background: radial-gradient(circle at 50% 44%, rgba(213, 0, 249, 0.36) 0%, rgba(25, 12, 64, 0.93) 55%, rgba(5, 5, 20, 0.98) 100%);
     }
     .pika-win-overlay.show {
       display: flex;
-      animation: pikaOverlayFade 0.22s ease-out;
+      animation: pikaOverlayFade 0.24s ease-out;
     }
     @keyframes pikaOverlayFade {
       from { opacity: 0; }
       to { opacity: 1; }
     }
-    .pika-win-card {
-      position: relative;
-      background: radial-gradient(circle at 50% 35%, #FFFDE7 0%, #FFE082 70%, #FFD54F 100%);
-      border: 4px solid #FF9800;
-      border-radius: 30px;
-      padding: 18px 24px 16px;
-      text-align: center;
-      max-width: 310px;
-      width: 92%;
-      box-shadow: 0 18px 46px rgba(255, 152, 0, 0.45), 0 0 0 6px rgba(255, 217, 61, 0.45);
-      overflow: hidden;
-      animation: pikaPopIn 0.42s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-    @keyframes pikaPopIn {
-      0% { transform: scale(0.35) translateY(40px); opacity: 0; }
-      65% { transform: scale(1.07) translateY(-6px); opacity: 1; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    .pika-win-rays {
+    #pikaBoltCanvas {
       position: absolute;
-      inset: -45%;
-      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.42) 0deg 14deg, transparent 14deg 30deg);
-      animation: pikaSpinRays 7s linear infinite;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .pika-win-stage {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      height: 100%;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px 12px;
+      transform-style: preserve-3d;
       pointer-events: none;
     }
-    @keyframes pikaSpinRays {
-      to { transform: rotate(360deg); }
+    .pika-show-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 6;
     }
-    .pika-win-inner { position: relative; z-index: 2; }
-    .pika-win-shout {
-      display: inline-block;
-      background: linear-gradient(135deg, #FF5252, #FF9800);
+    .pika-combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #FF1744, #FF9100, #FFD600);
       color: #FFF;
       font-family: 'Fredoka', 'Nunito', sans-serif;
       font-size: 26px;
       font-weight: 900;
       letter-spacing: 0.6px;
-      padding: 5px 18px;
+      padding: 5px 20px;
       border-radius: 999px;
       border: 3px solid #FFF;
-      box-shadow: 0 6px 16px rgba(255, 82, 82, 0.38);
-      animation: pikaShoutBounce 0.55s ease-in-out infinite alternate;
+      text-shadow: 0 2px 0 #B71C1C, 0 4px 12px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 26px rgba(255, 145, 0, 0.72), 0 0 24px rgba(255, 234, 0, 0.85);
+      animation: pikaShout3D 0.48s ease-in-out infinite alternate;
     }
-    @keyframes pikaShoutBounce {
-      from { transform: scale(1) rotate(-2deg); }
-      to { transform: scale(1.08) rotate(2deg); }
+    .pika-win-overlay.tier-5 .pika-combo-badge {
+      background: linear-gradient(135deg, #D500F9, #FF1744, #FFD600, #00E5FF);
+      font-size: 25px;
     }
-    .pika-win-svg {
-      width: 155px;
-      height: 155px;
-      margin: 4px auto -2px;
-      display: block;
-      filter: drop-shadow(0 8px 12px rgba(141, 78, 0, 0.25));
-      animation: pikaJumpJoy 0.48s ease-in-out infinite alternate;
+    .pika-move-title {
+      background: rgba(12, 16, 40, 0.72);
+      color: #FFF59D;
+      border: 1.5px solid rgba(255, 214, 0, 0.75);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
-    @keyframes pikaJumpJoy {
-      0% { transform: translateY(4px) scale(0.98, 1.02); }
-      100% { transform: translateY(-10px) scale(1.04, 0.98); }
+    @keyframes pikaShout3D {
+      from { transform: translateZ(35px) scale(0.97) rotate(-1.8deg); }
+      to { transform: translateZ(65px) scale(1.07) rotate(1.8deg); }
+    }
+    @keyframes pikaHaloPulse {
+      from { transform: scale(0.88); opacity: 0.78; }
+      to { transform: scale(1.22); opacity: 1; }
+    }
+    .pika-actors-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      max-height: 410px;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pika-win-halo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 290px;
+      height: 290px;
+      margin-left: -145px;
+      margin-top: -145px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 241, 118, 0.92) 0%, rgba(255, 193, 7, 0.52) 38%, rgba(41, 182, 246, 0.24) 64%, transparent 74%);
+      filter: blur(10px);
+      animation: pikaHaloPulse 0.55s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .pika-actor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+      transform-origin: 50% 55%;
+    }
+    .pika-actor.ball {
+      width: 148px;
+      height: 148px;
+      margin-left: -74px;
+      margin-top: -74px;
+      z-index: 4;
+      filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.85)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+    }
+    .pika-actor.hero {
+      width: 215px;
+      height: 225px;
+      margin-left: -107.5px;
+      margin-top: -112.5px;
+      z-index: 5;
+      filter: drop-shadow(0 0 20px rgba(255, 214, 0, 0.95)) drop-shadow(0 0 38px rgba(41, 182, 246, 0.65)) drop-shadow(0 16px 20px rgba(0, 0, 0, 0.45));
+    }
+    .pika-actor.enemy {
+      width: 175px;
+      height: 185px;
+      margin-left: -87.5px;
+      margin-top: -92.5px;
+      z-index: 4;
+      filter: drop-shadow(0 0 18px rgba(255, 109, 0, 0.88)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+    }
+    .pika-action-caption {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 7;
+      background: linear-gradient(135deg, rgba(255, 214, 0, 0.96), rgba(255, 145, 0, 0.96));
+      color: #3E2723;
+      border: 2.5px solid #FFF;
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .pika-action-caption.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.03);
+    }
+    .pika-show-bottom {
+      width: 100%;
+      max-width: 370px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      z-index: 6;
+    }
+    .pika-win-banner {
+      width: 100%;
+      background: rgba(255, 253, 242, 0.97);
+      border: 3px solid #FFD600;
+      border-radius: 20px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), 0 0 20px rgba(255, 214, 0, 0.65);
     }
     .pika-win-sub {
-      font-size: 16.5px;
+      font-size: 15.5px;
       font-weight: 900;
       color: #4E342E;
-      margin-top: 2px;
+      line-height: 1.3;
     }
     .pika-win-stars {
-      font-size: 26px;
-      margin-top: 2px;
-      letter-spacing: 4px;
+      font-size: 22px;
+      margin-top: 1px;
+      letter-spacing: 3px;
     }
+    .pika-next-teaser {
+      margin-top: 5px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #FFF3E0, #FFE0B2);
+      border: 1.5px dashed #FF6D00;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #BF360C;
+      line-height: 1.35;
+    }
+    .pika-show-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .pika-progress-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+    .pika-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFD600, #FF6D00, #40C4FF);
+      transition: width 0.08s linear;
+    }
+    .pika-skip-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+    }
+    .pika-skip-btn:active { transform: scale(0.95); }
 
     .chat-input-row input {
       flex: 1;
@@ -2667,6 +2882,10 @@
         </div>
         <p class="pika-bubble" id="pikaBubble">Pika Pika! Chào Tuệ Nhi (Lita) yêu 👋 Hôm nay bạn Pika lại cùng Lita học tiếng Anh thật vui nhé!</p>
         <p class="pika-sub" id="pikaSub"></p>
+        <div class="combo-mission-bar" id="comboMissionBar" title="Chạm để xem thử các màn biểu diễn Pikachu 3D!">
+          <span class="combo-mission-pill" id="comboMissionPill">⚡ Chuỗi: 0</span>
+          <span class="combo-mission-text" id="comboMissionText">Đọc đúng câu đầu tiên → Gọi Pikachu 3D bắn tia sét!</span>
+        </div>
       </div>
     </section>
 
@@ -3356,7 +3575,7 @@
           <button class="pill-btn active" id="btnTeacherMode" type="button">⚡ Pika dạy: BẬT</button>
           <button class="pill-btn active" id="btnLoudMode" type="button" title="Bật giọng hệ thống siêu to (+8dB) hoặc giọng mạng chuẩn MAX loa ngoài">📢 Loa: MAX</button>
           <button class="pill-btn" id="btnBgm" type="button">🎵 Nhạc: TẮT</button>
-          <button class="pill-btn" id="btnSpeed" type="button">🐢 0.8x</button>
+          <button class="pill-btn" id="btnSpeed" type="button">🐢 0.75x</button>
           <button class="pill-btn active" id="btnMicMode" type="button">🐢 Chờ 4s</button>
         </div>
       </div>
@@ -3495,55 +3714,35 @@
     <img id="photoLightboxImg" alt="Ảnh đã gửi cho Pika" />
   </div>
 
-  <!-- PIKACHU CELEBRATION OVERLAY ("PIKA! PIKA!") -->
-  <div class="pika-win-overlay" id="pikaWinOverlay" title="Chạm để đóng">
-    <div class="pika-win-card">
-      <div class="pika-win-rays"></div>
-      <div class="pika-win-inner">
-        <div class="pika-win-shout">⚡ PIKA! PIKA! ⚡</div>
-        <svg class="pika-win-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" aria-label="Pikachu chúc mừng">
-          <!-- Sparkles & Lightning Bolts -->
-          <path d="M20 44 L29 22 L26 39 L37 36 L25 60 L29 45 Z" fill="#FF9800" stroke="#FFF" stroke-width="1.5"/>
-          <path d="M140 42 L131 20 L134 37 L123 34 L135 58 L131 43 Z" fill="#FF9800" stroke="#FFF" stroke-width="1.5"/>
-          <polygon points="18,98 22,90 26,98 34,102 26,106 22,114 18,106 10,102" fill="#FF5252"/>
-          <polygon points="142,96 145,90 148,96 154,99 148,102 145,108 142,102 136,99" fill="#2ECC71"/>
-          <!-- Lightning Tail -->
-          <path d="M104 114 L126 98 L120 107 L144 84 L126 112 L133 107 L108 124 Z" fill="#FFB300" stroke="#4E342E" stroke-width="3" stroke-linejoin="round"/>
-          <!-- Left & Right Ears (perked up happily!) -->
-          <path d="M56 56 Q34 20 26 12 Q46 16 68 44 Z" fill="#FFD93D" stroke="#4E342E" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M26 12 Q35 15 43 24 Q36 27 32 30 Q28 20 26 12 Z" fill="#3E2723"/>
-          <path d="M104 56 Q126 20 134 12 Q114 16 92 44 Z" fill="#FFD93D" stroke="#4E342E" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M134 12 Q125 15 117 24 Q124 27 128 30 Q132 20 134 12 Z" fill="#3E2723"/>
-          <!-- Feet -->
-          <ellipse cx="64" cy="139" rx="11" ry="6" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
-          <ellipse cx="96" cy="139" rx="11" ry="6" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
-          <!-- Body -->
-          <ellipse cx="80" cy="112" rx="30" ry="27" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
-          <!-- Raised Cheering Arms! -->
-          <ellipse cx="47" cy="95" rx="9" ry="14" fill="#FFD93D" stroke="#4E342E" stroke-width="3" transform="rotate(-48 47 95)"/>
-          <ellipse cx="113" cy="95" rx="9" ry="14" fill="#FFD93D" stroke="#4E342E" stroke-width="3" transform="rotate(48 113 95)"/>
-          <!-- Head -->
-          <ellipse cx="80" cy="70" rx="36" ry="31" fill="#FFD93D" stroke="#4E342E" stroke-width="3"/>
-          <!-- Sparkling Happy Eyes -->
-          <circle cx="64" cy="67" r="7" fill="#2D1E1A"/>
-          <circle cx="96" cy="67" r="7" fill="#2D1E1A"/>
-          <circle cx="66.5" cy="64" r="2.8" fill="#FFF"/>
-          <circle cx="98.5" cy="64" r="2.8" fill="#FFF"/>
-          <circle cx="62" cy="70" r="1.4" fill="#FFF"/>
-          <circle cx="94" cy="70" r="1.4" fill="#FFF"/>
-          <!-- Nose -->
-          <polygon points="78,74 82,74 80,77" fill="#3E2723"/>
-          <!-- Glowing Rosy Cheeks -->
-          <circle cx="51" cy="79" r="9" fill="#FF5252"/>
-          <circle cx="109" cy="79" r="9" fill="#FF5252"/>
-          <circle cx="49" cy="76.5" r="2.5" fill="#FFCDD2" opacity="0.8"/>
-          <circle cx="107" cy="76.5" r="2.5" fill="#FFCDD2" opacity="0.8"/>
-          <!-- Big Open Joyful Mouth ("PIKA PIKA!") -->
-          <path d="M68 81 Q80 98 92 81 Q80 86 68 81 Z" fill="#D84315" stroke="#3E2723" stroke-width="2.5" stroke-linejoin="round"/>
-          <ellipse cx="80" cy="89" rx="6" ry="3.5" fill="#FF8A80"/>
-        </svg>
-        <div class="pika-win-sub" id="pikaWinSub">🎉 Giỏi quá Lita ơi!</div>
-        <div class="pika-win-stars" id="pikaWinStars">⭐⭐⭐</div>
+  <!-- PIKACHU MULTI-TIER 3D ANIME COMBO SHOW OVERLAY (5.5s - 8.0s) -->
+  <audio id="pikaShoutAudio" src="./assets/pika_voice_spark.mp3" preload="auto" playsinline style="display:none"></audio>
+  <audio id="pikaSfxAudio" src="./assets/pika_voice_pokeball.mp3" preload="auto" playsinline style="display:none"></audio>
+  <div class="pika-win-overlay" id="pikaWinOverlay">
+    <canvas id="pikaBoltCanvas"></canvas>
+    <div class="pika-win-stage">
+      <div class="pika-show-top">
+        <div class="pika-combo-badge" id="pikaComboBadge">⚡ COMBO x1! ⚡</div>
+        <div class="pika-move-title" id="pikaMoveTitle">⚡ PIKA PIKA! TIA SÉT CHÀO MỪNG!</div>
+      </div>
+      <div class="pika-actors-stage" id="pikaActorsStage">
+        <div class="pika-win-halo" id="pikaWinHalo"></div>
+        <img class="pika-actor ball" id="actorBall1" src="./assets/pokeball_3d.png" alt="Quả cầu Pokéball 3D" />
+        <img class="pika-actor ball" id="actorBall2" src="./assets/pokeball_3d.png" alt="Quả cầu Pokéball 3D 2" />
+        <img class="pika-actor ball" id="actorBall3" src="./assets/pokeball_3d.png" alt="Quả cầu Pokéball 3D 3" />
+        <img class="pika-actor hero" id="actorPika" src="./assets/pikachu_3d.png" alt="Pikachu 3D hoạt hình" />
+        <img class="pika-actor enemy" id="actorEnemy" src="./assets/charmander_3d.png" alt="Pokémon đối thủ 3D" />
+        <div class="pika-action-caption" id="pikaActionCaption">⚡ PIKA! PIKA! ⚡</div>
+      </div>
+      <div class="pika-show-bottom">
+        <div class="pika-win-banner">
+          <div class="pika-win-sub" id="pikaWinSub">🎉 Giỏi quá Lita ơi!</div>
+          <div class="pika-win-stars" id="pikaWinStars">⭐⭐⭐</div>
+          <div class="pika-next-teaser" id="pikaNextTeaser">🔥 Đọc đúng câu tiếp theo để mở x2: Quả cầu Pokéball bung mở bắn sét lên trời!</div>
+        </div>
+        <div class="pika-show-controls">
+          <div class="pika-progress-track"><div class="pika-progress-fill" id="pikaProgressFill"></div></div>
+          <button class="pika-skip-btn" id="btnPikaSkip" type="button">⏭️ Học tiếp</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3670,6 +3869,200 @@
         const idx = Math.min(scale.length - 1, Math.max(0, streak - 1));
         this.playNote(scale[idx], 0.18, 0.14);
         setTimeout(() => this.playNote(scale[Math.min(scale.length - 1, idx + 2)], 0.24, 0.14), 90);
+      },
+      _noiseBuf: null,
+      _getNoiseBuffer() {
+        if (!this.ctx) return null;
+        if (this._noiseBuf && this._noiseBuf.sampleRate === this.ctx.sampleRate) return this._noiseBuf;
+        const sr = this.ctx.sampleRate;
+        const buf = this.ctx.createBuffer(1, sr * 2, sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        this._noiseBuf = buf;
+        return buf;
+      },
+      // Realistic High-Voltage Electric Zap ("RẸT RẸT XẸT XẸT TẠCH TẠCH!" 100,000V Tesla arc + crackle + buzz)
+      playElectricZap(durSec = 1.6, intensity = 1.0) {
+        if (!state.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const buf = this._getNoiseBuffer();
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(Math.min(0.68, 0.44 * intensity), now + 0.04);
+        master.gain.setValueAtTime(Math.min(0.62, 0.40 * intensity), Math.max(now + 0.06, now + durSec - 0.18));
+        master.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+        master.connect(this.ctx.destination);
+
+        // Layer 1: Sweeping high-voltage plasma hiss ("XẸT XẸT RẸT RẸT")
+        if (buf) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(2600, now);
+          bp.Q.value = 3.2;
+          // Rapid erratic frequency jumps simulate real electric arcs jumping through air!
+          for (let t = 0.03; t < durSec; t += 0.045) {
+            bp.frequency.setValueAtTime(1400 + Math.random() * 4200, now + t);
+          }
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 1100;
+          src.connect(bp);
+          bp.connect(hp);
+          hp.connect(master);
+          src.start(now);
+          src.stop(now + durSec + 0.02);
+
+          // Layer 2: Sharp crackling electric snaps ("TÁCH TẸT RẸT!")
+          const snapCount = Math.max(8, Math.round(durSec * 16));
+          for (let i = 0; i < snapCount; i++) {
+            const st = now + Math.random() * Math.max(0.05, durSec - 0.06);
+            const snapDur = 0.018 + Math.random() * 0.032;
+            const s = this.ctx.createBufferSource();
+            s.buffer = buf;
+            const f = this.ctx.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.value = 3200 + Math.random() * 3800;
+            f.Q.value = 1.8;
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, st);
+            g.gain.linearRampToValueAtTime(0.55 * intensity, st + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.001, st + snapDur);
+            s.connect(f); f.connect(g); g.connect(master);
+            s.start(st, Math.random() * 1.2, snapDur + 0.01);
+          }
+        }
+
+        // Layer 3: High-voltage transformer buzz modulated rapidly ("RÈ RÈ 100.000 VOLT")
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(105, now);
+        const lfo = this.ctx.createOscillator();
+        lfo.type = 'square';
+        lfo.frequency.setValueAtTime(42, now);
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 65;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        const buzzFilt = this.ctx.createBiquadFilter();
+        buzzFilt.type = 'bandpass';
+        buzzFilt.frequency.value = 780;
+        buzzFilt.Q.value = 1.6;
+        const buzzGain = this.ctx.createGain();
+        buzzGain.gain.value = 0.32;
+        osc.connect(buzzFilt); buzzFilt.connect(buzzGain); buzzGain.connect(master);
+        osc.start(now); lfo.start(now);
+        osc.stop(now + durSec + 0.02); lfo.stop(now + durSec + 0.02);
+      },
+      playThunderBoom(intensity = 1.0) {
+        if (!state.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(Math.min(0.65, 0.52 * intensity), now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.68);
+        const buf = this._getNoiseBuffer();
+        if (buf) {
+          const n = this.ctx.createBufferSource();
+          n.buffer = buf;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(420, now);
+          lp.frequency.exponentialRampToValueAtTime(90, now + 0.7);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.36 * intensity, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+          n.connect(lp); lp.connect(ng); ng.connect(this.ctx.destination);
+          n.start(now, 0, 0.75);
+        }
+      },
+      playPokeballShake() {
+        if (!state.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(320, now);
+        o.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+        o.frequency.exponentialRampToValueAtTime(260, now + 0.16);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.34, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.2);
+      },
+      playFireRoar(durSec = 1.4) {
+        if (!state.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const buf = this._getNoiseBuffer();
+        if (!buf) return;
+        const now = this.ctx.currentTime;
+        const n = this.ctx.createBufferSource();
+        n.buffer = buf; n.loop = true;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(480, now);
+        bp.frequency.linearRampToValueAtTime(860, now + durSec * 0.5);
+        bp.frequency.linearRampToValueAtTime(320, now + durSec);
+        bp.Q.value = 1.4;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.32, now + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+        n.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+        n.start(now); n.stop(now + durSec + 0.04);
+      },
+      playStarTing() {
+        if (!state.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [2093, 2637, 3136].forEach((f, idx) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now + idx * 0.03);
+          g.gain.linearRampToValueAtTime(0.24 - idx * 0.04, now + idx * 0.03 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + idx * 0.03); o.stop(now + 0.75);
+        });
+      },
+      playFireworkPop() {
+        if (!state.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const buf = this._getNoiseBuffer();
+        if (!buf) return;
+        const now = this.ctx.currentTime;
+        const n = this.ctx.createBufferSource();
+        n.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400 + Math.random() * 1200, now);
+        bp.Q.value = 1.0;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.32, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        n.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+        n.start(now, Math.random(), 0.3);
       }
     };
 
@@ -4411,13 +4804,28 @@
       const word = el.dataset.word;
       if (!word) return;
       e.stopPropagation();
-      speakText(word, null, 0.8, el);
+      speakText(word, null, 0.56, el);
     });
 
     // Unlock audio/TTS on first tap (important for iOS Safari)
     document.addEventListener('pointerdown', () => {
       SFX.unlock();
       if (typeof NativeAudioEngine !== 'undefined') NativeAudioEngine.unlock();
+      ['pikaShoutAudio', 'pikaSfxAudio'].forEach(id => {
+        const aEl = $(id);
+        if (aEl && !aEl._unlocked) {
+          try {
+            aEl.muted = true;
+            const p = aEl.play();
+            if (p && p.then) {
+              p.then(() => { aEl.pause(); aEl.currentTime = 0; aEl.muted = false; aEl._unlocked = true; })
+               .catch(() => { aEl.muted = false; });
+            } else {
+              aEl.pause(); aEl.currentTime = 0; aEl.muted = false; aEl._unlocked = true;
+            }
+          } catch (_) { aEl.muted = false; }
+        }
+      });
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.getVoices(); } catch (_) {}
       }
@@ -4580,7 +4988,12 @@
         const m = localStorage.getItem('pika_chat_lang_mode');
         return (m === 'auto' || m === 'vi' || m === 'en') ? m : 'auto';
       })(),
-      rate: Number(localStorage.getItem('pika_rate') || 0.8),
+      rate: (() => {
+        const r = Number(localStorage.getItem('pika_rate') || 0.75);
+        if (r <= 0.55) return 0.5;
+        if (r >= 0.95) return 1.0;
+        return 0.75;
+      })(),
       viRate: Number(localStorage.getItem('pika_vi_rate') || 1.22),
       accent: localStorage.getItem('pika_accent') === 'en-US' ? 'en-US' : 'en-GB',
       // Audio Power Mode: 'cloud' (Default — beloved crisp Google TTS voice + iOS Loudspeaker MAX fix!), 'ai3x' (Gemini AI +11dB super-loud), 'loud2x' (system voice)
@@ -4603,6 +5016,9 @@
         return allowed.includes(saved) ? saved : 'gemini-flash-lite-latest';
       })(),
       stars: Number(localStorage.getItem('pika_stars') || 0),
+      comboStreak: Number(localStorage.getItem('pika_combo_streak') || 0),
+      bestCombo: Number(localStorage.getItem('pika_best_combo') || 0),
+      comboMisses: 0,
       scores: loadJSON('pika_scores', []),
       mistakes: loadJSON('pika_mistakes', []), // [{ key, text, vi, type: 'speak'|'dict', count, lastAt }]
       completedSpeak: loadJSON('pika_done_speak', []),
@@ -4931,34 +5347,824 @@
       }
     }
 
+    // =========================================================================
+    // MULTI-TIER 3D PIKACHU ANIME COMBO SHOW ENGINE (x1 -> x2 -> x3 -> x4 -> x5+)
+    // Uses AUTHENTIC Pikachu anime voices & electric zap SFX from Pokémon XY EP56
+    // + 60FPS Canvas Fractal Lightning, Fireballs, Blast-Off Star, Fireworks & 3D Actors (5.5s - 8.0s!)
+    // =========================================================================
+    const PIKA_SHOW_TIERS = [
+      {
+        tier: 1,
+        durationMs: 5600,
+        moveTitle: '⚡ PIKA PIKA! TIA SÉT CHÀO MỪNG!',
+        nextTeaser: '🔥 Đọc đúng thêm 1 câu nữa → Mở x2: QUẢ CẦU POKÉBALL BUNG MỞ BẮN SÉT LÊN TRỜI!',
+        missionShort: 'Đọc đúng câu đầu → Mở x1: Pikachu 3D bắn tia sét!'
+      },
+      {
+        tier: 2,
+        durationMs: 6500,
+        moveTitle: '🔴 x2! QUẢ CẦU POKÉBALL BUNG MỞ — SÉT XUYÊN TRỜI!',
+        nextTeaser: '🔥 Giỏi quá! Đọc đúng câu nữa → Mở x3: ĐẠI CHIẾN PIKACHU VS RỒNG LỬA CHARMANDER!',
+        missionShort: 'Đọc đúng 1 câu nữa → Mở x2: Quả cầu Pokéball bung mở bắn sét lên trời!'
+      },
+      {
+        tier: 3,
+        durationMs: 7200,
+        moveTitle: '⚔️ x3! ĐẠI CHIẾN POKÉMON: PIKACHU VS CHARMANDER!',
+        nextTeaser: '🔥 Quá đỉnh! Đọc đúng câu nữa → Mở x4: ĐÁNH BAY ĐỘI HỎA TIỄN MEOWTH LÊN TRỜI!',
+        missionShort: 'Đọc đúng 1 câu nữa → Mở x3: Pikachu đấu Rồng Lửa Charmander!'
+      },
+      {
+        tier: 4,
+        durationMs: 7600,
+        moveTitle: '🚀 x4! ĐIỆN 100.000 VOLT ĐÁNH BAY MEOWTH LÊN TRỜI!',
+        nextTeaser: '🔥 Sắp lên HUYỀN THOẠI! Đọc đúng câu nữa → Mở x5: SIÊU BÃO SÉT 10 TRIỆU VOLT!',
+        missionShort: 'Đọc đúng 1 câu nữa → Mở x4: Đánh bay Meowth Đội Hỏa Tiễn lên trời!'
+      },
+      {
+        tier: 5,
+        durationMs: 8000,
+        moveTitle: '👑 x5 HUYỀN THOẠI! SIÊU BÃO 10 TRIỆU VOLT & ĐẠI TIỆC!',
+        nextTeaser: '👑 Lita đạt cấp HUYỀN THOẠI! Đọc đúng tiếp để nâng chuỗi x6, x7, x10 siêu cấp mãi mãi!',
+        missionShort: 'Đọc đúng 1 câu nữa → Mở x5 HUYỀN THOẠI: Siêu Bão 10 Triệu Volt!'
+      }
+    ];
+
+    function getShowTierMeta(comboCount) {
+      const c = Math.max(1, Number(comboCount) || 1);
+      if (c <= 5) return PIKA_SHOW_TIERS[c - 1];
+      // For x6, x7, x8...: cycle epic shows (x2 -> x3 -> x4 -> x5) with upgraded Legendary combo badge!
+      const cycleIdx = [1, 2, 3, 4][(c - 6) % 4];
+      const base = PIKA_SHOW_TIERS[cycleIdx];
+      return {
+        ...base,
+        tier: base.tier,
+        moveTitle: `👑 x${c} SIÊU CẤP! ${base.moveTitle.replace(/^[^\s]+\s+(x\d+!?\s*)?/, '')}`,
+        nextTeaser: `👑 Đỉnh cao chuỗi x${c}! Đọc đúng tiếp câu nữa để phá kỷ lục x${c + 1} cùng Pikachu nhé!`
+      };
+    }
+
+    function renderComboMissionBar() {
+      const bar = $('comboMissionBar');
+      const pill = $('comboMissionPill');
+      const txt = $('comboMissionText');
+      if (!bar || !pill || !txt) return;
+      const c = Math.max(0, Number(state.comboStreak) || 0);
+      bar.classList.toggle('tier-hot', c >= 3);
+      if (c === 0) {
+        pill.textContent = '⚡ Chuỗi: 0';
+        txt.textContent = PIKA_SHOW_TIERS[0].missionShort;
+      } else if (c < 5) {
+        pill.textContent = `🔥 Chuỗi x${c}`;
+        txt.textContent = PIKA_SHOW_TIERS[c].missionShort;
+      } else {
+        pill.textContent = `👑 Chuỗi x${c}`;
+        txt.textContent = `HUYỀN THOẠI! Đọc đúng tiếp để mở màn Siêu Cấp x${c + 1}! (Kỷ lục: x${Math.max(c, state.bestCombo || c)})`;
+      }
+    }
+
+    function recordComboMiss() {
+      if ((state.comboStreak || 0) <= 0) {
+        renderComboMissionBar();
+        return;
+      }
+      state.comboMisses = (state.comboMisses || 0) + 1;
+      if (state.comboMisses >= 2) {
+        state.comboStreak = 0;
+        state.comboMisses = 0;
+        localStorage.setItem('pika_combo_streak', '0');
+      }
+      renderComboMissionBar();
+    }
+
+    function playAnimeClip(elId, srcPath, vol = 1.0) {
+      if (!state.sfxEnabled) return;
+      const el = $(elId);
+      if (!el) return;
+      try {
+        el.pause();
+        if (!el.src || !el.src.endsWith(srcPath.replace('./', ''))) {
+          el.src = srcPath;
+          el.load();
+        }
+        el.muted = false;
+        el.volume = vol;
+        el.currentTime = 0;
+        const p = el.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    }
+
+    const PikaShowEngine = {
+      rafId: 0,
+      endTs: 0,
+      timers: [],
+      sparks: [],
+      fireworks: [],
+      stars: [],
+      running: false,
+      stop() {
+        this.running = false;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+        this.timers.forEach(id => clearTimeout(id));
+        this.timers = [];
+        ['pikaShoutAudio', 'pikaSfxAudio'].forEach(id => {
+          const a = $(id);
+          if (a) { try { a.pause(); a.currentTime = 0; } catch (_) {} }
+        });
+        const c = $('pikaBoltCanvas');
+        if (c) {
+          const ctx = c.getContext('2d');
+          if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+        }
+        ['actorBall1', 'actorBall2', 'actorBall3', 'actorPika', 'actorEnemy'].forEach(id => {
+          const el = $(id);
+          if (el) { el.style.opacity = '0'; el.style.transform = 'scale(0.1)'; }
+        });
+        const cap = $('pikaActionCaption');
+        if (cap) cap.classList.remove('visible');
+      },
+      _after(ms, fn) {
+        const id = setTimeout(() => { if (this.running) fn(); }, ms);
+        this.timers.push(id);
+      },
+      _setCaption(text) {
+        const cap = $('pikaActionCaption');
+        if (!cap) return;
+        if (!text) { cap.classList.remove('visible'); return; }
+        cap.textContent = text;
+        cap.classList.add('visible');
+      },
+      _drawBolt(ctx, x1, y1, x2, y2, displace, depth, colorOuter, width) {
+        if (depth <= 0) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = colorOuter;
+          ctx.lineWidth = width * 2.5;
+          ctx.shadowColor = colorOuter;
+          ctx.shadowBlur = 18;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = Math.max(1.2, width * 0.95);
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+          return;
+        }
+        const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
+        const my = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
+        this._drawBolt(ctx, x1, y1, mx, my, displace * 0.55, depth - 1, colorOuter, width);
+        this._drawBolt(ctx, mx, my, x2, y2, displace * 0.55, depth - 1, colorOuter, width);
+        if (depth >= 2 && Math.random() < 0.36) {
+          const bx = mx + (x2 - x1) * (0.25 + Math.random() * 0.25) + (Math.random() - 0.5) * displace * 0.9;
+          const by = my + (y2 - y1) * (0.25 + Math.random() * 0.25) + (Math.random() - 0.5) * displace * 0.9;
+          this._drawBolt(ctx, mx, my, bx, by, displace * 0.4, depth - 2, '#40C4FF', width * 0.65);
+        }
+      },
+      _spawnFirework(x, y, colors) {
+        const cols = colors || ['#FFD600', '#FF5252', '#40C4FF', '#69F0AE', '#FF4081', '#FFF59D'];
+        const col = cols[Math.floor(Math.random() * cols.length)];
+        const count = 26;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const spd = 2.2 + Math.random() * 6.8;
+          this.fireworks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: i % 3 === 0 ? '#FFFFFF' : col,
+            size: 2.5 + Math.random() * 3.5,
+            life: 1.0
+          });
+        }
+      },
+      _drawStar4(ctx, cx, cy, outerR, innerR, color) {
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const ang = (i * Math.PI) / 4;
+          const px = cx + Math.cos(ang) * r;
+          const py = cy + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.shadowColor = '#FFFFFF';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.restore();
+      },
+      start(tier, durationMs, onComplete) {
+        this.stop();
+        this.running = true;
+        const c = $('pikaBoltCanvas');
+        if (!c) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        const ctx = c.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const cx = w * 0.5;
+        const cy = h * 0.46;
+        const ball1 = $('actorBall1');
+        const ball2 = $('actorBall2');
+        const ball3 = $('actorBall3');
+        const pika = $('actorPika');
+        const enemy = $('actorEnemy');
+        const fillEl = $('pikaProgressFill');
+
+        // Configure character PNG sprites per tier
+        if (pika) {
+          pika.src = (tier === 1) ? './assets/pikachu_3d.png' : './assets/pikachu_volt_3d.png';
+        }
+        if (enemy) {
+          enemy.src = (tier === 4) ? './assets/meowth_3d.png' : './assets/charmander_3d.png';
+        }
+
+        // Background twinkling stars + dynamic sparks
+        this.stars = Array.from({ length: 42 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h * 0.85,
+          r: 1 + Math.random() * 2.2,
+          ph: Math.random() * Math.PI * 2
+        }));
+        this.sparks = Array.from({ length: 56 }, () => {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2.5 + Math.random() * 9.5;
+          return {
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5,
+            size: 2.5 + Math.random() * 4.2,
+            color: Math.random() > 0.35 ? '#FFD600' : (Math.random() > 0.5 ? '#FFF59D' : '#40C4FF'),
+            life: Math.random()
+          };
+        });
+        this.fireworks = [];
+
+        // === SCHEDULE AUTHENTIC ANIME VOICES + REALISTIC HIGH-VOLTAGE ELECTRIC ZAP SFX ===
+        if (tier === 1) {
+          this._setCaption('⚡ PIKA! PIKA! ⚡');
+          playAnimeClip('pikaShoutAudio', './assets/pika_voice_spark.mp3', 1.0);
+          SFX.playElectricZap(2.2, 1.0);
+          this._after(1450, () => { SFX.playThunderBoom(0.8); SFX.playElectricZap(1.8, 1.1); this._setCaption('⚡ TIA SÉT CHÚC MỪNG LITA! ⚡'); });
+          this._after(3650, () => { playAnimeClip('pikaShoutAudio', './assets/pika_voice_happy.mp3', 1.0); SFX.play('fanfare'); this._setCaption('🎉 PIKA PIKA! GIỎI QUÁ! ⭐'); });
+        } else if (tier === 2) {
+          // Pokéball drops, shakes 3x, BURSTS OPEN -> Pikachu shoots Thunderbolt into the sky + fireworks!
+          this._setCaption('🔴 Quả cầu Pokéball đang rung...');
+          this._after(250, () => SFX.playPokeballShake());
+          this._after(820, () => SFX.playPokeballShake());
+          this._after(1380, () => SFX.playPokeballShake());
+          this._after(1850, () => {
+            this._setCaption('💥 BÙM! PIKACHU XUẤT CHIẾN!');
+            playAnimeClip('pikaSfxAudio', './assets/pika_voice_pokeball.mp3', 1.0);
+            SFX.playThunderBoom(1.1);
+          });
+          this._after(2350, () => {
+            this._setCaption('⚡ PIKA-CHUUUU! BẮN SÉT LÊN TRỜI! ⚡');
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_thunder.mp3', 1.0);
+            SFX.playElectricZap(2.6, 1.25);
+          });
+          [3400, 3950, 4450, 5000, 5500].forEach((ms, i) => {
+            this._after(ms, () => {
+              this._spawnFirework(w * (0.2 + (i * 0.16) % 0.65), h * (0.14 + (i % 3) * 0.08));
+              SFX.playFireworkPop();
+            });
+          });
+          this._after(5050, () => {
+            this._setCaption('🔥 x2 COMBO RỰC RỠ! ⭐');
+            SFX.play('fanfare');
+          });
+        } else if (tier === 3) {
+          // POKÉMON BATTLE: Pikachu Thunderbolt vs Charmander Fireball!
+          this._setCaption('⚔️ RỒNG LỬA CHARMANDER THÁCH ĐẤU!');
+          SFX.play('fanfare');
+          this._after(950, () => {
+            this._setCaption('🔥 CHARMANDER KHÈ CẦU LỬA!');
+            SFX.playFireRoar(2.4);
+          });
+          this._after(1550, () => {
+            this._setCaption('⚡ PIKACHU TUNG ĐIỆN 100.000 VOLT!');
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_thunder.mp3', 1.0);
+            SFX.playElectricZap(3.2, 1.3);
+          });
+          this._after(3200, () => {
+            this._setCaption('💥 TIA SÉT ĐẤU CẦU LỬA NẢY LỬA!! 💥');
+            SFX.playThunderBoom(1.0);
+          });
+          this._after(4650, () => {
+            this._setCaption('🏆 PIKACHU CHIẾN THẮNG! PIKA PIKA!');
+            SFX.playThunderBoom(1.15);
+            this._spawnFirework(cx, cy - 60, ['#FFD600', '#40C4FF', '#FF6D00']);
+            this._spawnFirework(cx - 90, cy - 110);
+            this._spawnFirework(cx + 90, cy - 110);
+            SFX.playFireworkPop();
+          });
+          this._after(5450, () => {
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_happy.mp3', 1.0);
+            SFX.play('fanfare');
+            this._spawnFirework(w * 0.3, h * 0.2);
+            this._spawnFirework(w * 0.7, h * 0.22);
+            SFX.playFireworkPop();
+          });
+        } else if (tier === 4) {
+          // TEAM ROCKET MEOWTH ZAPPED & BLASTS OFF INTO A TWINKLING STAR!
+          this._setCaption('😼 MEOWTH ĐỘI HỎA TIỄN LÉN XUẤT HIỆN!');
+          SFX.play('pop');
+          this._after(1450, () => {
+            this._setCaption('⚡ PIKACHU: ĐIỆN 100.000 VOLT!! ⚡');
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_thunder.mp3', 1.0);
+            SFX.playElectricZap(2.8, 1.35);
+          });
+          this._after(2750, () => {
+            this._setCaption('⚡ GIẬT RẸT RẸT! MEOWTH RUN BẦN BẬT! ⚡');
+            SFX.playThunderBoom(1.1);
+          });
+          this._after(4250, () => {
+            this._setCaption('🚀 ĐỘI HỎA TIỄN LẠI BAY MẤT RỒI! ✨');
+            playAnimeClip('pikaSfxAudio', './assets/pika_voice_blastoff.mp3', 1.0);
+          });
+          this._after(5650, () => {
+            SFX.playStarTing();
+            this._spawnFirework(w * 0.76, h * 0.20, ['#FFFFFF', '#FFF59D', '#40C4FF']);
+          });
+          this._after(6200, () => {
+            this._setCaption('🏆 x4 SIÊU ĐỈNH! PIKA PIKA! ⭐');
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_happy.mp3', 1.0);
+            SFX.play('fanfare');
+            this._spawnFirework(w * 0.25, h * 0.22);
+            this._spawnFirework(w * 0.75, h * 0.25);
+          });
+        } else {
+          // TIER 5+: 3 POKÉBALLS ORBIT -> 10 MILLION VOLT RAINBOW THUNDERSTORM + GRAND PARTY!
+          this._setCaption('🔴 3 QUẢ CẦU POKÉBALL HỘI TỤ NĂNG LƯỢNG!');
+          this._after(200, () => SFX.playPokeballShake());
+          this._after(750, () => SFX.playPokeballShake());
+          this._after(1300, () => SFX.playPokeballShake());
+          this._after(1750, () => {
+            this._setCaption('💥 SIÊU BÙM! PIKACHU HUYỀN THOẠI!');
+            playAnimeClip('pikaSfxAudio', './assets/pika_voice_pokeball.mp3', 1.0);
+            SFX.playThunderBoom(1.3);
+          });
+          this._after(2150, () => {
+            this._setCaption('🌩️ SIÊU CHIÊU 10 TRIỆU VOLT 7 SẮC CẦU VỒNG!');
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_thunder.mp3', 1.0);
+            SFX.playElectricZap(3.5, 1.4);
+          });
+          [3200, 3700, 4200, 4700, 5200, 5800, 6400, 7000].forEach((ms, i) => {
+            this._after(ms, () => {
+              this._spawnFirework(w * (0.18 + ((i * 23) % 66) / 100), h * (0.14 + ((i * 13) % 24) / 100), ['#FFD600', '#FF4081', '#00E5FF', '#76FF03', '#E040FB', '#FFFFFF']);
+              SFX.playFireworkPop();
+            });
+          });
+          this._after(5700, () => {
+            this._setCaption('👑 ĐẠI TIỆC CHIẾN THẮNG CÙNG LITA! 👑');
+            playAnimeClip('pikaShoutAudio', './assets/pika_voice_spark.mp3', 1.0);
+            SFX.play('fanfare');
+          });
+        }
+
+        const startTs = performance.now();
+        this.endTs = startTs + durationMs;
+        let frame = 0;
+
+        const tick = (now) => {
+          if (!this.running) return;
+          const elapsed = now - startTs;
+          if (elapsed >= durationMs) {
+            this.stop();
+            if (onComplete) onComplete();
+            return;
+          }
+          frame++;
+          const progTotal = elapsed / durationMs;
+          if (fillEl) fillEl.style.width = `${Math.min(100, Math.round(progTotal * 100))}%`;
+          const fadeOut = elapsed > durationMs - 450 ? Math.max(0, (durationMs - elapsed) / 450) : 1;
+
+          ctx.clearRect(0, 0, w, h);
+          ctx.save();
+          ctx.globalAlpha = fadeOut;
+
+          // 1. Twinkling sky stars (or airy clouds in tier 4)
+          for (const st of this.stars) {
+            const tw = 0.45 + 0.55 * Math.sin(elapsed * 0.005 + st.ph);
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fillStyle = tier === 4 ? `rgba(255,255,255,${tw * 0.55})` : `rgba(255,245,157,${tw * 0.78})`;
+            ctx.fill();
+          }
+
+          // 2. Per-Tier 3D Actor Choreography & 60FPS Canvas Visual Effects
+          if (tier === 1) {
+            // TIER 1 (5.6s): Pikachu leaps in 3D, charges red cheeks, fires radial fractal lightning!
+            const tSec = elapsed / 1000;
+            const bounce = Math.sin(tSec * 7.5) * 14;
+            const rotY = Math.sin(tSec * 3.8) * 18;
+            const sc = tSec < 0.45 ? (0.3 + (tSec / 0.45) * 0.82) : (1.06 + Math.sin(tSec * 9) * 0.07);
+            const shakeX = (tSec > 0.3 && tSec < 3.4) ? (Math.random() - 0.5) * 8 : 0;
+            if (pika) {
+              pika.style.opacity = '1';
+              pika.style.transform = `translate3d(${shakeX}px, ${bounce - 8}px, 60px) rotateY(${rotY}deg) scale(${sc})`;
+            }
+            if ((tSec > 0.2 && tSec < 3.7) && (frame % 2 === 0)) {
+              const boltCnt = tSec > 1.3 ? 10 : 6;
+              for (let i = 0; i < boltCnt; i++) {
+                const left = i % 2 === 0;
+                const ox = cx + (left ? -42 : 42);
+                const oy = cy - 12;
+                const ang = left ? (Math.PI * 0.55 + Math.random() * Math.PI * 0.9) : (-Math.PI * 0.45 + Math.random() * Math.PI * 0.9);
+                const reach = (0.35 + Math.random() * 0.45) * Math.max(w, h);
+                this._drawBolt(ctx, ox, oy, ox + Math.cos(ang) * reach, oy + Math.sin(ang) * reach, 65, 4, i % 3 === 0 ? '#40C4FF' : '#FFD600', 2.4);
+              }
+            }
+            if ((tSec > 1.4 && tSec < 1.6) || (tSec > 0.25 && tSec < 0.36)) {
+              ctx.fillStyle = 'rgba(255,245,157,0.22)';
+              ctx.fillRect(0, 0, w, h);
+            }
+          } else if (tier === 2) {
+            // TIER 2 (6.5s): Pokéball bounces & shakes (0-1.85s) -> EXPLODES -> Pikachu shoots SKY THUNDERBOLT PILLAR!
+            const tSec = elapsed / 1000;
+            if (tSec < 1.92) {
+              // Act 1: Pokéball drops & shakes 3 times!
+              let dy = 0, rot = 0, sc = 1;
+              if (tSec < 0.35) {
+                dy = -260 * Math.pow(1 - tSec / 0.35, 2);
+              } else {
+                const shakeWave = Math.sin((tSec - 0.35) * 16);
+                rot = shakeWave * (tSec > 1.3 ? 28 : 18);
+                sc = 1.0 + Math.abs(shakeWave) * 0.10 + (tSec > 1.5 ? (tSec - 1.5) * 0.55 : 0);
+              }
+              if (ball1) {
+                ball1.style.opacity = '1';
+                ball1.style.transform = `translate3d(0, ${dy}px, 70px) rotateZ(${rot}deg) scale(${sc})`;
+                ball1.style.filter = tSec > 1.45
+                  ? 'brightness(1.8) drop-shadow(0 0 38px #FFFFFF) drop-shadow(0 0 60px #FFD600)'
+                  : 'drop-shadow(0 0 22px rgba(255,82,82,0.85))';
+              }
+              if (pika) pika.style.opacity = '0';
+              // Energy charging rings around Pokéball
+              if (tSec > 1.1) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 40 + ((elapsed * 0.25) % 130), 0, Math.PI * 2);
+                ctx.strokeStyle = '#FFD600';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+              }
+            } else {
+              // Act 2 & 3: Burst flash -> Pikachu rockets out -> GIANT SKYWARD THUNDERBOLT PILLAR!
+              if (ball1) ball1.style.opacity = '0';
+              const aT = tSec - 1.92;
+              if (aT < 0.35) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${(1 - aT / 0.35) * 0.85})`;
+                ctx.fillRect(0, 0, w, h);
+              }
+              const jumpY = aT < 0.45 ? (110 * (1 - aT / 0.45)) : (Math.sin(aT * 8) * 12 - 12);
+              const sc = aT < 0.35 ? (0.35 + (aT / 0.35) * 0.85) : (1.12 + Math.sin(aT * 10) * 0.06);
+              const shake = (aT > 0.3 && aT < 2.9) ? (Math.random() - 0.5) * 10 : 0;
+              if (pika) {
+                pika.style.opacity = '1';
+                pika.style.transform = `translate3d(${shake}px, ${jumpY}px, 85px) rotateY(${Math.sin(aT * 4) * 16}deg) scale(${sc})`;
+              }
+              // MASSIVE VERTICAL THUNDERBOLT SHOOTING STRAIGHT INTO THE SKY!
+              if (aT > 0.35 && aT < 3.4) {
+                const beamW = 36 + Math.sin(elapsed * 0.06) * 14;
+                const grad = ctx.createLinearGradient(cx - beamW, 0, cx + beamW, 0);
+                grad.addColorStop(0, 'rgba(41,182,246,0)');
+                grad.addColorStop(0.25, 'rgba(255,214,0,0.85)');
+                grad.addColorStop(0.5, 'rgba(255,255,255,0.98)');
+                grad.addColorStop(0.75, 'rgba(255,214,0,0.85)');
+                grad.addColorStop(1, 'rgba(41,182,246,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(cx - beamW, 0, beamW * 2, cy);
+                for (let i = 0; i < 6; i++) {
+                  this._drawBolt(ctx, cx + (Math.random() - 0.5) * 44, cy - 15, cx + (Math.random() - 0.5) * 90, 0, 52, 4, i % 2 === 0 ? '#FFD600' : '#40C4FF', 3.0);
+                }
+              }
+            }
+          } else if (tier === 3) {
+            // TIER 3 (7.2s): POKÉMON BATTLE — Pikachu (Left) Thunderbolt VS Charmander (Right) Fireball!
+            const tSec = elapsed / 1000;
+            const sep = Math.min(115, w * 0.28);
+            const pikaX = tSec < 0.5 ? (-240 + (tSec / 0.5) * (240 - sep)) : (tSec > 4.9 ? (-sep * Math.max(0, 1 - (tSec - 4.9) * 1.4)) : -sep);
+            const charX = tSec < 0.5 ? (240 - (tSec / 0.5) * (240 - sep)) : (tSec > 4.65 ? (sep + Math.min(95, (tSec - 4.65) * 90)) : sep);
+            const clash = (tSec >= 1.55 && tSec <= 4.7);
+            const pShake = clash ? (Math.random() - 0.5) * 9 : 0;
+            const cShake = (tSec >= 4.2 && tSec <= 5.0) ? (Math.random() - 0.5) * 14 : 0;
+            if (pika) {
+              pika.style.opacity = '1';
+              pika.style.transform = `translate3d(${pikaX + pShake}px, ${Math.sin(tSec * 7) * 10}px, 70px) scale(${tSec > 4.9 ? 1.15 : 0.92})`;
+            }
+            if (enemy) {
+              enemy.style.opacity = tSec > 5.8 ? String(Math.max(0.25, 1 - (tSec - 5.8) * 0.6)) : '1';
+              enemy.style.transform = `translate3d(${charX + cShake}px, ${Math.cos(tSec * 6.5) * 9}px, 55px) scale(${tSec > 4.7 ? 0.78 : 0.88}) rotateZ(${tSec > 4.65 && tSec < 5.3 ? 16 : 0}deg)`;
+            }
+            // Beam clash between left Pikachu & right Charmander!
+            if (tSec >= 1.0 && tSec <= 4.85) {
+              const pOrigX = cx - sep + 48, pOrigY = cy - 6;
+              const cOrigX = cx + sep - 48, cOrigY = cy - 12;
+              // Clash midpoint shifts right as Pikachu overpowers Charmander!
+              const push = tSec < 3.3 ? 0 : Math.min(1, (tSec - 3.3) / 1.35);
+              const clashX = cx + push * (sep - 35);
+              const clashY = cy - 8;
+              // Charmander Fireball stream (right -> clash point)
+              if (tSec < 4.65) {
+                const fGrad = ctx.createLinearGradient(cOrigX, cOrigY, clashX, clashY);
+                fGrad.addColorStop(0, '#FF3D00');
+                fGrad.addColorStop(0.5, '#FF9100');
+                fGrad.addColorStop(1, '#FFF176');
+                ctx.strokeStyle = fGrad;
+                ctx.lineWidth = 22 + Math.sin(elapsed * 0.05) * 6;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = '#FF3D00';
+                ctx.shadowBlur = 24;
+                ctx.beginPath();
+                ctx.moveTo(cOrigX, cOrigY);
+                ctx.lineTo(clashX, clashY);
+                ctx.stroke();
+              }
+              // Pikachu 100,000V Thunderbolt stream (left -> clash point)
+              if (tSec >= 1.52) {
+                for (let i = 0; i < 5; i++) {
+                  this._drawBolt(ctx, pOrigX, pOrigY, clashX, clashY, 40, 4, i % 2 === 0 ? '#FFD600' : '#40C4FF', 3.2);
+                }
+                // Blazing collision orb!
+                const orbR = 28 + Math.sin(elapsed * 0.08) * 10 + push * 18;
+                const orbG = ctx.createRadialGradient(clashX, clashY, 4, clashX, clashY, orbR * 1.6);
+                orbG.addColorStop(0, '#FFFFFF');
+                orbG.addColorStop(0.35, '#FFF176');
+                orbG.addColorStop(0.7, '#FF6D00');
+                orbG.addColorStop(1, 'rgba(255,61,0,0)');
+                ctx.fillStyle = orbG;
+                ctx.beginPath();
+                ctx.arc(clashX, clashY, orbR * 1.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          } else if (tier === 4) {
+            // TIER 4 (7.6s): MEOWTH TEAM ROCKET ZAPPED 100,000V -> SPINS & BLASTS OFF INTO A SKY STAR "TING!"
+            const tSec = elapsed / 1000;
+            const sep = Math.min(108, w * 0.26);
+            // Pikachu rushes in at 1.25s
+            if (pika) {
+              if (tSec < 1.15) {
+                pika.style.opacity = '0';
+              } else {
+                const inP = Math.min(1, (tSec - 1.15) / 0.32);
+                const px = tSec > 5.8 ? (-sep * Math.max(0, 1 - (tSec - 5.8) * 1.5)) : (-220 + inP * (220 - sep));
+                const py = Math.sin(tSec * 8) * 10;
+                pika.style.opacity = '1';
+                pika.style.transform = `translate3d(${px}px, ${py}px, 75px) scale(${tSec > 5.8 ? 1.16 : 0.94})`;
+              }
+            }
+            // Meowth sneaks in (0-1.45s) -> ZAPPED shaking wildly (1.45-4.25s) -> SPINS SKYWARD (4.25-5.65s) -> STAR TING!
+            if (enemy) {
+              if (tSec < 1.45) {
+                const mx = 220 - Math.min(1, tSec / 0.55) * (220 - (sep * 0.35));
+                enemy.style.opacity = '1';
+                enemy.style.filter = 'drop-shadow(0 12px 16px rgba(0,0,0,0.4))';
+                enemy.style.transform = `translate3d(${mx}px, ${Math.abs(Math.sin(tSec * 6)) * -18}px, 60px) scale(0.92)`;
+              } else if (tSec < 4.25) {
+                const jx = (Math.random() - 0.5) * 28;
+                const jy = (Math.random() - 0.5) * 24;
+                const bright = frame % 3 === 0 ? 'brightness(2.4) saturate(0.2)' : 'brightness(1.2)';
+                enemy.style.opacity = '1';
+                enemy.style.filter = `${bright} drop-shadow(0 0 30px #FFD600) drop-shadow(0 0 46px #40C4FF)`;
+                enemy.style.transform = `translate3d(${sep + jx}px, ${jy}px, 65px) rotateZ(${(Math.random() - 0.5) * 26}deg) scale(0.95)`;
+                // High-voltage thunderbolt blasting Meowth!
+                for (let i = 0; i < 7; i++) {
+                  this._drawBolt(ctx, cx - sep + 42, cy - 8, cx + sep + (Math.random() - 0.5) * 55, cy + (Math.random() - 0.5) * 65, 50, 4, i % 2 === 0 ? '#FFD600' : '#40C4FF', 3.0);
+                }
+              } else if (tSec < 5.65) {
+                // BLASTING OFF INTO THE SKY!
+                const bp = (tSec - 4.25) / 1.40;
+                const bx = sep + bp * (w * 0.28);
+                const by = -bp * (h * 0.38);
+                const bScale = Math.max(0.03, (1 - bp) * 0.92);
+                const bRot = bp * 1080;
+                enemy.style.opacity = String(Math.max(0, 1 - bp * 0.95));
+                enemy.style.filter = 'drop-shadow(0 0 18px #FFF)';
+                enemy.style.transform = `translate3d(${bx}px, ${by}px, 40px) rotateZ(${bRot}deg) scale(${bScale})`;
+                // Smoke trail behind Meowth!
+                ctx.beginPath();
+                ctx.moveTo(cx + sep, cy);
+                ctx.lineTo(cx + bx, cy + by);
+                ctx.strokeStyle = `rgba(255,255,255,${(1 - bp) * 0.55})`;
+                ctx.lineWidth = Math.max(2, (1 - bp) * 14);
+                ctx.setLineDash([12, 10]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              } else {
+                enemy.style.opacity = '0';
+                // CLASSIC ANIME TWINKLING STAR "TING ✨" IN THE SKY!
+                if (tSec < 6.75) {
+                  const sp = (tSec - 5.65) / 1.1;
+                  const pulse = Math.sin(sp * Math.PI);
+                  this._drawStar4(ctx, cx + w * 0.27, cy - h * 0.27, 48 * pulse, 10 * pulse, '#FFFFFF');
+                  this._drawStar4(ctx, cx + w * 0.27, cy - h * 0.27, 30 * pulse, 6 * pulse, '#FFF59D');
+                }
+              }
+            }
+          } else {
+            // TIER 5+ (8.0s): 3 POKÉBALLS ORBIT -> 10 MILLION VOLT RAINBOW STORM -> PIKACHU + CHARMANDER GRAND PARTY!
+            const tSec = elapsed / 1000;
+            if (tSec < 1.8) {
+              // Act 1: 3 Pokéballs orbiting in 3D magic circle!
+              const rad = Math.max(12, 105 * (1 - Math.pow(tSec / 1.8, 2.2)));
+              [ball1, ball2, ball3].forEach((b, idx) => {
+                if (!b) return;
+                const ang = tSec * 5.2 + (idx * Math.PI * 2) / 3;
+                const bx = Math.cos(ang) * rad;
+                const by = Math.sin(ang) * rad * 0.58;
+                const sc = 0.62 + 0.25 * Math.sin(ang) + (tSec > 1.3 ? (tSec - 1.3) * 0.6 : 0);
+                b.style.opacity = '1';
+                b.style.transform = `translate3d(${bx}px, ${by}px, ${Math.round(Math.sin(ang) * 80)}px) rotateZ(${tSec * 280}deg) scale(${sc})`;
+              });
+              if (pika) pika.style.opacity = '0';
+              if (enemy) enemy.style.opacity = '0';
+            } else {
+              [ball1, ball2, ball3].forEach(b => { if (b) b.style.opacity = '0'; });
+              const aT = tSec - 1.8;
+              if (aT < 0.35) {
+                ctx.fillStyle = `rgba(255,255,255,${(1 - aT / 0.35) * 0.9})`;
+                ctx.fillRect(0, 0, w, h);
+              }
+              const levY = Math.sin(aT * 6.5) * 16 - 12;
+              const sc = aT < 0.4 ? (0.4 + (aT / 0.4) * 0.8) : (1.14 + Math.sin(aT * 8) * 0.06);
+              if (pika) {
+                pika.style.opacity = '1';
+                pika.style.transform = `translate3d(${aT > 3.8 ? -42 : 0}px, ${levY}px, 95px) rotateY(${Math.sin(aT * 4.5) * 20}deg) scale(${aT > 3.8 ? 1.0 : sc})`;
+              }
+              if (enemy) {
+                if (aT > 3.8) {
+                  enemy.style.opacity = String(Math.min(1, (aT - 3.8) * 2));
+                  enemy.style.transform = `translate3d(78px, ${Math.abs(Math.sin(aT * 8)) * -20}px, 60px) scale(0.84)`;
+                } else {
+                  enemy.style.opacity = '0';
+                }
+              }
+              // 7-COLOR RAINBOW 10-MILLION-VOLT LIGHTNING STORM FROM THE SKY!
+              if (aT > 0.25 && aT < 3.9 && frame % 2 === 0) {
+                const rainbow = ['#FFD600', '#00E5FF', '#FF4081', '#76FF03', '#E040FB', '#FF6D00', '#FFF59D'];
+                for (let i = 0; i < 7; i++) {
+                  const sx = (w / 8) * (i + 1) + (Math.random() - 0.5) * 40;
+                  this._drawBolt(ctx, sx, 0, cx + (Math.random() - 0.5) * 60, cy, 55, 4, rainbow[i], 2.8);
+                }
+              }
+            }
+          }
+
+          // 3. Flying Electric Sparks + 3D Sky Fireworks
+          for (const sp of this.sparks) {
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.vy += 0.12;
+            sp.life -= 0.016;
+            if (sp.life <= 0) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 2.5 + Math.random() * 8.5;
+              sp.x = cx + (Math.random() - 0.5) * 80;
+              sp.y = cy + (Math.random() - 0.5) * 60;
+              sp.vx = Math.cos(ang) * spd;
+              sp.vy = Math.sin(ang) * spd - 1.5;
+              sp.life = 1;
+            }
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, Math.max(0.5, sp.size * sp.life), 0, Math.PI * 2);
+            ctx.fillStyle = sp.color;
+            ctx.shadowColor = sp.color;
+            ctx.shadowBlur = 10;
+            ctx.fill();
+          }
+
+          for (let i = this.fireworks.length - 1; i >= 0; i--) {
+            const fw = this.fireworks[i];
+            fw.x += fw.vx;
+            fw.y += fw.vy;
+            fw.vx *= 0.96;
+            fw.vy = fw.vy * 0.96 + 0.09;
+            fw.life -= 0.018;
+            if (fw.life <= 0) { this.fireworks.splice(i, 1); continue; }
+            ctx.beginPath();
+            ctx.arc(fw.x, fw.y, Math.max(0.6, fw.size * fw.life), 0, Math.PI * 2);
+            ctx.fillStyle = fw.color;
+            ctx.shadowColor = fw.color;
+            ctx.shadowBlur = 12;
+            ctx.fill();
+          }
+
+          ctx.restore();
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+      }
+    };
+
     let pikaCelebrateTimer = null;
+    let pikaAfterShoutTimer = null;
+    let pikaPendingAfterShowFn = null;
     let lastPikaCelebrateTs = 0;
-    function triggerPikaCelebrate(score = 100, customSub = '') {
+    let lastShowEndTs = 0;
+    let demoTierCursor = 0;
+
+    function finishPikaShowNow() {
+      clearTimeout(pikaCelebrateTimer);
+      clearTimeout(pikaAfterShoutTimer);
+      const overlay = $('pikaWinOverlay');
+      if (overlay) overlay.classList.remove('show');
+      PikaShowEngine.stop();
+      const cb = pikaPendingAfterShowFn;
+      pikaPendingAfterShowFn = null;
+      if (cb) {
+        pikaAfterShoutTimer = setTimeout(() => { try { cb(); } catch (_) {} }, 180);
+      }
+    }
+
+    function triggerPikaCelebrate(score = 100, customSub = '', opts = {}) {
       const now = Date.now();
-      if (now - lastPikaCelebrateTs < 700) return;
+      if (!opts.force && now - lastPikaCelebrateTs < 650) return;
       lastPikaCelebrateTs = now;
+      clearTimeout(pikaAfterShoutTimer);
+      pikaPendingAfterShowFn = null;
+      stopSpeaking();
+
+      let displayCombo;
+      if (opts.demoTier) {
+        displayCombo = opts.demoTier;
+      } else {
+        state.comboStreak = (Number(state.comboStreak) || 0) + 1;
+        state.comboMisses = 0;
+        if (state.comboStreak > (state.bestCombo || 0)) {
+          state.bestCombo = state.comboStreak;
+          localStorage.setItem('pika_best_combo', String(state.bestCombo));
+        }
+        localStorage.setItem('pika_combo_streak', String(state.comboStreak));
+        displayCombo = state.comboStreak;
+        renderComboMissionBar();
+      }
+
+      const meta = getShowTierMeta(displayCombo);
       const overlay = $('pikaWinOverlay');
       if (overlay) {
         const name = childGreetingName();
         const sc = Math.max(0, Math.min(100, Math.round(Number(score) || 100)));
         const stars = sc >= 85 ? '⭐⭐⭐' : '⭐⭐';
+        overlay.classList.remove('tier-1', 'tier-2', 'tier-3', 'tier-4', 'tier-5', 'show');
+        overlay.classList.add(`tier-${meta.tier}`);
+        const badgeEl = $('pikaComboBadge');
+        const titleEl = $('pikaMoveTitle');
         const subEl = $('pikaWinSub');
         const starsEl = $('pikaWinStars');
-        if (subEl) subEl.textContent = customSub || `🎉 Giỏi quá ${name} ơi! (${sc}/100)`;
+        const teaserEl = $('pikaNextTeaser');
+        if (badgeEl) {
+          badgeEl.textContent = displayCombo >= 5
+            ? `👑 COMBO x${displayCombo} HUYỀN THOẠI! 👑`
+            : (displayCombo >= 2 ? `🔥 COMBO x${displayCombo}! ⚡` : '⚡ PIKA! PIKA! x1 ⚡');
+        }
+        if (titleEl) titleEl.textContent = meta.moveTitle;
+        if (subEl) subEl.textContent = customSub || `🎉 Giỏi quá ${name} ơi! Đạt ${sc}/100 (Chuỗi đúng x${displayCombo}!)`;
         if (starsEl) starsEl.textContent = stars;
-        overlay.classList.remove('show');
-        void overlay.offsetWidth; // restart bounce animation
+        if (teaserEl) teaserEl.textContent = meta.nextTeaser;
+
+        void overlay.offsetWidth;
         overlay.classList.add('show');
+        lastShowEndTs = Date.now() + meta.durationMs;
+        PikaShowEngine.start(meta.tier, meta.durationMs, () => {
+          finishPikaShowNow();
+        });
         clearTimeout(pikaCelebrateTimer);
-        pikaCelebrateTimer = setTimeout(() => overlay.classList.remove('show'), 2500);
+        pikaCelebrateTimer = setTimeout(() => {
+          finishPikaShowNow();
+        }, meta.durationMs + 250);
       }
-      SFX.play('pikaWin');
       launchConfetti();
     }
-    if ($('pikaWinOverlay')) {
-      $('pikaWinOverlay').onclick = () => {
-        clearTimeout(pikaCelebrateTimer);
-        $('pikaWinOverlay').classList.remove('show');
+
+    function scheduleAfterPikaShout(fn) {
+      clearTimeout(pikaAfterShoutTimer);
+      if (PikaShowEngine.running) {
+        // Wait smoothly until the 5.5-8s Pikachu anime show finishes (or runs immediately when Skip is tapped!)
+        pikaPendingAfterShowFn = fn;
+      } else {
+        pikaAfterShoutTimer = setTimeout(() => { if (fn) fn(); }, 400);
+      }
+    }
+
+    if ($('btnPikaSkip')) {
+      $('btnPikaSkip').onclick = (e) => {
+        e.stopPropagation();
+        finishPikaShowNow();
+      };
+    }
+    if ($('comboMissionBar')) {
+      $('comboMissionBar').onclick = () => {
+        demoTierCursor = (demoTierCursor % 5) + 1;
+        triggerPikaCelebrate(100, `🎬 Xem thử màn Pikachu cấp x${demoTierCursor}/5! Đọc đúng liên tiếp để tự mở khóa nhé!`, { demoTier: demoTierCursor, force: true });
       };
     }
 
@@ -4969,6 +6175,7 @@
     // =========================================================
     let ttsWatchdog = null;
     let ttsItemTimer = null;
+    let ttsPauseTimer = null;
     let cachedVoices = [];
     let ttsRunId = 0;
 
@@ -5083,7 +6290,7 @@
           a.onended = null;
           a.onerror = null;
           a.src = url;
-          a.playbackRate = Math.max(0.75, Math.min(1.05, rate || state.rate || 0.9));
+          a.playbackRate = Math.max(0.50, Math.min(1.05, rate || state.rate || 0.75));
           a.onended = () => {
             if (myRun !== ttsRunId) return;
             MusicEngine.setDucked(false);
@@ -5326,7 +6533,7 @@
         } catch (_) {}
       },
 
-      startForAudio(audioEl, spokenText, preferredEl = null, rate = 0.85, lang = 'en-US') {
+      startForAudio(audioEl, spokenText, preferredEl = null, rate = 0.85, lang = 'en-US', isSlowCloud = false) {
         this.clear();
         const els = this.findTargets(spokenText, preferredEl);
         if (!els.length) return;
@@ -5337,10 +6544,10 @@
         this._setIndex(els, 0);
         if (els.length === 1) return;
 
-        // Calibrated directly via ffprobe on real Google Cloud TTS MP3s (en-US ~0.139s/w, en-GB ~0.154s/w):
+        // Calibrated directly via ffprobe on real Google Cloud TTS MP3s (en-US ~0.139s/w, en-GB ~0.154s/w, ttsspeed=0.24 ~1.24x longer):
         // Handles both finite duration (Desktop) and Infinity/NaN streaming duration (Safari iOS)!
         const isUK = String(lang || state.accent).toLowerCase().includes('gb');
-        const perWeight = isUK ? 0.154 : 0.139;
+        const perWeight = (isUK ? 0.154 : 0.139) * (isSlowCloud ? 1.24 : 1);
         const estActiveSec = Math.max(0.45, totalWeight * perWeight);
         const lookAhead = 0.06; // +60ms visual anticipation so highlight never trails behind voice
         let playingStartedTs = 0;
@@ -5354,7 +6561,7 @@
               t = audioEl.currentTime;
             } else if (audioEl.readyState >= 3) {
               if (!playingStartedTs) playingStartedTs = performance.now();
-              t = ((performance.now() - playingStartedTs) / 1000) * Math.max(0.7, rate || 0.85);
+              t = ((performance.now() - playingStartedTs) / 1000) * Math.max(0.45, rate || 0.85);
             }
             if (t > 0) {
               let leadIn, usable;
@@ -5413,7 +6620,7 @@
         const isUK = String(lang || state.accent).toLowerCase().includes('gb');
         const perWeightMs = isUK ? 154 : 139;
         const startTs = performance.now();
-        const estMs = Math.max(420, (totalWeight * perWeightMs) / Math.max(0.65, rate));
+        const estMs = Math.max(420, (totalWeight * perWeightMs) / Math.max(0.45, rate));
         this._setIndex(els, 0);
         if (els.length === 1) return;
 
@@ -5438,6 +6645,7 @@
       ttsRunId++;
       clearTimeout(ttsWatchdog);
       clearTimeout(ttsItemTimer);
+      clearTimeout(ttsPauseTimer);
       WordHighlighter.clear();
       NativeAudioEngine.stop();
       MusicEngine.setDucked(false);
@@ -5474,32 +6682,57 @@
       return out;
     }
 
-    function buildCloudAudioUrl(chunkText, lang) {
+    function buildCloudAudioUrl(chunkText, lang, isSlow = false) {
       // Always use Google Cloud TTS (HTTP 200 audio/mpeg, zero ORB block, instant UK/US English & crisp Northern Vietnamese)
+      // When isSlow=true, use Google Translate's native slow articulation (&ttsspeed=0.24) for crystal-clear ending sounds without robotic distortion!
       const tl = lang.startsWith('vi') ? 'vi' : (lang === 'en-GB' ? 'en-GB' : 'en-US');
-      return `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=gtx&q=${encodeURIComponent(chunkText)}`;
+      const slowParam = (!lang.startsWith('vi') && isSlow) ? '&ttsspeed=0.24' : '';
+      return `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=gtx${slowParam}&q=${encodeURIComponent(chunkText)}`;
     }
 
-    // Fallback Web Speech queue (used offline or if cloud audio fails)
+    // Fallback Web Speech queue (used offline or if cloud audio fails) — sequential with optional pauseAfterMs
     function speakQueueWebSpeech(list, myRun, finishAll) {
       if (!('speechSynthesis' in window) || !list.length) { finishAll(); return; }
       if (window.speechSynthesis.paused) {
         try { window.speechSynthesis.resume(); } catch (_) {}
       }
-      let totalEstMs = 2800;
-      list.forEach((seg, idx) => {
+      let totalEstMs = 3500;
+      list.forEach((seg) => {
+        const rawLang = seg.lang || state.accent;
+        const isVi = rawLang.startsWith('vi');
+        const rate = isVi ? (state.viRate || 1.18) : Math.min(1.4, Math.max(0.48, seg.rate || state.rate || 0.75));
+        totalEstMs += Math.max(1400, Math.round((String(seg.text || '').length * 115) / rate)) + (seg.pauseAfterMs || 0);
+      });
+
+      const playWebIdx = (idx) => {
+        if (myRun !== ttsRunId) return;
+        if (idx >= list.length) { finishAll(); return; }
+        const seg = list[idx];
         const rawLang = seg.lang || state.accent;
         const lang = rawLang.startsWith('vi') ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
         const rate = seg.rate || (lang.startsWith('vi') ? (state.viRate || 1.18) : state.rate);
         const utter = new SpeechSynthesisUtterance(String(seg.text).trim());
         utter.lang = lang;
-        utter.rate = Math.min(1.4, Math.max(0.7, rate));
+        utter.rate = lang.startsWith('vi')
+          ? Math.min(1.4, Math.max(0.85, rate))
+          : Math.min(1.2, Math.max(0.48, rate));
         utter.pitch = 1.0;
         utter.volume = 1.0;
         const v = pickVoiceForLang(lang);
         if (v) utter.voice = v;
 
-        totalEstMs += Math.max(1200, Math.round((utter.text.length * 105) / utter.rate));
+        const nextStep = () => {
+          if (myRun !== ttsRunId) return;
+          if (idx + 1 >= list.length) { finishAll(); return; }
+          const pauseMs = Number(seg.pauseAfterMs || 0);
+          if (pauseMs > 0) {
+            clearTimeout(ttsPauseTimer);
+            ttsPauseTimer = setTimeout(() => playWebIdx(idx + 1), pauseMs);
+          } else {
+            playWebIdx(idx + 1);
+          }
+        };
+
         utter.onstart = () => {
           if (myRun !== ttsRunId) return;
           const accentLbl = lang === 'en-GB' ? '🇬🇧 Pika đọc chuẩn Anh–Anh...' : '🇺🇸 Pika đọc chuẩn Anh–Mỹ...';
@@ -5511,18 +6744,18 @@
           }
           if (seg.onStart) seg.onStart();
         };
-        if (idx === list.length - 1) {
-          utter.onend = finishAll;
-          utter.onerror = finishAll;
-        }
+        utter.onend = nextStep;
+        utter.onerror = nextStep;
         try {
           window.speechSynthesis.speak(utter);
         } catch (_) {
-          if (idx === list.length - 1) finishAll();
+          nextStep();
         }
-      });
+      };
+
       clearTimeout(ttsWatchdog);
-      ttsWatchdog = setTimeout(finishAll, Math.min(45000, totalEstMs + 2500));
+      ttsWatchdog = setTimeout(finishAll, Math.min(120000, totalEstMs + 6000));
+      playWebIdx(0);
     }
 
     // Gemini 2.5 Flash Super-Loud TTS Engine (+11dB Soft-Clipped PCM Maximizer -> -8.5dB LUFS, 3x louder than Google TTS, zero distortion!)
@@ -5637,6 +6870,7 @@
         finished = true;
         clearTimeout(ttsWatchdog);
         clearTimeout(ttsItemTimer);
+        clearTimeout(ttsPauseTimer);
         WordHighlighter.clear();
         MusicEngine.setDucked(false);
         setPikaState('idle', '⚡ Pika & Lita sẵn sàng rồi!');
@@ -5686,8 +6920,8 @@
         } catch (_) {}
 
         let totalEstMs = 8000;
-        list.forEach(s => { totalEstMs += Math.max(3500, String(s.text).length * 140); });
-        ttsWatchdog = setTimeout(finishAll, Math.min(90000, totalEstMs + 6000));
+        list.forEach(s => { totalEstMs += Math.max(3800, String(s.text).length * 180) + (s.pauseAfterMs || 0); });
+        ttsWatchdog = setTimeout(finishAll, Math.min(120000, totalEstMs + 8000));
 
         const playAiSeg = async (idx) => {
           if (myRun !== ttsRunId || finished) return;
@@ -5696,7 +6930,7 @@
           const rawLang = seg.lang || state.accent;
           const isVi = rawLang.startsWith('vi');
           const lang = isVi ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
-          const rate = isVi ? Math.max(0.95, Math.min(1.35, state.viRate || 1.22)) : Math.max(0.78, Math.min(1.1, seg.rate || state.rate || 0.85));
+          const rate = isVi ? Math.max(0.95, Math.min(1.35, state.viRate || 1.22)) : Math.max(0.48, Math.min(1.1, seg.rate || state.rate || 0.75));
 
           const cacheKey = `${isVi ? 'vi' : (lang || state.accent)}|${String(seg.text || '').trim()}`;
           setPikaState('speaking', GeminiLoudTTS.cache.has(cacheKey)
@@ -5729,7 +6963,16 @@
           };
           audioEl.onloadedmetadata = applySpeed;
           audioEl.onplay = applySpeed;
-          audioEl.onended = () => { if (myRun === ttsRunId) playAiSeg(idx + 1); };
+          audioEl.onended = () => {
+            if (myRun !== ttsRunId) return;
+            const pauseMs = Number(seg.pauseAfterMs || 0);
+            if (pauseMs > 0 && idx + 1 < list.length) {
+              clearTimeout(ttsPauseTimer);
+              ttsPauseTimer = setTimeout(() => playAiSeg(idx + 1), pauseMs);
+            } else {
+              playAiSeg(idx + 1);
+            }
+          };
           audioEl.onerror = () => { if (myRun === ttsRunId) speakQueueWebSpeech(list.slice(idx), myRun, finishAll); };
           try {
             audioEl.pause();
@@ -5747,29 +6990,38 @@
         return;
       }
 
-      // Flatten into <=165-char audio items with exact language & speed
+      // Flatten into <=165-char audio items with exact language & true slow speed (Google native ttsspeed=0.24 + smooth playbackRate)
       const items = [];
-      let totalEstMs = 3500;
+      let totalEstMs = 4000;
       list.forEach((seg, segIdx) => {
         const rawLang = seg.lang || state.accent;
         const isVi = rawLang.startsWith('vi');
         const lang = isVi ? 'vi-VN' : (rawLang === 'en-GB' ? 'en-GB' : state.accent);
+        const requestedRate = Number(seg.rate || state.rate || 0.75);
+        const isSlow = !isVi && (seg.slow === true || requestedRate <= 0.65);
+        // Google ttsspeed=0.24 is naturally ~0.82x slower & crisper; combine with gentle playbackRate so 0.50x sounds HALF-SPEED yet crystal-clear!
         const targetRate = isVi
           ? Math.max(0.95, Math.min(1.4, state.viRate || 1.18))
-          : Math.max(0.78, Math.min(1.1, seg.rate || state.rate || 0.85));
+          : (isSlow
+            ? Math.max(0.56, Math.min(0.84, requestedRate / 0.82))
+            : Math.max(0.65, Math.min(1.1, requestedRate)));
         const chunks = splitTtsChunks(seg.text, 165);
         chunks.forEach((ch, cIdx) => {
+          const isLastChunk = (cIdx === chunks.length - 1);
+          const pauseMs = isLastChunk ? Number(seg.pauseAfterMs || 0) : 0;
           items.push({
             segIdx,
             text: ch,
             lang,
             isVi,
+            isSlow,
             rate: targetRate,
-            url: buildCloudAudioUrl(ch, lang),
+            pauseAfterMs: pauseMs,
+            url: buildCloudAudioUrl(ch, lang, isSlow),
             highlightEl: seg.highlightEl || null,
             onStart: cIdx === 0 ? seg.onStart : null
           });
-          totalEstMs += Math.max(1500, Math.round((ch.length * 95) / targetRate));
+          totalEstMs += Math.max(1800, Math.round((ch.length * 110 * (isSlow ? 1.26 : 1)) / targetRate)) + pauseMs;
         });
       });
 
@@ -5778,6 +7030,7 @@
       const fallbackFrom = (itemIdx) => {
         if (myRun !== ttsRunId || finished) return;
         clearTimeout(ttsItemTimer);
+        clearTimeout(ttsPauseTimer);
         NativeAudioEngine.stop();
         const startSeg = items[itemIdx] ? items[itemIdx].segIdx : 0;
         speakQueueWebSpeech(list.slice(startSeg), myRun, finishAll);
@@ -5788,11 +7041,13 @@
         clearTimeout(ttsItemTimer);
         if (idx >= items.length) { finishAll(); return; }
         const it = items[idx];
-        const accentLbl = it.lang === 'en-GB' ? '🇬🇧 Phát âm chuẩn Anh–Anh...' : '🇺🇸 Phát âm chuẩn Anh–Mỹ...';
+        const accentLbl = it.isSlow
+          ? (it.lang === 'en-GB' ? '🐢 Đọc chậm từng chữ (Anh–Anh)...' : '🐢 Đọc chậm từng chữ (Anh–Mỹ)...')
+          : (it.lang === 'en-GB' ? '🇬🇧 Phát âm chuẩn Anh–Anh...' : '🇺🇸 Phát âm chuẩn Anh–Mỹ...');
         setPikaState('speaking', it.isVi ? '🇻🇳 Giọng Việt chuẩn đang giảng...' : accentLbl);
         if (it.onStart) it.onStart();
         if (!it.isVi) {
-          WordHighlighter.startForAudio(audioEl, it.text, it.highlightEl, it.rate, it.lang);
+          WordHighlighter.startForAudio(audioEl, it.text, it.highlightEl, it.rate, it.lang, it.isSlow);
         } else {
           WordHighlighter.clear();
         }
@@ -5814,12 +7069,12 @@
           applySpeed();
         };
 
-        // Per-item anti-stall guard (2.2s): if Safari or cloud MP3 stalls without error, seamlessly fall back to instant Web Speech!
+        // Per-item anti-stall guard (2.5s): if Safari or cloud MP3 stalls without error, seamlessly fall back to instant Web Speech!
         ttsItemTimer = setTimeout(() => {
           if (myRun === ttsRunId && !finished && !itemStarted) {
             fallbackFrom(idx);
           }
-        }, 2200);
+        }, 2500);
 
         audioEl.onloadedmetadata = applySpeed;
         audioEl.onplay = applySpeed;
@@ -5830,7 +7085,12 @@
         audioEl.onended = () => {
           if (myRun !== ttsRunId) return;
           clearTimeout(ttsItemTimer);
-          playItem(idx + 1);
+          if (it.pauseAfterMs > 0 && idx + 1 < items.length) {
+            clearTimeout(ttsPauseTimer);
+            ttsPauseTimer = setTimeout(() => playItem(idx + 1), it.pauseAfterMs);
+          } else {
+            playItem(idx + 1);
+          }
         };
         audioEl.onerror = () => {
           if (myRun !== ttsRunId) return;
@@ -5855,8 +7115,45 @@
         }
       };
 
-      ttsWatchdog = setTimeout(finishAll, Math.min(60000, totalEstMs + 4500));
+      ttsWatchdog = setTimeout(finishAll, Math.min(120000, totalEstMs + 8000));
       runAfterSpeakerSwitch(() => playItem(0));
+    }
+
+    // Half-speed child-friendly slow-repeat builder: splits longer sentences into clear 2-3 word bite-sized chunks at ~0.48x-0.50x with gentle pauses so 7-year-old Lita can hear every ending sound & shadow along!
+    function buildSlowRepeatSegments(sentence, highlightEl = null, opts = {}) {
+      const clean = String(sentence || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const slowRate = opts.rate || 0.48;
+      const pauseMs = opts.pauseMs ?? 520;
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (words.length <= 3) {
+        return [{ text: clean, lang: state.accent, rate: slowRate, slow: true, highlightEl, pauseAfterMs: 360 }];
+      }
+      // Split naturally on punctuation first, then group into crisp 2-3 word chunks (never leaving a 1-word orphan)
+      const clauses = clean.split(/(?<=[,;:.!?])\s+/).filter(Boolean);
+      const chunks = [];
+      clauses.forEach(cl => {
+        const ws = cl.split(/\s+/).filter(Boolean);
+        let i = 0;
+        while (i < ws.length) {
+          const rem = ws.length - i;
+          const take = rem <= 3 ? rem : 2;
+          chunks.push(ws.slice(i, i + take).join(' '));
+          i += take;
+        }
+      });
+      const segs = chunks.map(ch => ({
+        text: ch,
+        lang: state.accent,
+        rate: slowRate,
+        slow: true,
+        highlightEl,
+        pauseAfterMs: pauseMs
+      }));
+      if (opts.includeFull) {
+        segs.push({ text: clean, lang: state.accent, rate: 0.50, slow: true, highlightEl, pauseAfterMs: 320 });
+      }
+      return segs;
     }
 
     // Play recorded child audio (same-origin blob:) at boosted loud volume (+7dB via Web Audio Compressor + Gain)
@@ -7635,23 +8932,24 @@
       }
       if (ev.isGood) {
         triggerPikaCelebrate(ev.score);
-        if (ev.focusIssue && !ev.isPerfect) {
-          speakQueue([
-            { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
-            { text: `Giỏi lắm ${name} ơi! Con đọc rất tốt rồi! Chỉ cần đọc rõ thêm từ này nữa là 100 điểm nhé:`, lang: 'vi-VN' },
-            { text: ev.focusIssue.word, lang: state.accent, rate: 0.76 }
-          ], opts.onEnd);
-        } else {
-          speakQueue([
-            { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
-            { text: `Xuất sắc ${name} ơi! Con đọc rất chuẩn! Pika khen con giỏi quá!`, lang: 'vi-VN' },
-            ...(opts.praiseEn === false ? [] : [{ text: 'Great job!', lang: state.accent }])
-          ], opts.onEnd);
-        }
+        scheduleAfterPikaShout(() => {
+          if (ev.focusIssue && !ev.isPerfect) {
+            speakQueue([
+              { text: `Giỏi lắm ${name} ơi! Con đọc rất tốt rồi! Chỉ cần đọc rõ thêm từ này nữa là 100 điểm nhé:`, lang: 'vi-VN' },
+              { text: ev.focusIssue.word, lang: state.accent, rate: 0.48, slow: true }
+            ], opts.onEnd);
+          } else {
+            speakQueue([
+              { text: `Xuất sắc ${name} ơi! Con đọc rất chuẩn! Pika khen con giỏi quá!`, lang: 'vi-VN' },
+              ...(opts.praiseEn === false ? [] : [{ text: 'Great job!', lang: state.accent }])
+            ], opts.onEnd);
+          }
+        });
         return;
       }
 
       // Not good yet -> clearly TELL the child WHERE it needs improvement and read the tricky word slowly!
+      recordComboMiss();
       const f = ev.focusIssue;
       const segs = [];
       if (f) {
@@ -7662,19 +8960,19 @@
         } else {
           segs.push({ text: `Cố lên ${name} ơi! Con đọc chưa rõ ở từ này nhé:`, lang: 'vi-VN' });
         }
-        segs.push({ text: f.word, lang: state.accent, rate: 0.72 });
+        segs.push({ text: f.word, lang: state.accent, rate: 0.48, slow: true, pauseAfterMs: 360 });
         if (ev.issues.length > 1) {
           const f2 = ev.issues[1];
           segs.push({ text: 'Và từ:', lang: 'vi-VN' });
-          segs.push({ text: f2.word, lang: state.accent, rate: 0.72 });
+          segs.push({ text: f2.word, lang: state.accent, rate: 0.48, slow: true, pauseAfterMs: 360 });
         }
         if (speakTargetOnFix && target && cleanText(target) !== cleanText(f.word)) {
-          segs.push({ text: 'Nghe cả câu mẫu rồi đọc lại nhé:', lang: 'vi-VN' });
-          segs.push({ text: target, lang: state.accent, rate: 0.78 });
+          segs.push({ text: 'Nghe Pika đọc chậm cả câu mẫu rồi đọc lại nhé:', lang: 'vi-VN' });
+          segs.push(...buildSlowRepeatSegments(target, null, { includeFull: true }));
         }
       } else {
         segs.push({ text: `Không sao đâu ${name} cố lên! Con nghe Pika đọc chậm lại rồi đọc theo nhé:`, lang: 'vi-VN' });
-        if (target) segs.push({ text: target, lang: state.accent, rate: 0.78 });
+        if (target) segs.push(...buildSlowRepeatSegments(target, null, { includeFull: true }));
       }
       speakQueue(segs, opts.onEnd);
     }
@@ -7790,12 +9088,12 @@
       const targetEl = $('speakTarget');
       if (state.teacherMode) {
         speakQueue([
-          { text: item.en, lang: state.accent, highlightEl: targetEl },
-          { text: `Nghĩa là: ${item.vi}. Nào, bé đọc chậm lại cùng Pika nhé!`, lang: 'vi-VN' },
-          { text: item.en, lang: state.accent, rate: 0.78, highlightEl: targetEl }
+          { text: item.en, lang: state.accent, rate: 0.58, slow: true, highlightEl: targetEl, pauseAfterMs: 300 },
+          { text: `Nghĩa là: ${item.vi}. Nào, bé nghe Pika đọc thật chậm rồi đọc theo nhé!`, lang: 'vi-VN' },
+          ...buildSlowRepeatSegments(item.en, targetEl, { includeFull: true })
         ]);
       } else {
-        speakText(item.en, null, null, targetEl);
+        speakQueue(buildSlowRepeatSegments(item.en, targetEl, { includeFull: true }));
       }
     };
     $('btnSpeakPrev').onclick = () => {
@@ -8286,9 +9584,9 @@ Return ONLY valid JSON:
       div.querySelector('.js-slow-chunks').onclick = () => {
         const segs = [
           { text: 'Lita nghe rồi nhẩm chậm từng cụm theo Pika nhé!', lang: 'vi-VN' },
-          ...chunks.map(c => ({ text: c, lang: state.accent, rate: 0.76, highlightEl: coachLineEl })),
-          { text: 'Cả câu đọc là:', lang: 'vi-VN' },
-          { text: coach.en, lang: state.accent, rate: 0.85, highlightEl: coachLineEl }
+          ...chunks.map(c => ({ text: c, lang: state.accent, rate: 0.48, slow: true, pauseAfterMs: 550, highlightEl: coachLineEl })),
+          { text: 'Ghép cả câu đọc chậm là:', lang: 'vi-VN' },
+          { text: coach.en, lang: state.accent, rate: 0.50, slow: true, highlightEl: coachLineEl }
         ];
         speakQueue(segs);
       };
@@ -8460,10 +9758,8 @@ Return ONLY valid JSON:
         const echoLineEl = div.querySelector('.js-echo-line');
         div.querySelector('.js-echo-speak').onclick = () => {
           speakQueue([
-            { text: 'Con nghe Pika đọc chậm rồi đọc theo nhé:', lang: 'vi-VN' },
-            { text: userEcho.en, lang: state.accent, rate: 0.72, highlightEl: echoLineEl },
-            { text: 'Đọc nhanh tự nhiên hơn:', lang: 'vi-VN' },
-            { text: userEcho.en, lang: state.accent, rate: 0.88, highlightEl: echoLineEl }
+            { text: 'Con nghe Pika đọc thật chậm rồi đọc theo nhé:', lang: 'vi-VN' },
+            ...buildSlowRepeatSegments(userEcho.en, echoLineEl, { includeFull: true })
           ]);
         };
         div.querySelector('.js-echo-repeat').onclick = () => {
@@ -8488,14 +9784,15 @@ Return ONLY valid JSON:
               addStars(2, true);
               setPikaState('celebrating', ev.badgeTitle, ev.summaryText);
               triggerPikaCelebrate(sc.score);
-              // After praising good reading, speak Pika's short contextual reply so conversation continues smoothly!
+              // After cartoon "PIKA PIKA PIKACHUUU!" + lightning bolts, speak praise & Pika's contextual reply!
               if (en) {
-                speakQueue([
-                  { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
-                  { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc đạt ${sc.score} điểm luôn! Và Pika đáp lại là:`, lang: 'vi-VN' },
-                  { text: en, lang: state.accent, highlightEl: botLineEl },
-                  ...(vi ? [{ text: vi, lang: 'vi-VN' }] : [])
-                ]);
+                scheduleAfterPikaShout(() => {
+                  speakQueue([
+                    { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc đạt ${sc.score} điểm luôn! Và Pika đáp lại là:`, lang: 'vi-VN' },
+                    { text: en, lang: state.accent, highlightEl: botLineEl },
+                    ...(vi ? [{ text: vi, lang: 'vi-VN' }] : [])
+                  ]);
+                });
               } else {
                 speakPronCoach(ev, { fullTarget: userEcho.en });
               }
@@ -8556,7 +9853,7 @@ Return ONLY valid JSON:
       if (!div || !fixEn) return;
       const fixLine = div.querySelector('.js-fix-line');
       const spkBtn = div.querySelector('.js-fix-speak');
-      if (spkBtn) spkBtn.onclick = () => speakText(fixEn, null, 0.82, fixLine);
+      if (spkBtn) spkBtn.onclick = () => speakQueue(buildSlowRepeatSegments(fixEn, fixLine, { includeFull: true }));
       const repBtn = div.querySelector('.js-fix-repeat');
       if (repBtn) {
         repBtn.onclick = () => {
@@ -8654,16 +9951,34 @@ Return ONLY valid JSON:
     }
 
     function renderSuggestions(list) {
-      $('chatSuggestions').innerHTML = list.map(s => `
-        <div class="sugg-item" style="border-radius:16px;padding:6px 10px;">
-          <button class="js-listen" type="button" title="Nghe cả câu gợi ý">🔊</button>
+      if (!list || !list.length) {
+        $('chatSuggestions').innerHTML = '';
+        return;
+      }
+      $('chatSuggestions').innerHTML = `
+        <div style="width:100%;font-size:11.5px;font-weight:900;color:#8D4E00;margin-bottom:2px;padding-left:2px;">💡 Gợi ý câu trả lời Tiếng Anh cho ${escapeHtml(childGreetingName())} (🔊 nghe chậm • 🎤 đọc theo chấm điểm):</div>
+      ` + list.map(s => `
+        <div class="sugg-item" style="border-radius:16px;padding:6px 9px;">
+          <button class="js-listen" type="button" title="Nghe Pika đọc chậm câu gợi ý">🔊</button>
           <div class="gloss-line" style="gap:3px;">${renderGlossHtml(s, true)}</div>
-          <button class="btn btn-primary btn-sm js-use" type="button" style="min-height:28px;padding:3px 9px;font-size:12px;">Gửi</button>
+          <button class="btn btn-mic btn-sm js-speak-sug" type="button" style="min-height:28px;padding:3px 8px;font-size:11.5px;" title="Bé tự đọc câu này để Pika chấm điểm">🎤 Đọc</button>
+          <button class="btn btn-primary btn-sm js-use" type="button" style="min-height:28px;padding:3px 8px;font-size:11.5px;">Gửi</button>
         </div>
       `).join('');
       $('chatSuggestions').querySelectorAll('.sugg-item').forEach((el, i) => {
         const sugLineEl = el.querySelector('.gloss-line');
-        el.querySelector('.js-listen').onclick = () => speakText(list[i], null, null, sugLineEl);
+        el.querySelector('.js-listen').onclick = () => speakQueue(buildSlowRepeatSegments(list[i], sugLineEl, { includeFull: true }));
+        el.querySelector('.js-speak-sug').onclick = () => {
+          VoiceEngine.start((spokenEn, audioUrl) => {
+            if (!spokenEn) {
+              setPikaState('idle', '⚡ Chưa nghe rõ', 'Pika chưa nghe rõ, bé bấm 🎤 Đọc nói to hơn một chút nhé!');
+              return;
+            }
+            const ev = evaluatePronunciation(list[i], spokenEn);
+            const sc = ev.res.score;
+            handleUserChat(spokenEn, audioUrl, sc, true, 'en');
+          }, { langMode: 'en' });
+        };
         el.querySelector('.js-use').onclick = () => handleUserChat(list[i], null, 95, true);
       });
     }
@@ -8700,7 +10015,7 @@ Return ONLY valid JSON:
           ...(coach.followEn ? [{ text: coach.followEn, lang: state.accent, highlightEl: replyLineEl }] : []),
           ...(coach.followVi ? [{ text: coach.followVi, lang: 'vi-VN' }] : []),
           { text: 'Câu vừa rồi nói bằng tiếng Anh là:', lang: 'vi-VN' },
-          { text: coach.en, lang: state.accent, rate: 0.82, highlightEl: coachLineEl }
+          ...buildSlowRepeatSegments(coach.en, coachLineEl, { includeFull: true })
         ], afterSpeak);
         return;
       }
@@ -8764,9 +10079,9 @@ Return ONLY valid JSON:
         setPikaState('speaking', '🎓 Pika hướng dẫn đọc Tiếng Anh!', `Nghe Pika đọc mẫu câu "${userEcho.en}", rồi bấm "🎤 Bé đọc theo & chấm điểm!" nhé!`);
         speakQueue([
           { text: 'Câu này tiếng Anh nói là:', lang: 'vi-VN' },
-          { text: userEcho.en, lang: state.accent, rate: 0.85, highlightEl: echoLineEl },
-          { text: 'Nghe Pika đọc chậm rồi đọc theo nhé:', lang: 'vi-VN' },
-          { text: userEcho.en, lang: state.accent, rate: 0.72, highlightEl: echoLineEl },
+          { text: userEcho.en, lang: state.accent, rate: 0.58, slow: true, highlightEl: echoLineEl, pauseAfterMs: 320 },
+          { text: 'Nghe Pika đọc thật chậm rồi đọc theo nhé:', lang: 'vi-VN' },
+          ...buildSlowRepeatSegments(userEcho.en, echoLineEl, { includeFull: false }),
           ...(userEcho.userTip ? [{ text: userEcho.userTip, lang: 'vi-VN' }] : []),
           { text: `Bây giờ ${childGreetingName()} bấm nút màu đỏ để đọc theo Pika chấm điểm nhé!`, lang: 'vi-VN' }
         ], () => {
@@ -8778,17 +10093,19 @@ Return ONLY valid JSON:
         });
       } else if (lang === 'en') {
         const segs = [];
+        let celebrated = false;
         if (realScore !== null && realScore >= 85 && !reply.userFixEn) {
+          celebrated = true;
           triggerPikaCelebrate(realScore);
-          segs.push({ text: 'Pika! Pika!', lang: state.accent, rate: 1.08 });
           segs.push({ text: `Giỏi quá! Con nói tốt lắm, đạt ${realScore} điểm!`, lang: 'vi-VN' });
         } else if (reply.userFixEn && realScore < 80) {
           segs.push({ text: `Gần đúng rồi, câu chuẩn hơn nên nói là:`, lang: 'vi-VN' });
-          segs.push({ text: reply.userFixEn, lang: state.accent, rate: 0.8 });
+          segs.push({ text: reply.userFixEn, lang: state.accent, rate: 0.52, slow: true });
         }
         segs.push({ text: reply.reply, lang: state.accent, highlightEl: replyLineEl });
         if (reply.vi) segs.push({ text: reply.vi, lang: 'vi-VN' });
-        speakQueue(segs, afterSpeak);
+        if (celebrated) scheduleAfterPikaShout(() => speakQueue(segs, afterSpeak));
+        else speakQueue(segs, afterSpeak);
       } else if (reply.vi) {
         speakQueue([
           { text: reply.reply, lang: state.accent, highlightEl: replyLineEl },
@@ -9354,9 +10671,9 @@ Return ONLY valid JSON:
         if (res.photoDescVi) segs.push({ text: res.photoDescVi, lang: 'vi-VN' });
         if (res.userEn) {
           segs.push({ text: 'Câu tiếng Anh cho bức ảnh này là:', lang: 'vi-VN' });
-          segs.push({ text: res.userEn, lang: state.accent, rate: 0.85, highlightEl: echoLineEl });
-          segs.push({ text: 'Nghe Pika đọc chậm rồi đọc theo nhé:', lang: 'vi-VN' });
-          segs.push({ text: res.userEn, lang: state.accent, rate: 0.72, highlightEl: echoLineEl });
+          segs.push({ text: res.userEn, lang: state.accent, rate: 0.58, slow: true, highlightEl: echoLineEl, pauseAfterMs: 320 });
+          segs.push({ text: 'Nghe Pika đọc thật chậm rồi đọc theo nhé:', lang: 'vi-VN' });
+          segs.push(...buildSlowRepeatSegments(res.userEn, echoLineEl, { includeFull: false }));
           if (res.userTip) segs.push({ text: res.userTip, lang: 'vi-VN' });
           segs.push({ text: `Bây giờ ${childGreetingName()} bấm nút màu đỏ để đọc theo Pika chấm điểm nhé!`, lang: 'vi-VN' });
         }
@@ -9650,10 +10967,9 @@ Return ONLY valid JSON:
           renderDictUnits();
         }
         addStars(3, true);
-        speakQueue([
-          { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
-          { text: `Giỏi quá ${childGreetingName()} ơi! Con viết đúng rồi!`, lang: 'vi-VN' }
-        ]);
+        scheduleAfterPikaShout(() => {
+          speakVi(`Giỏi quá ${childGreetingName()} ơi! Con viết đúng rồi!`);
+        });
       } else {
         $('dictFeedback').innerHTML = `Đáp án đúng (chạm từng chữ để nghe):<div class="gloss-line" style="justify-content:center;margin-top:8px;">${renderGlossHtml(target, true)}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">🇻🇳 ${escapeHtml(item.vi || '')}</div>`;
         setPikaState('idle', '✍️ Gần đúng rồi!', 'Cố lên bé nhé! Chữ màu xanh là đúng, màu đỏ là cần chú ý.');
@@ -9817,7 +11133,7 @@ Return ONLY valid JSON:
         const item = state.mistakes.find(x => x.key === key);
         if (!item) return;
 
-        card.querySelector('.js-m-hear').onclick = () => speakText(item.text, null, 0.78);
+        card.querySelector('.js-m-hear').onclick = () => speakText(item.text, null, 0.52);
 
         card.querySelector('.js-m-speak').onclick = () => {
           VoiceEngine.start((transcript) => {
@@ -9841,7 +11157,7 @@ Return ONLY valid JSON:
         card.querySelector('.js-m-type-toggle').onclick = () => {
           box.classList.toggle('open');
           if (box.classList.contains('open')) {
-            speakText(item.text, null, 0.78);
+            speakText(item.text, null, 0.52);
             inp.focus();
           }
         };
@@ -10186,9 +11502,9 @@ Return ONLY valid JSON:
         { text: L.qEn, lang: state.accent, rate: state.rate, highlightEl: $('tQuestionEn'), onStart: () => setTeacherActiveStep(1) },
         { text: `Câu hỏi nghĩa là: ${L.qVi}`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(1) },
         { text: `${L.explain} Tiếng Anh nói là:`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
-        { text: L.aEn, lang: state.accent, rate: 0.78, highlightEl: $('tAnswerEn'), onStart: () => setTeacherActiveStep(2) },
-        { text: 'Bé nhẩm chậm từng cụm theo Pika nhé!', lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
-        ...L.chunks.map(ch => ({ text: ch, lang: state.accent, rate: 0.72, highlightEl: $('tAnswerEn'), onStart: () => setTeacherActiveStep(2) })),
+        { text: L.aEn, lang: state.accent, rate: 0.58, slow: true, highlightEl: $('tAnswerEn'), pauseAfterMs: 320, onStart: () => setTeacherActiveStep(2) },
+        { text: 'Bé nhẩm thật chậm từng cụm theo Pika nhé!', lang: 'vi-VN', onStart: () => setTeacherActiveStep(2) },
+        ...L.chunks.map(ch => ({ text: ch, lang: state.accent, rate: 0.48, slow: true, pauseAfterMs: 550, highlightEl: $('tAnswerEn'), onStart: () => setTeacherActiveStep(2) })),
         { text: `Bây giờ đến lượt ${L.name} nhé! Bé bấm nút Micro màu đỏ bên dưới và trả lời Pika nào!`, lang: 'vi-VN', onStart: () => setTeacherActiveStep(3) }
       ];
       speakQueue(segments, () => setTeacherActiveStep(3));
@@ -10522,10 +11838,9 @@ Return ONLY valid JSON:
           renderAbcGrid();
           setPikaState('celebrating', `🎉 Đọc tốt (${best}/100)!`, `Xuất sắc ${childGreetingName()} ơi! Con đọc chữ "${item.letter}" (${item.word}) rõ và chuẩn lắm! +2 ⭐`);
           triggerPikaCelebrate(best, `🎉 Giỏi quá! Đọc chuẩn chữ ${item.letter}!`);
-          speakQueue([
-            { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
-            { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc chữ ${item.letter} rất chuẩn! Pika khen nhé!`, lang: 'vi-VN' }
-          ]);
+          scheduleAfterPikaShout(() => {
+            speakVi(`Giỏi quá ${childGreetingName()} ơi! Con đọc chữ ${item.letter} rất chuẩn! Pika khen nhé!`);
+          });
         } else {
           const ev = evaluatePronunciation(item.word, transcript, r1);
           const hint = getWordVietRead(item.word);
@@ -11261,11 +12576,12 @@ Return ONLY valid JSON:
               setPikaState('celebrating', `🎉 Đọc tốt (${ev.score}/100)!`, `${ev.summaryText} Pika đáp: "${item.reply}"`);
               triggerPikaCelebrate(ev.score);
               if (item.reply) {
-                speakQueue([
-                  { text: 'Pika! Pika!', lang: state.accent, rate: 1.08 },
-                  { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc chuẩn lắm!`, lang: 'vi-VN' },
-                  { text: item.reply, lang: state.accent }
-                ]);
+                scheduleAfterPikaShout(() => {
+                  speakQueue([
+                    { text: `Giỏi quá ${childGreetingName()} ơi! Con đọc chuẩn lắm!`, lang: 'vi-VN' },
+                    { text: item.reply, lang: state.accent }
+                  ]);
+                });
               } else {
                 speakPronCoach(ev, { fullTarget: item.en });
               }
@@ -12271,7 +13587,7 @@ Return ONLY valid JSON:
         hdrLoud.classList.toggle('active', true);
       }
       $('btnAccent').textContent = state.accent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US';
-      $('btnSpeed').textContent = state.rate === 0.8 ? '🐢 0.8x' : '🐇 1.0x';
+      $('btnSpeed').textContent = state.rate <= 0.55 ? '🐌 0.5x' : (state.rate <= 0.85 ? '🐢 0.75x' : '🐇 1.0x');
       $('btnMicMode').textContent = state.micMode === 'auto4s' ? '🐢 Chờ 4s' : '✋ Tự bấm dừng';
       $('btnMicMode').classList.toggle('active', state.micMode === 'auto4s');
     }
@@ -12324,7 +13640,7 @@ Return ONLY valid JSON:
     $('btnBgm').onclick = () => MusicEngine.toggle();
 
     $('btnSpeed').onclick = () => {
-      state.rate = state.rate === 0.8 ? 1.0 : 0.8;
+      state.rate = state.rate <= 0.55 ? 0.75 : (state.rate <= 0.85 ? 1.0 : 0.5);
       savePrefs();
       renderHeaderControls();
     };
@@ -12336,11 +13652,10 @@ Return ONLY valid JSON:
     };
 
     $('pikaAvatar').onclick = () => {
-      SFX.play('pika');
+      demoTierCursor = (demoTierCursor % 5) + 1;
       const greet = getTimeOfDayGreeting();
-      setPikaState('celebrating', '⚡ Pika yêu Lita!', `Pika Pika! ${greet.vi}`);
-      speakBilingual(`Pika Pika! ${greet.en} You are doing great, ${childGreetingName()}!`, `Pika yêu ${childGreetingName()} lắm! Tuệ Nhi học tiếng Anh giỏi quá đi!`);
-      setTimeout(() => setPikaState('idle'), 3600);
+      setPikaState('celebrating', `⚡ Biểu diễn Pikachu cấp x${demoTierCursor}/5!`, `Pika Pika! ${greet.vi} Đọc đúng liên tiếp để tự mở khóa đủ 5 cấp độ nhé!`);
+      triggerPikaCelebrate(100, `⚡ Pika biểu diễn cấp x${demoTierCursor}/5 tặng ${childGreetingName()}! ⚡`, { demoTier: demoTierCursor, force: true });
     };
 
     // Settings Modal + 2-Step Mic & STT Diagnostic Tester
@@ -12579,6 +13894,7 @@ Return ONLY valid JSON:
       savePrefs();
       renderHeaderControls();
       renderStats();
+      renderComboMissionBar();
       $('teacherNameQuick').value = state.childName;
       renderTeacherLesson();
       renderAbcFocus(false);
@@ -12783,6 +14099,7 @@ Return ONLY valid JSON:
       checkCompatBanner();
       renderHeaderControls();
       renderStats();
+      renderComboMissionBar();
       updateStarterBadge();
       updateChatHistoryBadge();
       $('teacherNameQuick').value = state.childName;
