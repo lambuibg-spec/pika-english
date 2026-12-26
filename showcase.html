@@ -295,8 +295,23 @@
       playSound('./assets/pika_voice_happy.mp3');
 
       timers.push(setTimeout(()=>{ ban.textContent = `💥 ${sh[2]} ra đòn: ${sh[3]}!`; }, 2000));
-      timers.push(setTimeout(()=>{ pHp.style.width='84%'; pHpT.textContent='HP 84% • Né cực ngầu!'; }, 3700));
-      timers.push(setTimeout(()=>{ ban.textContent = `⚡ PIKACHU BAY LÊN TRỜI TUNG ĐÒN: ${sh[6].toUpperCase()}!!`; stEl.classList.add('shake'); playSound(sh[5]==='ten_million' ? './assets/pika_voice_thunder.mp3' : './assets/pika_voice_spark.mp3'); }, 5000));
+      timers.push(setTimeout(()=>{ pHp.style.width='86%'; pHpT.textContent='HP 86% • Né siêu đỉnh!'; playSound('./assets/pika_voice_spark.mp3'); }, 3650));
+      const fStyles = [
+        ['sky_dive_zigzag',      '⚡ BAY ZÍC ZẮC ĐỈNH TRỜI BỔ NHÀO SẤM SÉT!'],
+        ['orbit_vortex',         '🌪️ BAY XOAY VÒNG TRÒN KHẮP SÂN PHÓNG BÃO SÉT!'],
+        ['double_team_teleport', '✨ ẢNH PHÂN THÂN 5 PIKACHU BAO VÂY PHÓNG ĐIỆN!'],
+        ['volt_tackle_ricochet', '☄️ XUNG KÍCH CẦU SÉT BẬT TƯỜNG 4 GÓC XUYÊN TÂM!'],
+        ['iron_tail_backflip',   '⚔️ BAY LỘN NHÀO 720° CHÉM ĐUÔI SẮT ÁNH BẠC!'],
+        ['electro_ball_barrage', '🔵 BAY HÌNH SỐ 8 NÉM 5 QUẢ CẦU ĐIỆN KHỔNG LỒ!'],
+        ['thunder_pillar_sky',   '🌩️ BAY LÊN TẦNG MÂY GỌI 5 CỘT SÉT TRỜI GIÁNG!'],
+        ['electroweb_slingshot', '🕸️ BẮN LƯỚI ĐIỆN BẬT LÒ XO BAY VỌT NỔ SÉT!'],
+        ['ten_million_rainbow',  '🌈 BAY GIỮA TRỜI PHÓNG 7 RỒNG SÉT 10 TRIỆU VÔN!'],
+        ['ground_dash_uppercut', '🥊 LƯỚT SẤM SÉT ĐẤM HẤT ĐỐI THỦ BAY LÊN TRỜI!']
+      ];
+      window._scSeq = (window._scSeq || 0) + 1;
+      const stPick = fStyles[(curIdx + window._scSeq * 3) % fStyles.length];
+      const fId = stPick[0], trail = [];
+      timers.push(setTimeout(()=>{ ban.textContent = `⚡ PI-KA-CHUUUUUU!! ${stPick[1]}`; stEl.classList.add('shake'); playSound('./assets/pika_voice_thunder.mp3'); }, 4950));
       timers.push(setTimeout(()=>{ stEl.classList.remove('shake'); eHp.style.width='0%'; eHp.className='hp-fill low'; eHpT.textContent='HP 0% • K.O!'; playSound('./assets/pika_voice_blastoff.mp3'); }, 7400));
       timers.push(setTimeout(()=>{ ko.classList.add('show'); ban.textContent = `🏆 K.O! PIKACHU CHIẾN THẮNG ${sh[2]}! ⭐`; playSound('./assets/pika_voice_happy.mp3'); }, 8100));
 
@@ -308,6 +323,7 @@
         if (el >= dur) return;
         frame++;
         const sw = stEl.clientWidth || 380, shH = stEl.clientHeight || 480;
+        const basePx = sw * 0.27, basePy = shH * 0.72;
         const g = bgCtx.createLinearGradient(0,0,0,bh*0.68);
         g.addColorStop(0, sh[7][0]); g.addColorStop(1, sh[7][1]);
         bgCtx.fillStyle = g; bgCtx.fillRect(0,0,bw,bh);
@@ -315,9 +331,9 @@
         fxCtx.clearRect(0,0,bw,bh);
 
         const pose = t < 2 ? 'wave' : (t < 5 ? 'charge' : (t < 8.1 ? 'shoot' : 'dance'));
-        updateRig(t, pose, sh[5] === 'iron_tail' && t >= 5 && t < 8.1);
+        updateRig(t, pose, (fId === 'iron_tail_backflip' || sh[5] === 'iron_tail') && t >= 5 && t < 8.1);
 
-        let pTx=0,pTy=0,pSc=1,eTx=0,eTy=0,eSc=1,eRot=0,eOp=1,eF='drop-shadow(0 0 18px #FF7043)';
+        let pTx=0,pTy=0,pSc=1,pRot=0,eTx=0,eTy=0,eSc=1,eRot=0,eOp=1,eF='drop-shadow(0 0 18px #FF7043)';
         if (t < 2) { pSc=0.3+Math.min(1,t/0.8)*0.72; eSc=pSc; pTy=-Math.abs(Math.sin(t*7))*14; eTy=-Math.abs(Math.sin(t*5))*12; }
         else if (t < 5) {
           eTx = -Math.sin(Math.min(1,(t-2)/1.5)*Math.PI)*28; eTy = -Math.sin((t-2)/3*Math.PI)*22;
@@ -330,20 +346,35 @@
             } else if (sh[4]==='ice_beam' || sh[4]==='blizzard') { drawBolt(fxCtx,bw*0.74,cy,cx,cy,32,3,'#00E5FF',4.5); }
             else { drawBolt(fxCtx,bw*0.74,cy,cx,cy,32,3,'#E040FB',4.5); }
           }
-          if (t > 3.1) pTy = -Math.sin(Math.min(1,(t-3.1)/1.4)*Math.PI)*(shH*0.24);
+          if (t > 3.0) { const jp=Math.min(1,(t-3.0)/1.5); pTy = -Math.sin(jp*Math.PI)*(shH*0.30); pRot = -jp*360; }
         } else if (t < 8.1) {
-          const p3=(t-5)/3.1; pTy=-(shH*0.25)-Math.sin(t*14)*10; pTx=sw*0.05; pSc=1.12;
-          const px=bw*0.28, py=bh*0.30, ex=bw*0.76, ey=bh*0.64;
-          const hx=px+(ex-px)*Math.min(1,p3*1.45), hy=py+(ey-py)*Math.min(1,p3*1.45);
-          if (sh[5]==='ten_million') { ['#FF1744','#FF9100','#FFD600','#00E676','#00E5FF','#2979FF','#E040FB'].forEach((c,i)=>drawBolt(fxCtx,px,py,hx,hy+(i-3)*14,36,4,c,3.0)); }
-          else { drawBolt(fxCtx,px,py,hx,hy,40,4,'#FFD600',5.2); drawBolt(fxCtx,px,py-12,hx,hy+12,32,3,'#40C4FF',3.2); }
+          const p3=(t-5)/3.1;
+          let nx=0.28, ny=0.28; pSc=1.14;
+          if (fId==='orbit_vortex'){ const a=p3*Math.PI*4-2.5; nx=0.50+Math.cos(a)*0.36; ny=0.44+Math.sin(a)*0.26; pRot=Math.cos(a)*28; }
+          else if (fId==='double_team_teleport'){ const sp=[[0.18,0.24],[0.80,0.24],[0.50,0.18],[0.20,0.58],[0.50,0.28]]; const s=sp[Math.min(4,Math.floor(p3*5))]; nx=s[0]; ny=s[1]; }
+          else if (fId==='volt_tackle_ricochet'){ const pts=[[0.16,0.70],[0.84,0.22],[0.16,0.26],[0.54,0.72],[0.76,0.56]]; const sg=Math.min(3,Math.floor(p3*4)), q=p3*4-sg; nx=pts[sg][0]+(pts[sg+1][0]-pts[sg][0])*q; ny=pts[sg][1]+(pts[sg+1][1]-pts[sg][1])*q; pRot=p3*720; }
+          else if (fId==='iron_tail_backflip'){ nx=0.20+Math.sin(p3*Math.PI)*0.56; ny=0.68-Math.sin(p3*Math.PI)*0.50; pRot=p3*720; }
+          else if (fId==='electro_ball_barrage'){ const a=p3*Math.PI*2; nx=0.44+Math.sin(a)*0.34; ny=0.30+Math.sin(a*2)*0.13; }
+          else if (fId==='thunder_pillar_sky'){ const l=Math.min(1,p3*3.2); nx=0.22+l*0.28; ny=0.68-l*0.48; }
+          else if (fId==='electroweb_slingshot'){ nx=0.36+Math.sin(p3*Math.PI)*0.28; ny=0.62-Math.sin(p3*Math.PI*0.85)*0.44; }
+          else if (fId==='ten_million_rainbow'){ nx=0.50; ny=0.26+Math.sin(t*10)*0.03; }
+          else if (fId==='ground_dash_uppercut'){ nx=p3<0.38?0.16+(p3/0.38)*0.48:0.64-((p3-0.38)/0.62)*0.20; ny=p3<0.38?0.70:0.70-Math.sin(((p3-0.38)/0.62)*Math.PI*0.85)*0.48; }
+          else { nx=0.18+Math.sin(p3*Math.PI*2.5)*0.32+p3*0.35; ny=0.62-Math.sin(p3*Math.PI)*0.44; }
+          pTx = nx*sw - basePx; pTy = ny*shH - basePy;
+          const px=nx*bw, py=ny*bh, ex=bw*0.76, ey=bh*0.64;
+          trail.push([px,py]); if(trail.length>20) trail.shift();
+          if(trail.length>2){ fxCtx.beginPath(); trail.forEach((pt,i)=>i?fxCtx.lineTo(pt[0],pt[1]):fxCtx.moveTo(pt[0],pt[1])); fxCtx.strokeStyle='#FFD600'; fxCtx.lineWidth=9; fxCtx.globalAlpha=0.55; fxCtx.stroke(); fxCtx.globalAlpha=1; }
+          if (fId==='ten_million_rainbow' || sh[5]==='ten_million') { ['#FF1744','#FF9100','#FFD600','#00E676','#00E5FF','#2979FF','#E040FB'].forEach((c,i)=>drawBolt(fxCtx,px,py,ex,ey+(i-3)*14,36,4,c,3.0)); }
+          else if (fId==='thunder_pillar_sky') { for(let k=0;k<5;k++) drawBolt(fxCtx,ex+(k-2)*36,bh*0.06,ex+(k-2)*36,ey+24,32,4,k%2?'#40C4FF':'#FFD600',4.2); }
+          else if (fId==='double_team_teleport') { [[bw*0.16,bh*0.24],[bw*0.82,bh*0.24],[bw*0.5,bh*0.18],[bw*0.2,bh*0.56]].forEach(([cx,cy])=>drawBolt(fxCtx,cx,cy,ex,ey,28,3,'#FFD600',3.2)); }
+          else { drawBolt(fxCtx,px,py,ex,ey,40,4,'#FFD600',5.2); drawBolt(fxCtx,px,py-12,ex,ey+12,32,3,'#40C4FF',3.2); }
           if (t > 5.4 && t < 7.5) { const hp=Math.max(0,Math.round((1-(t-5.4)/2)*100)); eHp.style.width=hp+'%'; eHp.className='hp-fill '+(hp<=25?'low':hp<=55?'mid':''); eHpT.textContent=hp>0?`HP ${hp}%`:'HP 0% • K.O!'; }
           if (t < 7.1) { eTx=(Math.random()-0.5)*20; eF=(frame%4<2)?'brightness(4) invert(0.85) drop-shadow(0 0 24px #FFD600)':'brightness(1.8) sepia(1)'; }
           else { const bp=Math.min(1,(t-7.1)/0.95); eTx=bp*(sw*0.32); eTy=-bp*(shH*0.55); eSc=Math.max(0.05,1-bp*0.92); eRot=bp*900; eOp=Math.max(0,1-bp*1.05); }
         } else {
           pTx=sw*0.24; pTy=-Math.abs(Math.sin(t*9.5))*30-6; pSc=1.24; eOp=0;
         }
-        pikaRig.style.transform=`translate3d(${pTx}px,${pTy}px,0) scale(${pSc})`;
+        pikaRig.style.transform=`translate3d(${pTx}px,${pTy}px,0) scale(${pSc}) rotate(${pRot}deg)`;
         enImg.style.transform=`translate3d(${eTx}px,${eTy}px,0) scale(${eSc}) rotate(${eRot}deg)`;
         enImg.style.opacity=eOp; enImg.style.filter=eF;
         raf = requestAnimationFrame(tick);

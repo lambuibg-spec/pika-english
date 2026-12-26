@@ -5786,7 +5786,7 @@
       apiKey: localStorage.getItem('pika_gemini_key') || '',
       aiModel: (() => {
         const saved = localStorage.getItem('pika_gemini_model') || '';
-        const allowed = ['gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.0-flash'];
+        const allowed = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
         return allowed.includes(saved) ? saved : 'gemini-flash-lite-latest';
       })(),
       stars: Number(localStorage.getItem('pika_stars') || 0),
@@ -6507,6 +6507,7 @@
         if (koEl) koEl.classList.remove('show');
         const banEl = $('arenaMoveBanner');
         if (banEl) banEl.className = 'arena-move-banner';
+        this._stopVoiceNode();
         ['pikaShoutAudio', 'pikaSfxAudio'].forEach(id => {
           const a = $(id);
           if (a) { try { a.pause(); a.currentTime = 0; } catch (_) {} }
@@ -6542,8 +6543,49 @@
         el.className = 'arena-move-banner show ' + cls;
       },
 
+      _voiceBufCache: {},
+      _voiceSrcNode: null,
+      _prefetchVoices() {
+        const urls = ['./assets/pika_voice_happy.mp3', './assets/pika_voice_spark.mp3', './assets/pika_voice_thunder.mp3', './assets/pika_voice_blastoff.mp3'];
+        urls.forEach(u => {
+          if (this._voiceBufCache[u]) return;
+          this._voiceBufCache[u] = 'loading';
+          fetch(u).then(r => r.arrayBuffer()).then(ab => {
+            SFX.unlock();
+            if (SFX.ctx && SFX.ctx.decodeAudioData) {
+              SFX.ctx.decodeAudioData(ab.slice(0), buf => { this._voiceBufCache[u] = buf; }, () => { delete this._voiceBufCache[u]; });
+            }
+          }).catch(() => { delete this._voiceBufCache[u]; });
+        });
+      },
+      _stopVoiceNode() {
+        if (this._voiceSrcNode) {
+          try { this._voiceSrcNode.stop(); } catch (_) {}
+          this._voiceSrcNode = null;
+        }
+      },
       _playVoiceClip(url, vol = 1.0) {
         if (!state.sfxEnabled) return;
+        this._stopVoiceNode();
+        SFX.unlock();
+        // Priority 1: Web Audio API decoded buffer with +6dB loudness boost (works 100% inside timers on iOS Safari & Chrome, crystal-clear "PIKA PIKA!" & "PI-KA-CHUUUU!!")
+        const cached = this._voiceBufCache[url];
+        if (cached && cached !== 'loading' && SFX.ctx) {
+          try {
+            if (SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
+            const src = SFX.ctx.createBufferSource();
+            src.buffer = cached;
+            const comp = SFX.ctx.createDynamicsCompressor();
+            comp.threshold.value = -14; comp.ratio.value = 4;
+            const gain = SFX.ctx.createGain();
+            gain.gain.value = Math.min(2.4, vol * 2.0);
+            src.connect(comp); comp.connect(gain); gain.connect(SFX.ctx.destination);
+            src.start(0);
+            this._voiceSrcNode = src;
+            return;
+          } catch (_) {}
+        }
+        // Priority 2: Direct HTMLAudioElement fallback
         const a = $('pikaShoutAudio');
         if (!a) return;
         try {
@@ -6901,55 +6943,197 @@
         ctx.restore();
       },
 
-      // Pikachu's Decisive Winning Finisher (Sky -> Direct Hit on Opponent during t=5.0..8.2s)
-      _drawPikaWinFinisher(ctx, bw, bh, pikaFx, prog, tSec) {
-        const px = bw * 0.28, py = bh * 0.24; // Pikachu airborne high in sky!
-        const ex = bw * 0.77, ey = bh * 0.62; // Opponent position
-        const hitX = px + (ex - px) * Math.min(1, prog * 1.45);
-        const hitY = py + (ey - py) * Math.min(1, prog * 1.45);
-        ctx.save();
+      // 10 DISTINCT PIKACHU FLIGHT PATHS & ELECTRIC ATTACK STYLES (Every battle flies & attacks COMPLETELY differently!)
+      FLIGHT_STYLES: [
+        { id: 'sky_dive_zigzag',      label: '⚡ BAY ZÍC ZẮC ĐỈNH TRỜI BỔ NHÀO SẤM SÉT!',     pose: 'shoot' },
+        { id: 'orbit_vortex',         label: '🌪️ BAY XOAY VÒNG TRÒN KHẮP SÂN PHÓNG BÃO SÉT!',  pose: 'shoot' },
+        { id: 'double_team_teleport', label: '✨ ẢNH PHÂN THÂN 5 PIKACHU BAO VÂY PHÓNG ĐIỆN!',  pose: 'shoot' },
+        { id: 'volt_tackle_ricochet', label: '☄️ XUNG KÍCH CẦU SÉT BẬT TƯỜNG 4 GÓC XUYÊN TÂM!', pose: 'shoot' },
+        { id: 'iron_tail_backflip',   label: '⚔️ BAY LỘN NHÀO 720° CHÉM ĐUÔI SẮT ÁNH BẠC!',    pose: 'iron_tail' },
+        { id: 'electro_ball_barrage', label: '🔵 BAY HÌNH SỐ 8 NÉM 5 QUẢ CẦU ĐIỆN KHỔNG LỒ!',   pose: 'shoot' },
+        { id: 'thunder_pillar_sky',   label: '🌩️ BAY LÊN TẦNG MÂY GỌI 5 CỘT SÉT TRỜI GIÁNG!',   pose: 'shoot' },
+        { id: 'electroweb_slingshot', label: '🕸️ BẮN LƯỚI ĐIỆN BẬT LÒ XO BAY VỌT NỔ SÉT!',      pose: 'shoot' },
+        { id: 'ten_million_rainbow',  label: '🌈 BAY GIỮA TRỜI PHÓNG 7 RỒNG SÉT 10 TRIỆU VÔN!', pose: 'shoot' },
+        { id: 'ground_dash_uppercut', label: '🥊 LƯỚT SẤM SÉT ĐẤM HẤT ĐỐI THỦ BAY LÊN TRỜI!',   pose: 'shoot' }
+      ],
 
-        // Golden aura around airborne Pikachu
-        const aura = ctx.createRadialGradient(px, py, 8, px, py, 78);
-        aura.addColorStop(0, 'rgba(255,255,255,0.95)');
-        aura.addColorStop(0.4, 'rgba(255,214,0,0.75)');
-        aura.addColorStop(1, 'transparent');
-        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(px, py, 78, 0, Math.PI * 2); ctx.fill();
-
-        if (pikaFx === 'ten_million') {
-          // Iconic 7-Color 10-Million-Volt Rainbow Thunderbolt!
-          const rCols = ['#FF1744', '#FF9100', '#FFD600', '#00E676', '#00E5FF', '#2979FF', '#E040FB'];
-          rCols.forEach((col, i) => {
-            const off = (i - 3) * 14;
-            this._drawBolt(ctx, px, py + off * 0.3, hitX, hitY + off, 36, 4, col, 3.0);
-          });
-        } else if (pikaFx === 'electroweb') {
-          // Giant glowing golden electric web trapping opponent + thunderbolt strike!
-          this._drawBolt(ctx, px, py, hitX, hitY, 34, 4, '#FFD600', 4.0);
-          if (prog > 0.35) {
-            ctx.strokeStyle = '#FFD600'; ctx.lineWidth = 3; ctx.shadowColor = '#FFD600'; ctx.shadowBlur = 14;
-            for (let r = 18; r <= 68; r += 16) {
-              ctx.beginPath(); ctx.arc(ex, ey, r, 0, Math.PI * 2); ctx.stroke();
-            }
-            for (let a = 0; a < 8; a++) {
-              const ang = (Math.PI * 2 * a) / 8 + tSec * 1.2;
-              ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(ang) * 72, ey + Math.sin(ang) * 72); ctx.stroke();
-            }
-          }
-        } else if (pikaFx === 'iron_tail') {
-          // Metallic silver slash waves + electric explosion
-          this._drawBolt(ctx, px, py, hitX, hitY, 28, 4, '#80D8FF', 4.2);
-          this._drawBolt(ctx, px, py - 10, hitX, hitY + 10, 24, 3, '#FFD600', 3.0);
+      // Compute Pikachu's live normalized flight position (nx in 0.08..0.88, ny in 0.14..0.78), rotation & scale for the active attack style!
+      _computePikaFlight(styleId, p3, tSec) {
+        let nx = 0.28, ny = 0.28, rot = 0, sc = 1.12;
+        if (styleId === 'sky_dive_zigzag') {
+          // 3 rapid lightning zigzags across screen -> high top-right dive!
+          if (p3 < 0.25) { const q = p3 / 0.25; nx = 0.18 + q * 0.36; ny = 0.65 - q * 0.44; rot = 22; }
+          else if (p3 < 0.50) { const q = (p3 - 0.25) / 0.25; nx = 0.54 - q * 0.36; ny = 0.21 + q * 0.12; rot = -22; }
+          else if (p3 < 0.72) { const q = (p3 - 0.50) / 0.22; nx = 0.18 + q * 0.54; ny = 0.33 - q * 0.17; rot = 28; }
+          else { const q = (p3 - 0.72) / 0.28; nx = 0.72 - q * 0.12; ny = 0.16 + q * 0.30; rot = -14; sc = 1.2; }
+        } else if (styleId === 'orbit_vortex') {
+          // Fast 2 full elliptical loops flying all around the entire arena!
+          const ang = p3 * Math.PI * 4 - Math.PI * 0.8;
+          nx = 0.50 + Math.cos(ang) * 0.36;
+          ny = 0.44 + Math.sin(ang) * 0.26;
+          rot = Math.cos(ang) * 28;
+          sc = 1.08 + Math.sin(ang) * 0.14;
+        } else if (styleId === 'double_team_teleport') {
+          // Instant electric teleports across 5 corners of the arena!
+          const spots = [[0.18, 0.24], [0.80, 0.24], [0.50, 0.18], [0.20, 0.58], [0.50, 0.28]];
+          const idx = Math.min(spots.length - 1, Math.floor(p3 * spots.length));
+          nx = spots[idx][0] + Math.sin(tSec * 24) * 0.02;
+          ny = spots[idx][1] + Math.cos(tSec * 24) * 0.02;
+          rot = (idx % 2 === 0 ? 12 : -12);
+          sc = 1.14;
+        } else if (styleId === 'volt_tackle_ricochet') {
+          // Pinball-like golden electric comet bouncing off all 4 walls before smashing straight through enemy!
+          const pts = [[0.16, 0.70], [0.84, 0.22], [0.16, 0.26], [0.54, 0.72], [0.76, 0.56]];
+          const seg = Math.min(3, Math.floor(p3 * 4));
+          const q = (p3 * 4) - seg;
+          nx = pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * q;
+          ny = pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * q;
+          rot = p3 * 720;
+          sc = 1.18;
+        } else if (styleId === 'iron_tail_backflip') {
+          // High acrobatic arc soaring RIGHT OVER the opponent doing a 720-degree somersault!
+          nx = 0.20 + Math.sin(p3 * Math.PI) * 0.56;
+          ny = 0.68 - Math.sin(p3 * Math.PI) * 0.50;
+          rot = p3 * 720;
+          sc = 1.15;
+        } else if (styleId === 'electro_ball_barrage') {
+          // Sweeping Figure-8 (∞) flight loop across the upper sky throwing 5 Electro Balls!
+          const a = p3 * Math.PI * 2;
+          nx = 0.44 + Math.sin(a) * 0.34;
+          ny = 0.30 + Math.sin(a * 2) * 0.13;
+          rot = Math.cos(a) * 20;
+          sc = 1.12;
+        } else if (styleId === 'thunder_pillar_sky') {
+          // Rockets straight up to the top center of the clouds!
+          const lift = Math.min(1, p3 * 3.2);
+          nx = 0.22 + lift * 0.28 + Math.sin(tSec * 8) * 0.05;
+          ny = 0.68 - lift * 0.48 + Math.sin(tSec * 12) * 0.02;
+          rot = Math.sin(tSec * 10) * 10;
+          sc = 1.16;
+        } else if (styleId === 'electroweb_slingshot') {
+          // Drops onto golden web trampoline then rockets super high across the sky!
+          if (p3 < 0.30) { const q = p3 / 0.30; nx = 0.22 + q * 0.16; ny = 0.62 + Math.sin(q * Math.PI) * 0.12; rot = -10; }
+          else { const q = (p3 - 0.30) / 0.70; nx = 0.38 + Math.sin(q * Math.PI) * 0.28; ny = 0.62 - Math.sin(q * Math.PI * 0.85) * 0.44; rot = 22 * Math.sin(q * Math.PI); sc = 1.18; }
+        } else if (styleId === 'ten_million_rainbow') {
+          // Ascends majestically to center sky surrounded by 7-color aura!
+          const lift = Math.min(1, p3 * 2.5);
+          nx = 0.24 + lift * 0.26;
+          ny = 0.66 - lift * 0.40 + Math.sin(tSec * 10) * 0.03;
+          rot = Math.sin(tSec * 7) * 8;
+          sc = 1.20;
         } else {
-          // Classic Massive 100,000V Thunderbolt / Volt Tackle beam!
-          this._drawBolt(ctx, px, py, hitX, hitY, 40, 4, '#FFD600', 5.2);
-          this._drawBolt(ctx, px, py - 14, hitX, hitY + 14, 32, 3, '#40C4FF', 3.2);
-          this._drawBolt(ctx, px, py + 14, hitX, hitY - 14, 32, 3, '#FFF59D', 2.8);
+          // ground_dash_uppercut: Super-fast lightning dash across ground, uppercuts enemy into sky, chases upward!
+          if (p3 < 0.38) { const q = p3 / 0.38; nx = 0.16 + q * 0.48; ny = 0.70 - Math.sin(q * Math.PI) * 0.06; rot = 24; }
+          else { const q = (p3 - 0.38) / 0.62; nx = 0.64 - q * 0.20; ny = 0.70 - Math.sin(q * Math.PI * 0.85) * 0.48; rot = -18; sc = 1.18; }
+        }
+        return { nx, ny, rot, sc };
+      },
+
+      // Render matching visual effects for all 10 diverse Pikachu flight & attack styles!
+      _drawPikaStyleAttack(ctx, bw, bh, styleId, px, py, ex, ey, prog, tSec) {
+        ctx.save();
+        // Glowing electric aura following Pikachu wherever it flies!
+        const aura = ctx.createRadialGradient(px, py, 8, px, py, 74);
+        aura.addColorStop(0, 'rgba(255,255,255,0.92)');
+        aura.addColorStop(0.42, 'rgba(255,214,0,0.72)');
+        aura.addColorStop(1, 'transparent');
+        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(px, py, 74, 0, Math.PI * 2); ctx.fill();
+
+        // Store electric flight trail behind Pikachu!
+        this._flightTrail.push({ x: px, y: py });
+        if (this._flightTrail.length > 22) this._flightTrail.shift();
+        if (this._flightTrail.length > 2) {
+          ctx.beginPath();
+          this._flightTrail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.strokeStyle = styleId === 'ten_million_rainbow' ? '#E040FB' : '#FFD600';
+          ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.shadowColor = '#FFD600'; ctx.shadowBlur = 18;
+          ctx.globalAlpha = 0.55; ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.globalAlpha = 1;
         }
 
-        // Massive impact shock explosion on opponent once bolt lands!
-        if (prog > 0.38) {
-          const blastR = 38 + Math.sin(tSec * 28) * 18 + prog * 48;
+        const hitX = px + (ex - px) * Math.min(1, prog * 1.5);
+        const hitY = py + (ey - py) * Math.min(1, prog * 1.5);
+
+        if (styleId === 'double_team_teleport') {
+          // Draw 4 glowing golden Pikachu afterimage clones around the arena all firing converging bolts!
+          const clones = [[bw*0.16, bh*0.24], [bw*0.82, bh*0.24], [bw*0.50, bh*0.18], [bw*0.20, bh*0.56]];
+          clones.forEach(([cx, cy], ci) => {
+            const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
+            g.addColorStop(0, 'rgba(255,245,157,0.9)'); g.addColorStop(0.55, 'rgba(255,214,0,0.55)'); g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
+            if (prog > 0.25) this._drawBolt(ctx, cx, cy, ex, ey, 28, 3, ci % 2 === 0 ? '#FFD600' : '#40C4FF', 3.0);
+          });
+        } else if (styleId === 'orbit_vortex') {
+          // Giant spinning electric vortex ring + 6 radial bolts!
+          ctx.strokeStyle = '#FFD600'; ctx.lineWidth = 5; ctx.shadowColor = '#40C4FF'; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.ellipse(bw*0.5, bh*0.44, bw*0.36, bh*0.26, 0, 0, Math.PI * 2); ctx.stroke();
+          for (let k = 0; k < 5; k++) {
+            const a = tSec * 6 + (Math.PI * 2 * k) / 5;
+            this._drawBolt(ctx, bw*0.5 + Math.cos(a)*bw*0.34, bh*0.44 + Math.sin(a)*bh*0.24, ex, ey, 32, 3, k % 2 === 0 ? '#FFD600' : '#00E5FF', 2.8);
+          }
+        } else if (styleId === 'volt_tackle_ricochet') {
+          // Blazing golden electric comet sphere encasing Pikachu + sparks!
+          const cg = ctx.createRadialGradient(px, py, 10, px, py, 92);
+          cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(0.35, '#FFD600'); cg.addColorStop(0.7, 'rgba(41,182,246,0.7)'); cg.addColorStop(1, 'transparent');
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(px, py, 92, 0, Math.PI * 2); ctx.fill();
+          this._drawBolt(ctx, px, py, ex, ey, 36, 4, '#FFD600', 4.6);
+        } else if (styleId === 'iron_tail_backflip') {
+          // Giant gleaming silver X-slash arcs + electric shockwaves!
+          for (let s = 0; s < 3; s++) {
+            const a = tSec * 9 + s * 2.1;
+            ctx.strokeStyle = '#E1F5FE'; ctx.lineWidth = 10; ctx.shadowColor = '#40C4FF'; ctx.shadowBlur = 22;
+            ctx.beginPath(); ctx.arc(ex, ey, 44 + s * 18, a, a + 1.4); ctx.stroke();
+          }
+          this._drawBolt(ctx, px, py, ex, ey, 30, 3, '#80D8FF', 3.8);
+        } else if (styleId === 'electro_ball_barrage') {
+          // 5 glowing Electro Balls hurtling in rapid succession from flying Pikachu into opponent!
+          for (let b = 0; b < 5; b++) {
+            const bp = Math.max(0, Math.min(1, prog * 1.9 - b * 0.22));
+            if (bp <= 0) continue;
+            const bx = px + (ex - px) * bp;
+            const by = py + (ey - py) * bp + Math.sin(bp * Math.PI) * ((b % 2 === 0 ? -1 : 1) * 38);
+            const r = 18 + b * 4;
+            const eg = ctx.createRadialGradient(bx, by, 3, bx, by, r * 1.6);
+            eg.addColorStop(0, '#FFFFFF'); eg.addColorStop(0.45, '#FFD600'); eg.addColorStop(0.8, '#00E5FF'); eg.addColorStop(1, 'transparent');
+            ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(bx, by, r * 1.6, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (styleId === 'thunder_pillar_sky') {
+          // Dark thunderclouds across top of sky + 5 massive vertical lightning pillars slamming down!
+          ctx.fillStyle = 'rgba(18,24,48,0.85)';
+          for (let c = 0; c < 6; c++) { ctx.beginPath(); ctx.arc(bw*(0.12 + c*0.16), bh*0.10, 56, 0, Math.PI * 2); ctx.fill(); }
+          for (let p = 0; p < 5; p++) {
+            const tx = ex + (p - 2) * 38;
+            this._drawBolt(ctx, tx + (Math.random()-0.5)*20, bh*0.08, tx, ey + 28, 34, 4, p % 2 === 0 ? '#FFD600' : '#40C4FF', 4.4);
+          }
+        } else if (styleId === 'electroweb_slingshot') {
+          // Golden electric web trampoline + giant web locking down opponent!
+          ctx.strokeStyle = '#FFD600'; ctx.lineWidth = 3.2; ctx.shadowColor = '#FFD600'; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.moveTo(bw*0.08, bh*0.68); ctx.quadraticCurveTo(bw*0.30, bh*0.80, bw*0.52, bh*0.68); ctx.stroke();
+          this._drawBolt(ctx, px, py, ex, ey, 34, 4, '#FFD600', 4.2);
+          if (prog > 0.30) {
+            for (let r = 20; r <= 78; r += 18) { ctx.beginPath(); ctx.arc(ex, ey, r, 0, Math.PI * 2); ctx.stroke(); }
+            for (let a = 0; a < 8; a++) { const ang = (Math.PI*2*a)/8 + tSec*1.5; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex+Math.cos(ang)*82, ey+Math.sin(ang)*82); ctx.stroke(); }
+          }
+        } else if (styleId === 'ten_million_rainbow') {
+          // 7 vivid Rainbow Dragon Lightning Bolts sweeping wide arcs across screen into opponent!
+          const rCols = ['#FF1744', '#FF9100', '#FFD600', '#00E676', '#00E5FF', '#2979FF', '#E040FB'];
+          rCols.forEach((col, i) => {
+            const mx = (px + ex) / 2 + Math.sin(tSec * 8 + i) * 70;
+            const my = (py + ey) / 2 + (i - 3) * 34;
+            this._drawBolt(ctx, px, py, mx, my, 26, 3, col, 3.2);
+            this._drawBolt(ctx, mx, my, hitX, hitY + (i - 3) * 10, 28, 3, col, 3.2);
+          });
+        } else {
+          // sky_dive_zigzag & ground_dash_uppercut: Multi-bolt high-voltage direct strike + sky shockwaves!
+          this._drawBolt(ctx, px, py, hitX, hitY, 42, 4, '#FFD600', 5.2);
+          this._drawBolt(ctx, px, py - 16, hitX, hitY + 14, 34, 3, '#40C4FF', 3.4);
+          this._drawBolt(ctx, px + 14, py, hitX - 12, hitY, 30, 3, '#FFF59D', 2.8);
+        }
+
+        // Huge electric impact explosion on opponent!
+        if (prog > 0.30) {
+          const blastR = 44 + Math.sin(tSec * 28) * 18 + prog * 54;
           const bg = ctx.createRadialGradient(ex, ey, 6, ex, ey, blastR);
           bg.addColorStop(0, '#FFFFFF');
           bg.addColorStop(0.35, '#FFD600');
@@ -7018,8 +7202,17 @@
           frameEl.style.boxShadow = `0 0 28px ${cfg.border || '#FFD600'}, 0 0 54px rgba(41,182,246,0.5), 0 18px 34px rgba(0,0,0,0.58)`;
         }
 
+        this._prefetchVoices();
+        this._flightTrail = [];
+        this._battleSeq = (this._battleSeq || 0) + 1;
+        // Pick a fresh flight/attack choreography for EVERY single battle (never repeats back-to-back!)
+        const styleIdx = cfg.pikaFx === 'ten_million'
+          ? ((this._battleSeq % 3 === 0) ? 8 : ((cfg.combo + this._battleSeq) % this.FLIGHT_STYLES.length))
+          : ((cfg.combo - 1 + this._battleSeq * 3) % this.FLIGHT_STYLES.length);
+        const attackStyle = this.FLIGHT_STYLES[styleIdx];
+        const dodgeStyle = (cfg.combo + this._battleSeq) % 4; // 0: high flip, 1: dash zig, 2: blink teleport, 3: electric shield
+
         if (this.mode === 'video') {
-          // Optional 10.6s authentic Pokémon anime battle-win video clip
           if (arenaEl) arenaEl.classList.add('anime-video-mode');
           if (vid) {
             vid.style.display = 'block';
@@ -7037,13 +7230,12 @@
               });
             }
           }
-          if (tagEl) tagEl.textContent = `🎬 PHIM ANIME GỐC • 10.6s`;
+          if (tagEl) { tagEl.style.display = ''; tagEl.textContent = `🎬 PHIM ANIME GỐC • 10.6s`; }
           if (toggleBtn) toggleBtn.textContent = '⚔️ Đấu 41 Con';
         } else {
-          // DEFAULT: FULL 10.5s 41-POKÉMON ANIME BATTLE ARENA!
           if (arenaEl) arenaEl.classList.remove('anime-video-mode');
           if (vid) { vid.pause(); vid.style.display = 'none'; }
-          if (tagEl) tagEl.textContent = `⚔️ #${cfg.id <= 40 ? cfg.id : cfg.combo} • ${cfg.typeBadge || '⚡ POKÉMON'} • 10.5s`;
+          if (tagEl) tagEl.style.display = 'none';
           if (toggleBtn) toggleBtn.textContent = '🎬 Clip Anime';
           if (pikaRig) pikaRig.style.opacity = '1';
           if (enemyImg) enemyImg.src = `./assets/pokemon_hd/${cfg.enemyId || '6'}.webp`;
@@ -7057,10 +7249,10 @@
         }
 
         // === 4-ACT 10.5-SECOND SOUND & CAPTION CHOREOGRAPHY ===
-        // ACT 1 (0.0s - 2.0s): Pokéball summon + Pikachu battle cry!
-        this._setCaption(`⚔️ PIKACHU đối đầu ${cfg.enemyName} (${cfg.enemyVi})!`);
-        this._setBanner(`⚪ Triệu hồi PIKACHU vs ${cfg.enemyName}!`, '');
-        this._playVoiceClip('./assets/pika_voice_happy.mp3', 0.95);
+        // ACT 1 (0.0s - 2.0s): "PIKA! PIKA!" battle cry + Pokéball summon!
+        this._setCaption(`⚡ PIKA! PIKA! Đối đầu ${cfg.enemyName} (${cfg.enemyVi})!`);
+        this._setBanner(`⚡ PIKA! PIKA! Triệu hồi đấu ${cfg.enemyName}!`, '');
+        this._playVoiceClip('./assets/pika_voice_happy.mp3', 1.0);
         SFX.playPokeballShake();
 
         // ACT 2 (2.0s - 4.9s): Opponent unleashes its CANON Signature Move!
@@ -7075,18 +7267,19 @@
             SFX.playThunderBoom(0.55);
           }
         });
-        this._after(3700, () => {
-          if (pikaHpFill) pikaHpFill.style.width = '84%';
-          if (pikaHpTxt) pikaHpTxt.textContent = 'HP 84% • Né cực ngầu!';
+        this._after(3650, () => {
+          if (pikaHpFill) pikaHpFill.style.width = '86%';
+          if (pikaHpTxt) pikaHpTxt.textContent = 'HP 86% • Né siêu đỉnh!';
+          this._playVoiceClip('./assets/pika_voice_spark.mp3', 0.92);
         });
 
-        // ACT 3 (5.0s - 8.1s): PIKACHU FLIES INTO THE SKY & UNLEASHES WINNING K.O. FINISHER!
-        this._after(5000, () => {
-          this._setCaption(`⚡ PIKACHU BAY LÊN TRỜI: ${cfg.pikaMoveEn.toUpperCase()} (${cfg.pikaMoveVi})!!`);
-          this._setBanner(`⚡ PIKACHU tung đòn quyết định: ${cfg.pikaMoveVi.toUpperCase()}!!`, 'pika-turn');
-          this._playVoiceClip(cfg.pikaFx === 'ten_million' ? './assets/pika_voice_thunder.mp3' : './assets/pika_voice_spark.mp3', 1.0);
-          SFX.playElectricZap(2.3, 0.88);
-          SFX.playThunderBoom(0.92);
+        // ACT 3 (5.0s - 8.1s): "PI-KA-CHUUUUUU!!" -> PIKACHU FLIES ALL OVER SCREEN & UNLEASHES UNIQUE ELECTRIC FINISHER!
+        this._after(4950, () => {
+          this._setCaption(`⚡ PI-KA-CHUUUUUU!! ${attackStyle.label}`);
+          this._setBanner(`⚡ PI-KA-CHUUUUUU!! ${cfg.pikaMoveVi.toUpperCase()}!!`, 'pika-turn');
+          this._playVoiceClip('./assets/pika_voice_thunder.mp3', 1.0);
+          SFX.playElectricZap(2.6, 0.92);
+          SFX.playThunderBoom(0.95);
           if (frameEl) frameEl.classList.add('shake');
         });
         this._after(6200, () => {
@@ -7157,16 +7350,18 @@
             let pikaPose = 'wave';
             if (tSec < 2.0) pikaPose = 'wave';
             else if (tSec < 5.0) pikaPose = 'charge';
-            else if (tSec < 8.1) pikaPose = (cfg.pikaFx === 'iron_tail') ? 'iron_tail' : 'shoot';
+            else if (tSec < 8.1) pikaPose = attackStyle.pose || 'shoot';
             else pikaPose = 'dance';
             PikaRigAnimator.update(tSec, pikaPose, {
-              ironTail: cfg.pikaFx === 'iron_tail' && pikaPose === 'iron_tail',
+              ironTail: (attackStyle.id === 'iron_tail_backflip' || cfg.pikaFx === 'iron_tail') && tSec >= 5.0 && tSec < 8.1,
               faceRight: pikaPose !== 'dance'
             });
 
             if (pikaRig && enemyImg) {
               const stageW = frameEl ? frameEl.clientWidth : 380;
               const stageH = frameEl ? frameEl.clientHeight : 480;
+              const basePx = stageW * 0.27;
+              const basePy = stageH * 0.72;
               let pTx = 0, pTy = 0, pScale = 1, pRot = 0, pOp = 1, pFilter = 'drop-shadow(0 0 18px rgba(255,214,0,0.92))';
               let eTx = 0, eTy = 0, eScale = 1, eRot = 0, eOp = 1, eFilter = `drop-shadow(0 0 18px ${cfg.border || '#FF7043'})`;
 
@@ -7189,21 +7384,46 @@
                   const moveProg = Math.min(1, (tSec - 2.3) / 2.0);
                   this._drawEnemyMoveFx(fxCtx, bw, bh, cfg.enemyFx, moveProg, tSec);
                 }
-                if (tSec > 3.1) {
-                  const jp = Math.min(1, (tSec - 3.1) / 1.4);
-                  pTy = -Math.sin(jp * Math.PI) * (stageH * 0.24);
-                  pTx = -Math.sin(jp * Math.PI) * 14;
-                  pRot = -Math.sin(jp * Math.PI) * 12;
+                if (tSec > 3.0) {
+                  const jp = Math.min(1, (tSec - 3.0) / 1.5);
+                  if (dodgeStyle === 0) {
+                    // High aerial backflip dodge!
+                    pTy = -Math.sin(jp * Math.PI) * (stageH * 0.34);
+                    pTx = Math.sin(jp * Math.PI) * (stageW * 0.16);
+                    pRot = -jp * 360;
+                  } else if (dodgeStyle === 1) {
+                    // Lightning dash right then vault high!
+                    pTx = Math.sin(jp * Math.PI * 2) * (stageW * 0.14);
+                    pTy = -Math.sin(jp * Math.PI) * (stageH * 0.26);
+                    pRot = Math.cos(jp * Math.PI * 2) * 18;
+                  } else if (dodgeStyle === 2) {
+                    // Rapid electric teleport flicker high into upper sky!
+                    pOp = (frame % 3 === 0) ? 0.35 : 1;
+                    pTy = -jp * (stageH * 0.32);
+                    pTx = (frame % 6 < 3 ? -12 : 24);
+                  } else {
+                    // Golden spherical electric barrier shield blocking enemy attack!
+                    pTy = -Math.sin(jp * Math.PI) * (stageH * 0.16);
+                    fxCtx.save();
+                    fxCtx.strokeStyle = '#FFD600'; fxCtx.lineWidth = 5; fxCtx.shadowColor = '#40C4FF'; fxCtx.shadowBlur = 20;
+                    fxCtx.beginPath(); fxCtx.arc(bw * 0.24, bh * 0.64, 72 + Math.sin(tSec * 25) * 6, 0, Math.PI * 2); fxCtx.stroke();
+                    fxCtx.restore();
+                  }
                 }
               } else if (tSec < 8.1) {
                 const p3 = (tSec - 5.0) / 3.1;
-                pTy = -(stageH * 0.26) - Math.sin(tSec * 14) * 10;
-                pTx = (stageW * 0.05) + Math.sin(p3 * Math.PI) * 18;
-                pScale = 1.12;
-                pRot = 8;
-                pFilter = 'brightness(1.22) drop-shadow(0 0 26px #FFD600) drop-shadow(0 0 44px #40C4FF)';
+                const fl = this._computePikaFlight(attackStyle.id, p3, tSec);
+                pTx = fl.nx * stageW - basePx;
+                pTy = fl.ny * stageH - basePy;
+                pScale = fl.sc;
+                pRot = fl.rot;
+                pFilter = 'brightness(1.25) drop-shadow(0 0 26px #FFD600) drop-shadow(0 0 46px #40C4FF)';
 
-                this._drawPikaWinFinisher(fxCtx, bw, bh, cfg.pikaFx, p3, tSec);
+                // Uppercut style launches enemy up into the air during Act 3!
+                const enemyLiftY = (attackStyle.id === 'ground_dash_uppercut' && p3 > 0.36 && tSec < 7.1) ? -Math.sin(Math.min(1, (p3 - 0.36) / 0.5) * Math.PI) * (stageH * 0.26) : 0;
+                const exCanvas = bw * 0.77;
+                const eyCanvas = bh * 0.64 + (enemyLiftY / Math.max(1, stageH)) * bh;
+                this._drawPikaStyleAttack(fxCtx, bw, bh, attackStyle.id, fl.nx * bw, fl.ny * bh, exCanvas, eyCanvas, p3, tSec);
 
                 if (tSec > 5.4 && tSec < 7.5 && enemyHpFill) {
                   const hpPct = Math.max(0, Math.round((1 - (tSec - 5.4) / 2.0) * 100));
@@ -7215,7 +7435,7 @@
                 if (tSec < 7.1) {
                   const zapFlash = (frame % 4 < 2);
                   eTx = (Math.random() - 0.5) * 20;
-                  eTy = (Math.random() - 0.5) * 14;
+                  eTy = enemyLiftY + (Math.random() - 0.5) * 14;
                   eFilter = zapFlash
                     ? 'brightness(4.2) contrast(2) invert(0.85) drop-shadow(0 0 26px #FFD600)'
                     : 'brightness(1.8) sepia(1) hue-rotate(15deg) drop-shadow(0 0 24px #40C4FF)';
@@ -8753,9 +8973,26 @@
     }
 
     function getGeminiModelChain(preferred) {
-      const defaults = ['gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.0-flash'];
+      const defaults = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
       const p = defaults.includes(preferred) ? preferred : defaults[0];
       return [p, ...defaults.filter(m => m !== p)];
+    }
+
+    function buildGeminiGenConfig(model, baseCfg) {
+      const cfg = { ...baseCfg };
+      // CRITICAL: Disable thinking tokens on Gemini 2.5+ models so voice transcription & JSON replies return in <0.6s and NEVER put thought text in parts[0]!
+      if (/gemini-2\.5|gemini-3/i.test(String(model || ''))) {
+        cfg.thinkingConfig = { thinkingBudget: 0 };
+      }
+      return cfg;
+    }
+
+    function extractGeminiReplyText(data) {
+      const parts = data?.candidates?.[0]?.content?.parts;
+      if (!Array.isArray(parts) || !parts.length) return '';
+      const nonThought = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('\n').trim();
+      if (nonThought) return nonThought;
+      return parts.filter(p => p && typeof p.text === 'string').map(p => p.text).join('\n').trim();
     }
 
     async function transcribeWithGeminiAudio(blob, mime, langMode = 'en') {
@@ -8786,7 +9023,7 @@
                   { text: promptTxt }
                 ]
               }],
-              generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+              generationConfig: buildGeminiGenConfig(model, { temperature: 0.1, responseMimeType: 'application/json' })
             })
           });
           if (!res.ok) {
@@ -8795,7 +9032,7 @@
             continue;
           }
           const data = await res.json();
-          const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const raw = extractGeminiReplyText(data);
           hadValidResponse = true;
           if (!raw) continue;
           const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
@@ -9048,8 +9285,16 @@
         // whereas getUserMedia mic works 100%! So automatically use PCM WAV -> Gemini AI (if Key) or Free Whisper AI (if no Key)!
         if (pref === 'auto') {
           if (Platform.isIOS || !this.isSupported() || Platform.isInApp) {
-            if (this.canRecordAudio()) {
-              this._startPcmMode(state.apiKey ? 'gemini-audio' : 'whisper');
+            if (state.apiKey && this.canRecordAudio()) {
+              this._startPcmMode('gemini-audio');
+              return;
+            }
+            if (!state.apiKey && !this.isSupported() && this.canRecordAudio()) {
+              this._startPcmMode('whisper');
+              return;
+            }
+            if (Platform.isInApp && !this.canRecordAudio()) {
+              this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
               return;
             }
             this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
@@ -9194,21 +9439,55 @@
 
           // Parallel MediaRecorder safety net for Gemini Audio (bulletproof fallback if iOS Safari ScriptProcessor outputs silence after TTS)
           if (targetMode === 'gemini-audio' && typeof MediaRecorder !== 'undefined') {
+            let rec = null;
+            const mime = pickSupportedAudioMime();
+            this.pcmBackupMime = mime;
             try {
-              const mime = pickSupportedAudioMime();
-              this.pcmBackupMime = mime;
-              const rec = mime
-                ? new MediaRecorder(this.mediaStream, { mimeType: mime })
-                : new MediaRecorder(this.mediaStream);
-              rec.ondataavailable = (ev) => {
-                if (ev.data && ev.data.size > 0) this.pcmBackupChunks.push(ev.data);
-              };
-              rec.start(250);
-              this.pcmBackupRecorder = rec;
+              rec = mime ? new MediaRecorder(this.mediaStream, { mimeType: mime }) : new MediaRecorder(this.mediaStream);
             } catch (_) {
-              this.pcmBackupRecorder = null;
+              try {
+                this.pcmBackupMime = '';
+                rec = new MediaRecorder(this.mediaStream);
+              } catch (_2) { rec = null; }
+            }
+            if (rec) {
+              try {
+                rec.ondataavailable = (ev) => {
+                  if (ev.data && ev.data.size > 0) this.pcmBackupChunks.push(ev.data);
+                };
+                rec.start(250);
+                this.pcmBackupRecorder = rec;
+              } catch (_) {
+                this.pcmBackupRecorder = null;
+              }
             }
           }
+          // Parallel AnalyserNode on the SAME pcmCtx (keeps live wave + VAD working on Safari without opening a second AudioContext!)
+          try {
+            const an = this.pcmCtx.createAnalyser();
+            an.fftSize = 256;
+            this.pcmSource.connect(an);
+            const buf = new Uint8Array(an.frequencyBinCount);
+            const meterTick = () => {
+              if (!this.active || this.finishing || !this.pcmCtx) return;
+              an.getByteTimeDomainData(buf);
+              let pk = 0;
+              for (let i = 0; i < buf.length; i++) {
+                const v = Math.abs(buf[i] - 128) / 128;
+                if (v > pk) pk = v;
+              }
+              if (pk > this.vadPeakMax) this.vadPeakMax = pk;
+              if (pk > 0.025) {
+                const pct = Math.min(100, Math.max(6, Math.round(pk * 300)));
+                $('liveMeterBar').style.width = pct + '%';
+                this.sawSound = true;
+                if (!this.vadHasSpeech) this.vadHasSpeech = true;
+                this.vadLastSpeechTs = Date.now();
+              }
+              this.meterRaf = requestAnimationFrame(meterTick);
+            };
+            this.meterRaf = requestAnimationFrame(meterTick);
+          } catch (_) {}
 
           this.pcmProcessor.onaudioprocess = (e) => {
             if (!this.active || this.finishing) return;
@@ -9661,7 +9940,7 @@
             };
             const t = setTimeout(finishRec, 650);
             backupRec.onstop = () => { clearTimeout(t); finishRec(); };
-            try { backupRec.stop(); } catch (_) { clearTimeout(t); finishRec(); }
+            try { if (typeof backupRec.requestData === 'function') backupRec.requestData(); backupRec.stop(); } catch (_) { clearTimeout(t); finishRec(); }
           });
         } else if (this.pcmBackupChunks.length) {
           backupBlob = new Blob(this.pcmBackupChunks, { type: backupMime });
@@ -9724,9 +10003,16 @@
               : (isVi
                 ? `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang nghe Tiếng Việt &amp; dịch sang Anh...</span>`
                 : `<span class="interim">⏳ Đã thu ${durSec}s giọng bé — Gemini AI đang phân tích...</span>`);
-            const aiRes = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
+            let aiRes = await transcribeWithGeminiAudio(sendBlob, sendMime, this.langMode);
             text = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
             detectedLang = (aiRes && typeof aiRes === 'object') ? (aiRes.lang || '') : '';
+            // Auto-rescue: if PCM WAV came back empty (common on iOS Safari after TTS) and we have a separate MediaRecorder MP4/WebM recording, retry immediately with backupBlob!
+            if (!text && sendBlob === wavBlob && backupBlob && backupBlob.size > 800) {
+              const bMime = backupMime || backupBlob.type || (Platform.isIOS ? 'audio/mp4' : 'audio/webm');
+              aiRes = await transcribeWithGeminiAudio(backupBlob, bMime, this.langMode);
+              text = (aiRes && typeof aiRes === 'object') ? (aiRes.text || '') : String(aiRes || '');
+              detectedLang = (aiRes && typeof aiRes === 'object') ? (aiRes.lang || '') : '';
+            }
             this.lastDetectedLang = detectedLang;
           } else {
             if (!WhisperLocal.pipe) {
@@ -10341,7 +10627,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+              generationConfig: buildGeminiGenConfig(model, { temperature: 0.7, responseMimeType: 'application/json' })
             })
           });
           if (!res.ok) {
@@ -10354,7 +10640,7 @@
             continue;
           }
           const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const raw = extractGeminiReplyText(data);
           const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
           return JSON.parse(cleaned);
         } catch (err) {
@@ -11400,6 +11686,87 @@ Return ONLY valid JSON:
       }
     }
 
+    // Gate that requires the child to ACTUALLY READ a sample/typed English sentence aloud and PASS pronunciation grading before sending & earning rewards!
+    function startSampleReadGate(targetSentence, sourceLineEl = null) {
+      const cleanTarget = String(targetSentence || '').trim();
+      if (!cleanTarget) return;
+      const chatBox = $('chatBox');
+      if (!chatBox) return;
+
+      // Remove any previous unfinished read-gate card to keep chat super clean
+      const oldGate = chatBox.querySelector('.js-read-gate-card');
+      if (oldGate) oldGate.remove();
+
+      const cleanRead = buildCleanVietReadLine(cleanTarget, '');
+      const card = document.createElement('div');
+      card.className = 'msg bot js-read-gate-card';
+      card.style.borderColor = '#FF5252';
+      card.style.background = 'linear-gradient(180deg, #FFF8F0 0%, #FFFDF5 100%)';
+      card.innerHTML = `
+        <div style="font-size:12.5px;font-weight:900;color:#C62828;margin-bottom:5px;">🎤 ${escapeHtml(childGreetingName())} phải đọc lại câu mẫu này đạt điểm tốt thì mới gửi được nhé!</div>
+        <div class="gloss-line js-gate-line" style="gap:3px;">${renderGlossHtml(cleanTarget, true)}</div>
+        ${cleanRead ? `<div class="coach-phonetic-line" style="margin-top:5px;">🗣️ Cách đọc: ${cleanRead.split(' • ').map(formatVietReadHtml).join(' • ')}</div>` : ''}
+        <div class="msg-meta" style="margin-top:7px;gap:6px;">
+          <button class="pill-btn btn-sm js-gate-listen" type="button" style="min-height:32px;padding:4px 10px;font-size:12px;">🔊 Nghe chậm câu mẫu</button>
+          <button class="btn btn-mic btn-sm js-gate-mic" type="button" style="min-height:34px;padding:5px 12px;font-size:12.5px;">🎤 Đọc lại &amp; chấm điểm để gửi!</button>
+        </div>
+        <div class="coach-practice-result js-gate-res" style="display:none;margin-top:7px;"></div>
+      `;
+      chatBox.appendChild(card);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const gateLineEl = card.querySelector('.js-gate-line');
+      const gateRes = card.querySelector('.js-gate-res');
+      const runMicAttempt = () => {
+        VoiceEngine.start((spokenEn, audioUrl) => {
+          if (!spokenEn) {
+            gateRes.style.display = 'block';
+            gateRes.innerHTML = `<div style="font-size:12.5px;font-weight:800;color:#C62828;">⚠️ Pika chưa nghe rõ giọng của ${escapeHtml(childGreetingName())}. Bấm nút đỏ đọc to rõ hơn để gửi câu này nhé!</div>`;
+            setPikaState('idle', '🎤 Đọc to hơn chút nhé!', `Bấm nút đỏ đọc lại câu "${cleanTarget}" cho đạt để gửi nhé!`);
+            return;
+          }
+          const ev = evaluatePronunciation(cleanTarget, spokenEn);
+          const sc = ev.res;
+          const stars = sc.stars ? '⭐'.repeat(sc.stars) : '💪';
+          const chips = sc.words.map(w => `<span class="word-chip ${w.status} tap-word" data-word="${escapeHtml(w.word)}">🔊 ${escapeHtml(w.word)}</span>`).join('');
+          if (ev.isGood) {
+            // PASSED! Remove gate card and send the verified spoken answer with REAL pronunciation score!
+            card.remove();
+            handleUserChat(cleanTarget, audioUrl, sc.score, true, 'en', { verifiedVoice: true });
+          } else {
+            // NOT PASSED YET -> Block sending & block rewards, pinpoint exact mistake and let child try again!
+            gateRes.style.display = 'block';
+            gateRes.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>🎯 Chưa đạt để gửi: <strong style="color:#C62828;">${sc.score}/100</strong> (cần đạt ≥ 75đ)</span>
+                <span>${stars}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin:3px 0;">Pika nghe: "${escapeHtml(spokenEn)}"</div>
+              <div class="word-chips" style="margin-top:4px;">${chips}</div>
+              ${renderPronCoachHtml(ev)}
+              <div style="font-size:12px;font-weight:900;color:#C62828;margin-top:5px;">🔁 Bấm "🎤 Đọc lại &amp; chấm điểm để gửi!" để đọc chuẩn rồi mới gửi được nhé!</div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            setPikaState('idle', `💪 Chưa đạt (${sc.score}/100) — Đọc lại nhé!`, ev.summaryText);
+            SFX.play('tryagain');
+            speakPronCoach(ev, { fullTarget: cleanTarget });
+          }
+        }, { langMode: 'en' });
+      };
+
+      card.querySelector('.js-gate-listen').onclick = () => speakQueue(buildSlowRepeatSegments(cleanTarget, gateLineEl, { includeFull: true }));
+      card.querySelector('.js-gate-mic').onclick = runMicAttempt;
+
+      // Speak the sample slowly first, then guide child to read it aloud!
+      setPikaState('speaking', '🎤 Đọc lại câu mẫu để gửi!', `Nghe Pika đọc chậm rồi ${childGreetingName()} bấm nút đỏ đọc đạt điểm tốt mới gửi được nhé!`);
+      speakQueue([
+        { text: `Nghe Pika đọc chậm rồi ${childGreetingName()} bấm nút màu đỏ đọc lại câu này thật chuẩn để gửi nhé:`, lang: 'vi-VN' },
+        ...buildSlowRepeatSegments(cleanTarget, gateLineEl, { includeFull: true })
+      ], () => {
+        if (state.handsFree && state.activeTab === 'chat' && card.isConnected) runMicAttempt();
+      });
+    }
+
     function renderSuggestions(list) {
       const titleEl = $('chatSuggestionsTitle');
       if (!list || !list.length) {
@@ -11409,39 +11776,32 @@ Return ONLY valid JSON:
       }
       if (titleEl) {
         titleEl.style.display = 'block';
-        titleEl.textContent = `💡 Gợi ý câu trả lời Tiếng Anh cho ${childGreetingName()} (🔊 nghe chậm • 🎤 đọc theo chấm điểm):`;
+        titleEl.textContent = `💡 Câu gợi ý cho ${childGreetingName()} (🔊 nghe chậm • bấm 🎤 Đọc để gửi — phải đọc đạt mới gửi được!):`;
       }
       $('chatSuggestions').innerHTML = list.map(s => `
         <div class="sugg-item" style="border-radius:16px;padding:6px 9px;">
           <button class="js-listen" type="button" title="Nghe Pika đọc chậm câu gợi ý">🔊</button>
           <div class="gloss-line" style="gap:3px;">${renderGlossHtml(s, true)}</div>
-          <button class="btn btn-mic btn-sm js-speak-sug" type="button" style="min-height:28px;padding:3px 8px;font-size:11.5px;" title="Bé tự đọc câu này để Pika chấm điểm">🎤 Đọc</button>
-          <button class="btn btn-primary btn-sm js-use" type="button" style="min-height:28px;padding:3px 8px;font-size:11.5px;">Gửi</button>
+          <button class="btn btn-mic btn-sm js-speak-sug" type="button" style="min-height:28px;padding:3px 9px;font-size:11.5px;" title="Bé phải đọc đạt câu này mới gửi được!">🎤 Đọc để gửi</button>
         </div>
       `).join('');
       $('chatSuggestions').querySelectorAll('.sugg-item').forEach((el, i) => {
         const sugLineEl = el.querySelector('.gloss-line');
         el.querySelector('.js-listen').onclick = () => speakQueue(buildSlowRepeatSegments(list[i], sugLineEl, { includeFull: true }));
-        el.querySelector('.js-speak-sug').onclick = () => {
-          VoiceEngine.start((spokenEn, audioUrl) => {
-            if (!spokenEn) {
-              setPikaState('idle', '⚡ Chưa nghe rõ', 'Pika chưa nghe rõ, bé bấm 🎤 Đọc nói to hơn một chút nhé!');
-              return;
-            }
-            const ev = evaluatePronunciation(list[i], spokenEn);
-            const sc = ev.res.score;
-            handleUserChat(spokenEn, audioUrl, sc, true, 'en');
-          }, { langMode: 'en' });
-        };
-        el.querySelector('.js-use').onclick = () => handleUserChat(list[i], null, 95, true);
+        el.querySelector('.js-speak-sug').onclick = () => startSampleReadGate(list[i], sugLineEl);
       });
     }
 
-    async function handleUserChat(text, audioUrl, forcedScore, forceEnglish = false, detectedLangHint = '') {
+    async function handleUserChat(text, audioUrl, forcedScore, forceEnglish = false, detectedLangHint = '', meta = null) {
       const clean = (text || '').trim();
       if (!clean) return;
 
       const lang = forceEnglish ? 'en' : detectChatLanguage(clean, detectedLangHint);
+      // NEVER award free points/celebration when a typed English sentence hasn't been read aloud! Require reading it aloud first!
+      if (lang === 'en' && meta && meta.fromTypedInput) {
+        startSampleReadGate(clean);
+        return;
+      }
       const mode = state.chatLangMode || 'auto';
       const afterSpeak = () => {
         if (state.handsFree && state.activeTab === 'chat') {
@@ -12067,7 +12427,7 @@ Return ONLY valid JSON:
                   { text: promptTxt }
                 ]
               }],
-              generationConfig: { temperature: 0.5, responseMimeType: 'application/json' }
+              generationConfig: buildGeminiGenConfig(model, { temperature: 0.5, responseMimeType: 'application/json' })
             })
           });
           if (!res.ok) {
@@ -12075,7 +12435,7 @@ Return ONLY valid JSON:
             continue;
           }
           const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const raw = extractGeminiReplyText(data);
           const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
           const parsed = JSON.parse(cleaned);
           if (parsed && (parsed.userEn || parsed.reply)) return parsed;
@@ -12245,7 +12605,7 @@ Return ONLY valid JSON:
     $('btnChatSend').onclick = () => {
       const val = $('chatInput').value;
       $('chatInput').value = '';
-      handleUserChat(val, null);
+      handleUserChat(val, null, null, false, '', { fromTypedInput: true });
     };
     $('chatInput').onkeydown = (e) => {
       if (e.key === 'Enter') $('btnChatSend').click();
