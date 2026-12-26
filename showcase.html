@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎬 Rạp Xem Trước 50+ Màn Phim Hoạt Hình Pikachu Thật &amp; Âm Thanh</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #18224A, #070A18 70%);
+      color: #FFFDF5; min-height: 100vh; padding: 14px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 20px; color: #FFD600; }
+    .sub { margin: 0 0 12px; font-size: 13px; color: #CFD8DC; }
+    .cinema-card {
+      position: relative; background: #0B1026; border: 3px solid #FFD600; border-radius: 22px;
+      padding: 12px; box-shadow: 0 0 34px rgba(255,214,0,0.4), 0 14px 36px rgba(0,0,0,0.6);
+      margin-bottom: 14px; overflow: hidden;
+    }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      background: linear-gradient(135deg, #FF1744, #FF9100, #FFD600); color: #FFF;
+      font-weight: 900; font-size: 15px; padding: 4px 14px; border-radius: 999px; border: 2px solid #FFF;
+    }
+    .title { font-size: 14px; font-weight: 800; color: #FFF59D; }
+    .video-box {
+      position: relative; width: 100%; max-width: 680px; margin: 0 auto;
+      aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000;
+      border: 2.5px solid #40C4FF; box-shadow: 0 0 24px rgba(64,196,255,0.45);
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .btn {
+      border: 2px solid #FFD600; background: #1B2552; color: #FFF; font-weight: 800;
+      font-size: 12.5px; padding: 7px 13px; border-radius: 12px; cursor: pointer;
+    }
+    .btn.primary { background: linear-gradient(135deg, #FF6D00, #FFD600); color: #2E1A00; border-color: #FFF; }
+    .btn:active { transform: scale(0.96); }
+    .sfx-bar {
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,214,0,0.35);
+      border-radius: 16px; padding: 10px; margin-bottom: 14px;
+    }
+    .sfx-bar h2 { margin: 0 0 8px; font-size: 14px; color: #FFF59D; }
+    .sfx-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .card {
+      text-align: left; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 14px; padding: 9px 10px; color: #FFF; cursor: pointer; transition: 0.12s;
+    }
+    .card:hover, .card.active { border-color: #FFD600; background: rgba(255,214,0,0.16); transform: translateY(-1px); }
+    .card.mile { border-color: #E040FB; background: rgba(224,64,251,0.16); }
+    .c-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; color: #FFD600; margin-bottom: 3px; }
+    .c-name { font-size: 12.5px; font-weight: 700; line-height: 1.3; color: #FFFDF5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎬 Rạp Xem Trước 50+ Màn Phim Hoạt Hình Pikachu Thật (30 Cảnh Chính Chủ + Vô Cực ∞)</h1>
+    <p class="sub">Bấm vào bất kỳ màn nào bên dưới để xem trực tiếp cảnh phim hoạt hình Pikachu thật bay lên trời, đánh nhau, bắn điện 100.000V / 10 Triệu Volt có đầy đủ tiếng gốc &amp; tiếng điện giật!</p>
+
+    <div class="cinema-card">
+      <div class="top-bar">
+        <span class="badge" id="curBadge">⚡ COMBO x2!</span>
+        <span class="title" id="curTitle">☁️ #2: PIKACHU BAY VỌT LÊN TRỜI XANH BỔ NHÀO BẮN ĐIỆN!</span>
+      </div>
+      <div class="video-box">
+        <video id="player" controls playsinline webkit-playsinline poster="./assets/pikachu_fly_3d.png"></video>
+      </div>
+      <div class="controls">
+        <button class="btn primary" onclick="playPrev()">⬅️ Màn trước</button>
+        <button class="btn primary" onclick="playNext()">Màn sau ➡️</button>
+        <button class="btn" onclick="playRandom()">🎲 Ngẫu nhiên 1-50</button>
+        <button class="btn" onclick="playInfinity()">♾️ Thử Vô Cực x51+</button>
+        <a class="btn" href="./index.html" style="text-decoration:none;">⚡ Về App Học Pika &amp; Lita</a>
+      </div>
+    </div>
+
+    <div class="sfx-bar">
+      <h2>🔊 Bấm nghe riêng từng clip Giọng Pikachu Hoạt Hình Thật &amp; Tiếng Điện Giật:</h2>
+      <div class="sfx-grid">
+        <button class="btn" onclick="playAud('./assets/pika_voice_happy.mp3')">⚡ Pika-Pikaaa! (Vui)</button>
+        <button class="btn" onclick="playAud('./assets/pika_voice_spark.mp3')">⚡ Điện rẹt rẹt + Pika-Pika!</button>
+        <button class="btn" onclick="playAud('./assets/pika_voice_thunder.mp3')">💥 PI-KA-CHUUUU!! + 100.000V</button>
+        <button class="btn" onclick="playAud('./assets/pika_voice_pokeball.mp3')">🔴 Quả cầu Pokéball bung mở</button>
+        <button class="btn" onclick="playAud('./assets/pika_voice_blastoff.mp3')">🚀 Đội Hỏa Tiễn bay lên trời!</button>
+        <button class="btn primary" onclick="playZapSynth()">⚡⚡ Tiếng Điện Giật Rẹt Rẹt 3 Lớp</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+  <audio id="aud" playsinline></audio>
+  <script>
+    const CLIPS = {
+      c01:'./assets/clips/c01_pika_sky_charizard.mp4', c02:'./assets/clips/c02_pika_pillar_sky.mp4',
+      c03:'./assets/clips/c03_pika_dash_fire.mp4',     c04:'./assets/clips/c04_charizard_clash.mp4',
+      c05:'./assets/clips/c05_fire_vs_volt_boom.mp4',  c06:'./assets/clips/c06_pika_win_smile.mp4',
+      c07:'./assets/clips/c07_pika_sky_eb_elec.mp4',   c08:'./assets/clips/c08_pika_irontail_elec.mp4',
+      c09:'./assets/clips/c09_pika_air_leap_elec.mp4', c10:'./assets/clips/c10_ten_million_volt.mp4',
+      c11:'./assets/clips/c11_rainbow_volt_hit.mp4',   c12:'./assets/clips/c12_mega_stadium_boom.mp4',
+      c13:'./assets/clips/c13_raichu_thunderbolt.mp4', c14:'./assets/clips/c14_raichu_sky_drop.mp4',
+      c15:'./assets/clips/c15_raichu_volt_clash.mp4',  c16:'./assets/clips/c16_raichu_electroweb.mp4',
+      c17:'./assets/clips/c17_raichu_rainbow_win.mp4', c18:'./assets/clips/c18_pika_happy_pet.mp4',
+      c19:'./assets/clips/c19_ep56_inkay_clash.mp4',   c20:'./assets/clips/c20_ep56_rocket_blast.mp4',
+      c21:'./assets/clips/c21_ep56_pika_spark.mp4',    c22:'./assets/clips/c22_pika_jump_mightyena.mp4',
+      c23:'./assets/clips/c23_pika_bolt_blast.mp4',    c24:'./assets/clips/c24_pika_vs_gengar.mp4',
+      c25:'./assets/clips/c25_pika_electroweb_charge.mp4', c26:'./assets/clips/c26_pika_pink_dynamax.mp4',
+      c27:'./assets/clips/c27_pika_vs_electrode.mp4',  c28:'./assets/clips/c28_gigantamax_pikachu.mp4',
+      c29:'./assets/clips/c29_pika_vs_heracross.mp4',  c30:'./assets/clips/c30_pika_sky_dive_bolt.mp4'
+    };
+    const ITEMS = [
+      [1,'c21','⚡ Pika-Pika phóng điện rẹt rẹt chào mừng'], [2,'c30','☁️ Bay vọt lên trời xanh bổ nhào bắn sét'],
+      [3,'c01','🐉 Bay lên trời đấu Rồng Lửa Charizard'], [4,'c20','🚀 100.000V đánh bay Đội Hỏa Tiễn lên trời'],
+      [5,'c07','⚡ Bay lên không phóng Cầu Điện đấu Electivire'], [6,'c13','⚡ Thunderbolt vàng rực đại chiến Raichu'],
+      [7,'c24','👻 Đại chiến Ma Tím Gengar & Cầu Bóng Tối'], [8,'c08','⚔️ Đuôi Sắt Ánh Bạc chém nổ bụi mù'],
+      [9,'c22','🦅 Nhảy bay nóc đấu trường đấu Mightyena'], [10,'c10','👑 MỐC x10: Siêu chiêu 10 Triệu Volt 7 sắc cầu vồng!'],
+      [11,'c02','🌩️ Cột Sét Vàng khổng lồ xuyên bầu trời'], [12,'c25','🕸️ Bay xẹt đuôi bắn Lưới Điện vàng rực'],
+      [13,'c14','⚡ Bay giữa không trung giáng sét nổ đất'], [14,'c03','🔥 Charizard hóa lửa rồng vs Pikachu lao xé gió'],
+      [15,'c29','☄️ Lao như sao băng sét đấu Bọ Cứng Heracross'], [16,'c19','💥 Thunderbolt đấu chiêu Psybeam nổ ầm'],
+      [17,'c09','🤸 Nhào lộn trên không tung Đuôi Sét'], [18,'c18','🥰 Pikachu cười tít mắt ^ ^ ăn mừng dễ thương'],
+      [19,'c27','💣 Đối đầu Quả Cầu Điện Electrode bắn sét'], [20,'c11','👑 MỐC x20: 7 Luồng Sét Cầu Vồng 10M Volt đập nổ tung!'],
+      [21,'c15','⚡ Xông thẳng đấu điện đối diện Raichu'], [22,'c23','⚡ Lao xé gió bắn cột tia sét khổng lồ'],
+      [23,'c26','💖 Hóa sức mạnh Khổng Lồ Dynamax Hồng-Vàng'], [24,'c16','🕸️ Lưới Điện sét vàng phủ kín đấu trường'],
+      [25,'c04','🐉 Chung kết Thế Giới: Charizard bão lửa vs Pikachu'], [26,'c17','🌈 Vụ nổ điện cầu vồng rực sáng chiến thắng'],
+      [27,'c12','💥 Sét nổ chấn động toàn sân vận động'], [28,'c06','🌟 Pikachu mỉm cười chiến thắng rực nắng cùng Ash'],
+      [29,'c05','🔥 Va chạm cực đại Lửa Đỏ vs Sét Vàng'], [30,'c28','👑 MỐC x30: Pikachu Khổng Lồ Gigantamax gầm vang trời!'],
+      [31,'c30','🌠 Bay xuyên 40 ngôi sao băng bắn sét'], [32,'c02','🌌 Cột sét Rồng Vàng xuyên Bắc Cực Quang'],
+      [33,'c07','❄️ Bão tuyết kim cương & Cầu Điện Băng'], [34,'c04','🌋 Đấu trường nham thạch tái đấu Charizard'],
+      [35,'c13','🎶 Đại hội Sấm Sét 7 màu cùng Raichu'], [36,'c10','🔮 Thiên hà 10 Triệu Volt 7 luồng sét vũ trụ'],
+      [37,'c20','🚀 Pháo hoa đánh bay Đội Hỏa Tiễn lên Sao Hỏa'], [38,'c25','🌸 Lưới Điện phép thuật giữa vườn hoa anh đào'],
+      [39,'c24','🎃 Đêm sao băng Halloween đấu Ma Tím Gengar'], [40,'c11','💎 MỐC x40: Vương miện Kim Cương 50 Triệu Volt!'],
+      [41,'c29','⚔️ Cú lao sao băng sét đại thắng Heracross'], [42,'c14','🌌 Bay lên ngân hà giáng sét cực quang'],
+      [43,'c08','⚔️ Đuôi Sắt băng kim cương xuyên bão tuyết'], [44,'c17','🎆 Siêu lễ hội pháo hoa điện cầu vồng'],
+      [45,'c05','🔥 Đại va chạm thiên hà Lửa Rồng vs Sét 7 sắc'], [46,'c23','🌌 Cơn bão sấm sét Bắc Cực Quang siêu tốc'],
+      [47,'c19','🚀 Siêu sét đánh tan Đội Hỏa Tiễn trên đỉnh núi'], [48,'c15','🏆 Cúp vàng Quán Quân Quả Cầu Sét Mặt Trời'],
+      [49,'c28','🟣 Gigantamax Pikachu 100 Triệu Volt rung Trái Đất'], [50,'c10','👑🌟 ĐẠI HUYỀN THOẠI #50: 1 TỶ VOLT CHÚC MỪNG LITA!!']
+    ];
+    let curId = 2;
+    function selectShow(num, autoPlay = true) {
+      curId = num;
+      const isInf = num > 50;
+      const row = isInf ? ITEMS[((num - 51) * 7 + 9) % 50] : ITEMS[num - 1];
+      document.getElementById('curBadge').textContent = isInf ? `♾️👑 VÔ CỰC x${num}!` : (num % 10 === 0 ? `👑 MỐC VÀNG x${num}!` : `🔥 COMBO x${num}! ⚡`);
+      document.getElementById('curTitle').textContent = (isInf ? `♾️ VÔ CỰC x${num}: ` : `#${num}/50: `) + row[2];
+      const v = document.getElementById('player');
+      v.src = CLIPS[row[1]];
+      v.load();
+      if (autoPlay) v.play().catch(() => {});
+      document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', Number(c.dataset.id) === row[0] && !isInf));
+    }
+    function playPrev() { selectShow(curId <= 1 ? 50 : curId - 1, true); }
+    function playNext() { selectShow(curId >= 50 ? 51 : curId + 1, true); }
+    function playRandom() { selectShow(Math.floor(Math.random() * 50) + 1, true); }
+    function playInfinity() { selectShow(51 + Math.floor(Math.random() * 50), true); }
+    function playAud(src) { const a = document.getElementById('aud'); a.pause(); a.src = src; a.currentTime = 0; a.play().catch(() => {}); }
+    function playZapSynth() {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ctx = new AC(), buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const now = ctx.currentTime, dur = 1.8, m = ctx.createGain();
+      m.gain.setValueAtTime(0.001, now); m.gain.linearRampToValueAtTime(0.5, now + 0.03); m.gain.exponentialRampToValueAtTime(0.001, now + dur); m.connect(ctx.destination);
+      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+      for (let t = 0; t < dur; t += 0.04) bp.frequency.setValueAtTime(1400 + Math.random() * 4000, now + t);
+      s.connect(bp); bp.connect(m); s.start(now); s.stop(now + dur);
+    }
+    document.getElementById('grid').innerHTML = ITEMS.map(([id, c, nm]) => `
+      <button class="card ${id % 10 === 0 ? 'mile' : ''}" data-id="${id}" onclick="selectShow(${id}, true)">
+        <div class="c-top"><span>${id % 10 === 0 ? '👑' : '🎬'} Màn #${id}</span><span>▶️ 9.5s</span></div>
+        <div class="c-name">${nm}</div>
+      </button>
+    `).join('');
+    selectShow(2, false);
+  </script>
+</body>
+</html>
