@@ -1620,16 +1620,16 @@
     .arena-ko-stamp {
       position: absolute;
       left: 50%;
-      top: 44%;
+      top: 30%;
       transform: translate(-50%, -50%) scale(0.35) rotate(-8deg);
       z-index: 8;
-      padding: 6px 14px;
-      border-radius: 16px;
+      padding: 5px 12px;
+      border-radius: 14px;
       background: linear-gradient(135deg, #FFD600, #FF6D00);
       color: #FFF;
-      border: 3px solid #FFF;
+      border: 2.5px solid #FFF;
       font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: 17px;
+      font-size: clamp(12.5px, 3.6vw, 16px);
       font-weight: 900;
       text-shadow: 0 2px 6px rgba(0,0,0,0.55);
       box-shadow: 0 0 28px rgba(255, 214, 0, 0.95), 0 8px 22px rgba(0,0,0,0.5);
@@ -5593,6 +5593,12 @@
       } catch (_) {
         return fallback;
       }
+    }
+
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
     }
 
     function todayKey(offsetDays = 0) {
