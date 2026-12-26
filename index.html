@@ -5781,7 +5781,18 @@
       })(),
       nativeAudioEnabled: localStorage.getItem('pika_native_audio') !== '0',
       micMode: localStorage.getItem('pika_mic_mode') || 'auto4s',
-      voiceEnginePref: localStorage.getItem('pika_voice_engine') || 'auto',
+      voiceEnginePref: (() => {
+        let v = localStorage.getItem('pika_voice_engine') || 'auto';
+        // One-time migration on iOS: never leave iPhone trapped on silent Apple STT or dead locked gemini-audio!
+        if (Platform.isIOS && localStorage.getItem('pika_voice_mig_ios_v2') !== '1') {
+          v = 'auto';
+          try {
+            localStorage.setItem('pika_voice_engine', 'auto');
+            localStorage.setItem('pika_voice_mig_ios_v2', '1');
+          } catch (_) {}
+        }
+        return v;
+      })(),
       handsFree: false,
       sfxEnabled: localStorage.getItem('pika_sfx') !== '0',
       vietReadEnabled: localStorage.getItem('pika_viet_read') !== '0',
@@ -8853,16 +8864,28 @@
       return out;
     }
 
-    // Encode 16kHz Float32 PCM into standard WAV Blob with Smart Auto-Gain Normalization (playable on 100% iOS Safari / Android / PC + Gemini API)
-    function encodeWav16k(samples) {
-      const len = samples.length;
+    // Normalize 16kHz Float32 PCM cleanly up to loud 92% peak so soft child voices on iPhone are NEVER treated as silence by Whisper or WAV playback!
+    function normalizePcm16k(samples) {
+      if (!samples || !samples.length) return new Float32Array(0);
       let maxAbs = 0;
-      for (let i = 0; i < len; i++) {
+      for (let i = 0; i < samples.length; i++) {
         const a = samples[i] < 0 ? -samples[i] : samples[i];
         if (a > maxAbs) maxAbs = a;
       }
-      // Boost speech cleanly up to loud 94% peak so playback & transcription are super clear
-      const gain = (maxAbs > 0.004 && maxAbs < 0.7) ? Math.min(10.0, 0.94 / maxAbs) : 1.0;
+      if (maxAbs <= 0.002 || maxAbs >= 0.72) return samples;
+      const gain = Math.min(12.0, 0.92 / maxAbs);
+      const out = new Float32Array(samples.length);
+      for (let i = 0; i < samples.length; i++) {
+        const v = samples[i] * gain;
+        out[i] = v > 1 ? 1 : (v < -1 ? -1 : v);
+      }
+      return out;
+    }
+
+    // Encode 16kHz Float32 PCM into standard WAV Blob with Smart Auto-Gain Normalization (playable on 100% iOS Safari / Android / PC + Gemini API)
+    function encodeWav16k(samples) {
+      const norm = normalizePcm16k(samples);
+      const len = norm.length;
 
       const buffer = new ArrayBuffer(44 + len * 2);
       const view = new DataView(buffer);
@@ -8882,7 +8905,7 @@
       view.setUint32(40, len * 2, true);
       let off = 44;
       for (let i = 0; i < len; i++) {
-        const s = Math.max(-1, Math.min(1, samples[i] * gain));
+        const s = Math.max(-1, Math.min(1, norm[i]));
         view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
         off += 2;
       }
@@ -8952,8 +8975,9 @@
 
       async transcribe(samples16k) {
         if (!samples16k || samples16k.length < 3200) return '';
+        const boosted = normalizePcm16k(samples16k);
         const pipe = await this.load();
-        const out = await pipe(samples16k, {
+        const out = await pipe(boosted, {
           chunk_length_s: 15,
           stride_length_s: 2,
           return_timestamps: false
@@ -9157,8 +9181,8 @@
       return parts.filter(p => p && typeof p.text === 'string').map(p => p.text).join('\n').trim();
     }
 
-    // Normalize non-WAV MediaRecorder blobs (especially iOS Safari audio/mp4 which Gemini REST inline_data rejects with HTTP 400!) into standard 16kHz PCM WAV
-    async function decodeBlobToWav16k(blob) {
+    // Decode any MediaRecorder Blob (audio/mp4 on iOS Safari, audio/webm on Chrome) into 16kHz Float32 PCM samples (reused by both WhisperLocal & Gemini WAV!)
+    async function decodeBlobToSamples16k(blob) {
       if (!blob || blob.size < 200) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -9180,12 +9204,19 @@
         const ch0 = audioBuf.getChannelData(0);
         const samples16k = downsampleTo16k([ch0], audioBuf.sampleRate || 48000);
         if (!samples16k || samples16k.length < 1600) return null;
-        return encodeWav16k(samples16k);
+        return samples16k;
       } catch (_) {
         return null;
       } finally {
         if (ctx) { try { ctx.close(); } catch (_) {} }
       }
+    }
+
+    // Normalize non-WAV MediaRecorder blobs (especially iOS Safari audio/mp4 which Gemini REST inline_data rejects with HTTP 400!) into standard 16kHz PCM WAV
+    async function decodeBlobToWav16k(blob) {
+      const samples16k = await decodeBlobToSamples16k(blob);
+      if (!samples16k) return null;
+      return encodeWav16k(samples16k);
     }
 
     function normalizeGeminiAudioMime(mime) {
@@ -9534,9 +9565,12 @@
         }
 
         const rawPref = (opts && opts.forceEngine) ? opts.forceEngine : (state.voiceEnginePref || 'auto');
-        // If Gemini API Key already returned 402 (depleted) / 401 / 403 in this session, NEVER keep looping into dead Gemini Audio — auto-switch to Free Direct Mic (stt) or Free Whisper!
+        // If Gemini API Key already returned 402 (depleted) / 401 / 403 in this session, NEVER loop into dead Gemini Audio!
+        // On iOS Safari, Apple webkitSpeechRecognition is frequently silent for English in Vietnam, whereas getUserMedia + WhisperLocal works 100% on real mic waves!
         const pref = (rawPref === 'gemini-audio' && this._sessionGeminiKeyBroken)
-          ? (this.isSupported() && !Platform.isInApp ? 'stt' : (this.langMode === 'en' ? 'whisper' : 'stt'))
+          ? (Platform.isIOS && this.langMode !== 'vi' && this.canRecordAudio()
+            ? 'whisper'
+            : (this.isSupported() && !Platform.isInApp ? 'stt' : (this.langMode !== 'vi' ? 'whisper' : 'stt')))
           : rawPref;
 
         // Explicit browser direct STT override (e.g. one-tap rescue button when Gemini Key is expired/offline)
@@ -9574,11 +9608,24 @@
         }
 
         // Special routing for Bilingual Auto (EN+VI) and Vietnamese speech modes:
-        // Prefer Gemini AI Audio ONLY when API Key is healthy; otherwise seamlessly run Free Direct Browser Mic (stt) with 1-tap EN/VI switcher!
+        // 1. Prefer Gemini AI Audio when API Key is healthy (listens to BOTH English & Vietnamese in 1 tap!).
+        // 2. When Gemini Key is unavailable/depleted (402):
+        //    - On iOS Safari in 'auto' mode, Apple webkitSpeechRecognition for English stays silent on VN devices -> use real getUserMedia + Free Whisper AI for English, with 1-tap button to switch to Vietnamese (vi-VN)!
+        //    - For explicit Vietnamese ('vi') or Desktop/Android Chrome -> use browser STT (vi-VN / en) with 1-tap switcher!
         if (isAuto || isVi) {
           const preferGeminiBilingual = state.apiKey && this.canRecordAudio() && !this._sessionGeminiKeyBroken && (isAuto || pref !== 'stt' || Platform.isIOS || Platform.isEdge || Platform.isInApp);
           if (preferGeminiBilingual) {
             this._startPcmMode('gemini-audio');
+            return;
+          }
+          if (isAuto && Platform.isIOS && this.canRecordAudio()) {
+            const sw = $('liveSttLangSwitch');
+            if (sw) {
+              sw.style.display = 'flex';
+              if ($('btnLiveSttEn')) $('btnLiveSttEn').classList.add('active');
+              if ($('btnLiveSttVi')) $('btnLiveSttVi').classList.remove('active');
+            }
+            this._startPcmMode('whisper');
             return;
           }
           if (this.isSupported() && !Platform.isInApp) {
@@ -9647,8 +9694,8 @@
         }
 
         // 4. Smart Auto Mode:
-        // On iPhone/iPad (iOS Safari/Chrome/PWA), use PCM WAV -> Gemini AI when API Key is healthy;
-        // if no Key (or Key broken), gracefully use Safari Web Speech STT if supported, otherwise Free Whisper AI!
+        // On iPhone/iPad (iOS Safari/Chrome/PWA), Apple webkitSpeechRecognition frequently stays silent for English on VN devices,
+        // whereas getUserMedia real mic works 100%! Use Gemini AI when Key is healthy, otherwise ALWAYS use Free On-Device Whisper AI (0 VND, real mic waveform)!
         if (pref === 'auto') {
           if (Platform.isInApp && !this.canRecordAudio()) {
             this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
@@ -9659,7 +9706,7 @@
               this._startPcmMode('gemini-audio');
               return;
             }
-            if (!this.isSupported() && this.canRecordAudio()) {
+            if (this.canRecordAudio()) {
               this._startPcmMode('whisper');
               return;
             }
@@ -9667,7 +9714,6 @@
               this._showDiag('⚠️ Không truy cập được Micro! Nếu đang mở trong <strong>Zalo / Facebook</strong>, hãy bấm <strong>⋮ / Chia sẻ → Mở bằng Safari / Chrome</strong> nhé!');
               return;
             }
-            // Fall through cleanly to native Safari/browser Web Speech STT below!
           }
         }
 
@@ -9806,8 +9852,8 @@
           this.pcmGain = this.pcmCtx.createGain();
           this.pcmGain.gain.value = 0; // Silent output so no speaker feedback, keeps iOS Safari processing!
 
-          // Parallel MediaRecorder safety net for Gemini Audio (bulletproof fallback if iOS Safari ScriptProcessor outputs silence after TTS)
-          if (targetMode === 'gemini-audio' && typeof MediaRecorder !== 'undefined') {
+          // Parallel MediaRecorder safety net for BOTH Gemini Audio AND Free Whisper AI (bulletproof fallback if iOS Safari ScriptProcessor outputs silence after TTS!)
+          if ((targetMode === 'gemini-audio' || targetMode === 'whisper') && typeof MediaRecorder !== 'undefined') {
             let rec = null;
             const mime = pickSupportedAudioMime();
             this.pcmBackupMime = mime;
@@ -10319,11 +10365,30 @@
         // Release PCM graph, close AudioContext & FULLY stop mic tracks so iOS/iPadOS immediately restores 100% MAX loudspeaker volume!
         this._stopStream(true);
 
-        const samples16k = downsampleTo16k(chunksCopy, srcRate);
-        const pcmDurSec = samples16k.length / 16000;
+        let samples16k = downsampleTo16k(chunksCopy, srcRate);
+        let pcmDurSec = samples16k.length / 16000;
         const elapsedSec = Math.max(0.1, (Date.now() - this.vadStartTs) / 1000);
-        const peakPct = Math.min(100, Math.round(peakMax * 320));
-        const pcmHealthy = samples16k.length >= 3200 && peakMax > 0.0015;
+        let peakPct = Math.min(100, Math.round(peakMax * 320));
+        let pcmHealthy = samples16k.length >= 3200 && peakMax > 0.0015;
+
+        // CRITICAL iOS SAFARI RESCUE FOR WHISPER & WAV:
+        // If ScriptProcessor outputted silence or 0 samples after TTS playback, decode the parallel MediaRecorder backupBlob into clean 16kHz Float32 PCM!
+        if (!pcmHealthy && backupBlob && backupBlob.size > 800) {
+          const rescuedSamples = await decodeBlobToSamples16k(backupBlob);
+          if (rescuedSamples && rescuedSamples.length >= 3200) {
+            let rPeak = 0;
+            for (let i = 0; i < rescuedSamples.length; i++) {
+              const av = rescuedSamples[i] < 0 ? -rescuedSamples[i] : rescuedSamples[i];
+              if (av > rPeak) rPeak = av;
+            }
+            if (rPeak > 0.001) {
+              samples16k = rescuedSamples;
+              pcmDurSec = samples16k.length / 16000;
+              peakPct = Math.min(100, Math.round(rPeak * 320));
+              pcmHealthy = true;
+            }
+          }
+        }
         const wavBlob = samples16k.length >= 1600 ? encodeWav16k(samples16k) : null;
 
         // Pick best audio payload: prefer normalized 16kHz WAV, or automatically rescue with MediaRecorder MP4/WebM if iOS ScriptProcessor output silence!
@@ -10422,8 +10487,8 @@
             }
           }
 
-          // Zero-loss auto-rescue for English speech: if Gemini API is depleted/error (402/401/403/429), immediately transcribe the ALREADY-RECORDED audio offline with Free Whisper AI!
-          if (currentMode === 'gemini-audio' && !isVi && !isAuto && samples16k.length >= 3200 && (err && (err.isDepleted || err.isKeyError || err.isQuota))) {
+          // Zero-loss auto-rescue for English or Bilingual Auto speech: if Gemini API is depleted/error (402/401/403/429), immediately transcribe the ALREADY-RECORDED audio offline with Free Whisper AI!
+          if (currentMode === 'gemini-audio' && !isVi && samples16k.length >= 3200 && (err && (err.isDepleted || err.isKeyError || err.isQuota))) {
             try {
               $('liveStatusText').textContent = '🧠 Đang chấm giọng bé bằng AI Miễn Phí (0đ)...';
               $('liveTranscript').innerHTML = `<span class="interim">⚡ Pika đang nghe &amp; chấm luôn đoạn ${durSec}s bé vừa nói (chế độ Miễn Phí 0đ)...</span>`;
@@ -10512,21 +10577,24 @@
         const finalText = mergeTranscript(this.finalTranscript, this.interimTranscript);
         const isVi = this.langMode === 'vi';
         if (!finalText) {
-          // Keep panel open with clear diagnostic so parent immediately sees WHY nothing was captured!
+          // Keep panel open or auto-switch to real-waveform Free Whisper AI when browser STT fails to capture English!
           this.finishing = false;
           this.restartCount = 99;
           try { if (this.recognition) { this.recognition.onend = null; this.recognition.onerror = null; this.recognition.stop(); } } catch (_) {}
           this.recognition = null;
+          if (!isVi && this.canRecordAudio()) {
+            this.active = true;
+            this._switchToPcmMode('whisper');
+            return;
+          }
           $('liveStatusText').textContent = '⚠️ Chưa bắt được chữ nào!';
           if (!this.sawSound) {
             this._showDiag(
-              '🔇 <strong>Micro bật được nhưng KHÔNG có âm thanh vào!</strong><br/>• Kiểm tra nút gạt tắt mic trên tai nghe / máy tính.<br/>• Vào <strong>⚙️ Cài đặt → 🎙️ 1. Thử sóng Micro</strong> xem có chọn nhầm cổng Micro không (hoặc nói to gần mic hơn nhé).'
+              '🔇 <strong>Micro chưa nghe thấy tiếng!</strong><br/>• Bé nói to gần micro hơn chút, hoặc nếu dùng iPhone hãy bật <strong>Cài đặt → Cài đặt chung → Bàn phím → Đọc chính tả</strong> rồi bấm <strong>🔄 Thử lại</strong> nhé!'
             );
           } else {
             this._showDiag(
-              isVi
-                ? '🗣️ <strong>Micro ĐÃ nghe thấy tiếng, nhưng trình duyệt không dịch ra chữ Tiếng Việt!</strong><br/>• Giải pháp chuẩn nhất: vào <strong>⚙️ Cài đặt</strong> dán <strong>Gemini API Key</strong> để Pika nghe Tiếng Việt cực nhạy trên mọi máy, hoặc gõ ngay câu Tiếng Việt ở ô bên dưới nhé!'
-                : '🗣️ <strong>Micro ĐÃ nghe thấy tiếng, nhưng trình duyệt không dịch ra chữ tiếng Anh!</strong><br/>• Thường gặp trên <strong>Microsoft Edge / Cốc Cốc</strong> hoặc mạng chặn Google Speech.<br/>• Giải pháp: mở bằng <strong>Google Chrome</strong>, HOẶC vào <strong>⚙️ Cài đặt</strong> dán <strong>Gemini API Key</strong> và chọn <strong>🤖 Luôn dùng Gemini AI nghe</strong> (nghe cực chuẩn trên mọi máy)!'
+              '🗣️ <strong>Micro có tiếng nhưng trình duyệt chưa dịch ra chữ Tiếng Việt!</strong><br/>• Bố mẹ bấm <strong>🔄 Thử lại</strong>, hoặc dùng ô gõ bên dưới, hoặc gắn Key Gemini còn hạn mức trong <strong>⚙️ Cài đặt</strong> nhé!'
             );
           }
           return;
@@ -10538,9 +10606,11 @@
 
       switchToFreeDirectMic(overrideLangMode) {
         const cb = this.lastCallback;
-        // Persist free direct mic mode so subsequent taps & reloads work smoothly at 0 cost until parent adds a new key / tops up billing!
-        state.voiceEnginePref = 'stt';
-        try { localStorage.setItem('pika_voice_engine', 'stt'); } catch (_) {}
+        // On iOS Safari, English uses Free Whisper AI (real getUserMedia waveform, never silent!), while Vietnamese uses vi-VN direct STT!
+        const wantVi = (overrideLangMode === 'vi') || (!overrideLangMode && this.langMode === 'vi');
+        const chosenEngine = (Platform.isIOS && !wantVi && this.canRecordAudio()) ? 'whisper' : 'stt';
+        state.voiceEnginePref = Platform.isIOS ? 'auto' : chosenEngine;
+        try { localStorage.setItem('pika_voice_engine', state.voiceEnginePref); } catch (_) {}
         if (overrideLangMode === 'en' || overrideLangMode === 'vi') {
           if (state.activeTab === 'chat') {
             state.chatLangMode = overrideLangMode;
@@ -10549,7 +10619,7 @@
           }
         }
         const opts = Object.assign({}, this.lastOpts || {}, {
-          forceEngine: 'stt',
+          forceEngine: chosenEngine,
           ...(overrideLangMode ? { langMode: overrideLangMode } : {})
         });
         this.cancel();
