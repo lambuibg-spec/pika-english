@@ -8864,20 +8864,46 @@
       return out;
     }
 
-    // Normalize 16kHz Float32 PCM cleanly up to loud 92% peak so soft child voices on iPhone are NEVER treated as silence by Whisper or WAV playback!
-    function normalizePcm16k(samples) {
-      if (!samples || !samples.length) return new Float32Array(0);
-      let maxAbs = 0;
-      for (let i = 0; i < samples.length; i++) {
-        const a = samples[i] < 0 ? -samples[i] : samples[i];
-        if (a > maxAbs) maxAbs = a;
+    // Smart robust PCM 16kHz preprocessor: sanitizes NaN/DC-offset, skips button-tap click transient, trims long silence, and normalizes speech RMS cleanly (even if a 1ms spike hits 100%!)
+    function normalizePcm16k(raw) {
+      if (!raw || !raw.length) return new Float32Array(0);
+      const startSkip = raw.length > 16000 ? Math.min(Math.floor(raw.length * 0.12), 1400) : 0;
+      const src = startSkip > 0 ? raw.subarray(startSkip) : raw;
+      const arr = new Float32Array(src.length);
+      let sum = 0;
+      for (let i = 0; i < src.length; i++) {
+        const v = Number.isFinite(src[i]) ? src[i] : 0;
+        arr[i] = v;
+        sum += v;
       }
-      if (maxAbs <= 0.002 || maxAbs >= 0.72) return samples;
-      const gain = Math.min(12.0, 0.92 / maxAbs);
-      const out = new Float32Array(samples.length);
-      for (let i = 0; i < samples.length; i++) {
-        const v = samples[i] * gain;
-        out[i] = v > 1 ? 1 : (v < -1 ? -1 : v);
+      const mean = arr.length ? (sum / arr.length) : 0;
+      const frameSize = 320; // 20ms at 16kHz
+      const frameRms = [];
+      for (let i = 0; i < arr.length; i += frameSize) {
+        let sq = 0;
+        const end = Math.min(arr.length, i + frameSize);
+        for (let j = i; j < end; j++) {
+          arr[j] -= mean;
+          sq += arr[j] * arr[j];
+        }
+        frameRms.push(Math.sqrt(sq / Math.max(1, end - i)));
+      }
+      const sorted = frameRms.slice().sort((a, b) => a - b);
+      const speechRms = sorted[Math.floor(sorted.length * 0.92)] || 0;
+      const thresh = Math.max(0.002, speechRms * 0.12);
+      let firstF = 0, lastF = frameRms.length - 1;
+      while (firstF < frameRms.length && frameRms[firstF] < thresh) firstF++;
+      while (lastF > firstF && frameRms[lastF] < thresh) lastF--;
+      const padF = 16; // ~320ms natural padding
+      const sIdx = Math.max(0, (firstF - padF) * frameSize);
+      const eIdx = Math.min(arr.length, (lastF + padF + 1) * frameSize);
+      const trimmed = (eIdx - sIdx >= 3200) ? arr.subarray(sIdx, eIdx) : arr;
+      const targetRms = 0.16;
+      const gain = speechRms > 0.0008 ? Math.min(35.0, Math.max(1.0, targetRms / speechRms)) : 1.0;
+      const out = new Float32Array(trimmed.length);
+      for (let i = 0; i < trimmed.length; i++) {
+        const v = trimmed[i] * gain;
+        out[i] = (v > 0.94 || v < -0.94) ? Math.tanh(v) : v;
       }
       return out;
     }
@@ -8912,11 +8938,13 @@
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
-    // On-Device Free English Speech-to-Text (Whisper Tiny EN via Transformers.js WASM)
+    // On-Device Free English Speech-to-Text (Whisper Tiny EN via HuggingFace Transformers v3.5.2 — ORT Web 1.21+ fixing iOS Safari WebKit blank output bug!)
     const WhisperLocal = {
       pipe: null,
       loadingPromise: null,
       lastPct: 0,
+      lastRawOutput: '',
+      engineVer: 'v3',
       listeners: [],
 
       _notify(pct, label) {
@@ -8934,8 +8962,16 @@
         if (this.loadingPromise) return this.loadingPromise;
 
         this.loadingPromise = (async () => {
-          this._notify(5, 'Đang kết nối thư viện AI...');
-          const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+          this._notify(5, 'Đang kết nối thư viện AI mới...');
+          let mod = null;
+          let isV3 = true;
+          try {
+            mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2');
+          } catch (_) {
+            isV3 = false;
+            mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+          }
+          this.engineVer = isV3 ? 'hf-v3' : 'xenova-v2';
           const { pipeline, env } = mod;
           env.allowLocalModels = false;
           env.useBrowserCache = true;
@@ -8947,21 +8983,39 @@
 
           const fileProgress = {};
           this._notify(12, 'Đang tải não AI nghe tiếng Anh...');
-          const p = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
-            quantized: true,
-            progress_callback: (info) => {
-              if (!info) return;
-              if (info.status === 'progress' && info.file) {
-                fileProgress[info.file] = Number(info.progress || 0);
-                const vals = Object.values(fileProgress);
-                const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
-                const pct = Math.min(98, Math.max(12, Math.round(12 + avg * 0.86)));
-                this._notify(pct, `Đang tải AI lần đầu: ${pct}% (chỉ 1 lần duy nhất)`);
-              } else if (info.status === 'ready') {
-                this._notify(100, 'AI Nghe Miễn Phí đã sẵn sàng!');
+          const opts = isV3
+            ? {
+                device: 'wasm',
+                dtype: 'q8',
+                progress_callback: (info) => {
+                  if (!info) return;
+                  if (info.status === 'progress' && info.file) {
+                    fileProgress[info.file] = Number(info.progress || 0);
+                    const vals = Object.values(fileProgress);
+                    const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+                    const pct = Math.min(98, Math.max(12, Math.round(12 + avg * 0.86)));
+                    this._notify(pct, `Đang tải AI lần đầu: ${pct}% (chỉ 1 lần duy nhất)`);
+                  } else if (info.status === 'ready') {
+                    this._notify(100, 'AI Nghe Miễn Phí đã sẵn sàng!');
+                  }
+                }
               }
-            }
-          });
+            : {
+                quantized: true,
+                progress_callback: (info) => {
+                  if (!info) return;
+                  if (info.status === 'progress' && info.file) {
+                    fileProgress[info.file] = Number(info.progress || 0);
+                    const vals = Object.values(fileProgress);
+                    const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+                    const pct = Math.min(98, Math.max(12, Math.round(12 + avg * 0.86)));
+                    this._notify(pct, `Đang tải AI lần đầu: ${pct}% (chỉ 1 lần duy nhất)`);
+                  } else if (info.status === 'ready') {
+                    this._notify(100, 'AI Nghe Miễn Phí đã sẵn sàng!');
+                  }
+                }
+              };
+          const p = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', opts);
           this.pipe = p;
           this._notify(100, 'AI Nghe Miễn Phí đã sẵn sàng!');
           return p;
@@ -8977,14 +9031,21 @@
         if (!samples16k || samples16k.length < 3200) return '';
         const boosted = normalizePcm16k(samples16k);
         const pipe = await this.load();
-        const out = await pipe(boosted, {
-          chunk_length_s: 15,
-          stride_length_s: 2,
-          return_timestamps: false
-        });
-        let txt = (out && out.text) ? String(out.text) : '';
-        // Remove non-speech tags Whisper emits on silence/noise
-        txt = txt.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        // Avoid unnecessary chunking/striding on short utterances (< 24s) which can return blank outputs on iOS Safari!
+        const callOpts = boosted.length > 16000 * 24
+          ? { chunk_length_s: 15, stride_length_s: 2, return_timestamps: false }
+          : undefined;
+        let out = callOpts ? await pipe(boosted, callOpts) : await pipe(boosted);
+        let raw = (out && out.text) ? String(out.text) : '';
+        this.lastRawOutput = raw.trim();
+        let txt = raw.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        // Retry once with untrimmed raw samples if silence-trimming returned empty
+        if (!txt && boosted.length !== samples16k.length) {
+          out = await pipe(samples16k);
+          raw = (out && out.text) ? String(out.text) : '';
+          if (raw.trim()) this.lastRawOutput = raw.trim();
+          txt = raw.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        }
         return txt;
       }
     };
@@ -10556,12 +10617,15 @@
 
         this.finishing = false;
         if (!text) {
+          const rawTag = (currentMode === 'whisper' && WhisperLocal.lastRawOutput)
+            ? ` [${escapeHtml(WhisperLocal.engineVer)}: ${escapeHtml(WhisperLocal.lastRawOutput.slice(0, 40))}]`
+            : ` [${escapeHtml(currentMode === 'whisper' ? WhisperLocal.engineVer : currentMode)}]`;
           $('liveStatusText').textContent = isAuto
             ? '⚠️ Pika chưa nghe rõ câu bé nói'
             : (isVi ? '⚠️ Pika chưa nghe rõ câu Tiếng Việt' : '⚠️ AI chưa nghe rõ từ tiếng Anh');
-          $('liveTranscript').innerHTML = `<span class="interim">Đã thu ${durSec}s (mức sóng Mic: ${peakPct}%) nhưng chưa nhận ra lời nói rõ ràng.</span>`;
+          $('liveTranscript').innerHTML = `<span class="interim">Đã thu ${durSec}s (mức sóng Mic: ${peakPct}%${rawTag}) nhưng chưa nhận ra lời nói rõ ràng.</span>`;
           this._showDiag(
-            `${isAuto ? '🌐 Bé hãy nói to và rõ (Tiếng Anh hay Tiếng Việt đều được)' : (isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ gần micro hơn chút')} rồi bấm <strong>🔄 Thử lại</strong> (hoặc gõ ngay bên dưới) nhé! ${audioUrl ? '<button class="btn btn-soft btn-sm" style="margin-top:6px;" onclick="playLoudBlobUrl(\'' + audioUrl + '\')">▶️ Nghe lại đoạn vừa thu</button>' : ''}`
+            `${isAuto ? '🌐 Bé hãy nói rõ <strong>Tiếng Anh</strong> (hoặc bấm <strong>🇻🇳 Nghe Tiếng Việt</strong> ở trên nếu nói Tiếng Việt)' : (isVi ? '🇻🇳 Bé hãy nói to và rõ câu Tiếng Việt gần micro hơn chút' : '🎙️ Bé hãy nói to và rõ câu Tiếng Anh gần micro hơn chút')} rồi bấm <strong>🔄 Thử lại</strong> nhé!<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${audioUrl ? '<button class="btn btn-soft btn-sm" type="button" onclick="playLoudBlobUrl(\'' + audioUrl + '\')">▶️ Nghe lại đoạn vừa thu</button>' : ''}<button class="btn btn-blue btn-sm" type="button" onclick="openSettingsAndTestKey()">⚙️ Đổi Gemini Key (nhanh 0.8s Anh+Việt)</button></div>`
           );
           return;
         }
